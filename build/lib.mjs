@@ -9,7 +9,7 @@ export const SITE = 'https://pflegedienst-funk.de';
 export const PHONE = '05459&nbsp;5869825';
 export const TEL = 'tel:+4954595869825';
 /* WhatsApp-Nummer (internationales Format ohne +). Bei anderer Nummer nur hier und in index.html ändern. */
-export const WHATSAPP = 'https://wa.me/4954595869825?text=Hallo%20Pflegedienst%20Funk%2C%20ich%20habe%20eine%20Frage%3A';
+export const WHATSAPP = 'https://wa.me/491728278417?text=Hallo%20Pflegedienst%20Funk%2C%20ich%20habe%20eine%20Frage%3A';
 
 /* ---------- Teile aus der Startseite ---------- */
 const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
