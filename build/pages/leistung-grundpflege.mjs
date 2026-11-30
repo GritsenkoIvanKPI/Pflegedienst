@@ -1,7 +1,7 @@
 import { pageHero, section, split, cards, facts, callout, steps, ticks, faq, related, cityBand, ctaBand, articleTeaser, AREA_SERVED, ORG_REF, SITE } from '../lib.mjs';
 
 const FAQ = [
-  ['Wer bezahlt die Grundpflege zu Hause?', 'Ab Pflegegrad&nbsp;2 übernimmt die Pflegekasse die Grundpflege als Pflegesachleistung bis zu einem monatlichen Höchstbetrag. Wir rechnen direkt mit Ihrer Pflegekasse ab. Ihre Pflegekasse teilt Ihnen die genauen Beträge mit&nbsp;– wir rechnen es auch gern gemeinsam mit Ihnen durch.'],
+  ['Wer bezahlt die Grundpflege zu Hause?', 'Ab Pflegegrad&nbsp;2 ist die Abrechnung über Pflegesachleistungen möglich. Je nach individuellem Leistungsanspruch kommen weitere Finanzierungsmöglichkeiten infrage, z.&nbsp;B. im Rahmen der Verhinderungspflege. Wir beraten Sie persönlich und rechnen direkt mit Ihrer Pflegekasse ab. Ihre Pflegekasse teilt Ihnen die genauen Beträge mit&nbsp;– wir rechnen es auch gern gemeinsam mit Ihnen durch.'],
   ['Kann ich Grundpflege und Pflegegeld kombinieren?', 'Ja. Mit der Kombinationsleistung nutzen Sie einen Teil der Pflegesachleistung für unseren Pflegedienst und erhalten den nicht genutzten Anteil anteilig als Pflegegeld. So können Angehörige einen Teil der Pflege weiter selbst übernehmen.'],
   ['Wir haben noch keinen Pflegegrad. Was nun?', 'Stellen Sie einen Antrag bei Ihrer Pflegekasse&nbsp;– ein kurzer Anruf oder ein formloses Schreiben genügt. Danach kommt eine Gutachterin oder ein Gutachter zu Ihnen nach Hause. Wir erklären Ihnen gern, worauf es bei diesem Termin ankommt.'],
   ['Kommt immer dieselbe Pflegekraft?', 'Wir arbeiten nach dem Prinzip der Bezugspflege. Das heißt: Möglichst ein festes, kleines Team ist für Sie zuständig. Urlaub und Krankheit lassen sich nicht ganz vermeiden, aber Sie haben möglichst vertraute Ansprechpartner und Bezugspflegekräfte.'],
@@ -11,7 +11,7 @@ const FAQ = [
 export default {
   path: '/leistungen/grundpflege/',
   title: 'Grundpflege zu Hause in Hörstel | Pflegedienst Funk GmbH',
-  description: 'Grundpflege zu Hause in Hörstel, Ibbenbüren, Rheine, Mettingen und Recke: Körperpflege, Anziehen, Mobilisation – ab Pflegegrad 2. Tel. 05459 5869825.',
+  description: 'Grundpflege zu Hause in Hörstel, Ibbenbüren, Rheine, Mettingen und Recke: Körperpflege, Anziehen, Mobilisation – mit persönlicher Beratung. Tel. 05459 5869825.',
   type: 'service',
   nav: 'leistungen',
   crumbs: [['Leistungen', '/leistungen/'], ['Grundpflege']],
@@ -34,7 +34,7 @@ export default {
     lead: 'Waschen, Anziehen, Aufstehen&nbsp;– wenn diese Dinge allein nicht mehr gelingen, unterstützen wir Sie. Unsere Grundpflege hilft Ihnen, so selbstständig wie möglich in den eigenen vier Wänden zu leben.',
     image: 'grundpflege',
     imageAlt: 'Pflegekraft des Pflegedienstes Funk GmbH hilft einem älteren Herrn an seinem Bett beim Anziehen',
-    checks: ['Ab Pflegegrad&nbsp;2&nbsp;– Abrechnung direkt mit der Pflegekasse', 'Möglichst feste Bezugspflegekräfte und vertraute Ansprechpartner'],
+    checks: ['Ab Pflegegrad&nbsp;2&nbsp;– Abrechnung über Pflegesachleistungen möglich', 'Weitere Finanzierungsmöglichkeiten&nbsp;– z.&nbsp;B. im Rahmen der Verhinderungspflege oder je nach individuellem Leistungsanspruch&nbsp;– wir beraten Sie persönlich', 'Möglichst feste Bezugspflegekräfte und vertraute Ansprechpartner'],
   })}
 
 ${section({
@@ -50,10 +50,10 @@ ${section({
             <p>Brauchen Sie zusätzlich medizinische Pflege, etwa Insulin oder einen Verbandswechsel, übernehmen wir auch die <a href="/leistungen/behandlungspflege/">Behandlungspflege</a>&nbsp;– aus einer Hand und im selben Besuch.</p>`,
       aside: `<aside class="split__aside" data-reveal>
             ${facts([
-    ['users', 'Bezugspflege', 'ein festes Team für Sie'],
-    ['shield', 'Pflegekasse zahlt', 'als Pflegesachleistung ab Pflegegrad&nbsp;2'],
+    ['users', 'Bezugspflege', 'möglichst feste Pflegekräfte'],
+    ['shield', 'Finanzierung', 'je nach individuellem Leistungsanspruch'],
     ['calendar', 'Auch am Wochenende', 'und an Feiertagen im Einsatz'],
-    ['heart', 'Seit 2011', 'Pflege aus Hörstel für die Region'],
+    ['heart', 'Aus Hörstel', 'Pflege für die ganze Region'],
   ])}
           </aside>`,
     }),
@@ -106,7 +106,7 @@ ${section({
     body: steps([
       ['Anruf &amp; erstes Gespräch', 'Sie rufen uns an oder schreiben uns. Wir besprechen kurz Ihre Situation und vereinbaren einen Termin bei Ihnen zu Hause.'],
       ['Beratung vor Ort', 'Wir schauen gemeinsam, wobei Sie Hilfe brauchen, und stellen einen Pflegeplan zusammen. Den Antrag bei der Pflegekasse begleiten wir.'],
-      ['Pflege beginnt', 'Ihr festes Pflegeteam kommt zu den vereinbarten Zeiten. Ändert sich Ihr Bedarf, passen wir die Leistungen an.'],
+      ['Pflege beginnt', 'Ihr möglichst festes Pflegeteam kommt zu den vereinbarten Zeiten. Ändert sich Ihr Bedarf, passen wir die Leistungen an.'],
     ]),
   })}
 
@@ -116,11 +116,11 @@ ${section({
           <div class="prose" data-reveal>
             <p class="eyebrow">Kosten</p>
             <h2>Wer bezahlt die <em>Grundpflege?</em></h2>
-            <p>Grundpflege ist eine Leistung der Pflegeversicherung nach dem Sozialgesetzbuch&nbsp;XI. Ab Pflegegrad&nbsp;2 steht Ihnen dafür die <strong>Pflegesachleistung</strong> zu. Die Pflegekasse zahlt bis zu einem festen Monatsbetrag, der von Ihrem Pflegegrad abhängt. Als Vertragspartner aller Pflegekassen rechnen wir direkt ab.</p>
+            <p>Grundpflege ist eine Leistung der Pflegeversicherung nach dem Sozialgesetzbuch&nbsp;XI. Ab Pflegegrad&nbsp;2 ist die Abrechnung über <strong>Pflegesachleistungen</strong> möglich. Je nach individuellem Leistungsanspruch kommen weitere Finanzierungsmöglichkeiten infrage, zum Beispiel im Rahmen der Verhinderungspflege. Als Vertragspartner aller Pflegekassen rechnen wir direkt ab.</p>
             <p>Pflegen Angehörige mit, ist die <strong>Kombinationsleistung</strong> oft sinnvoll: Was Sie von der Sachleistung nicht ausschöpfen, wird anteilig als Pflegegeld ausgezahlt. Ihre Pflegekasse teilt Ihnen die genauen Beträge mit. Gern rechnen wir vorab mit Ihnen aus, welche Kombination zu Ihnen passt.</p>
           </div>
           <div class="split__aside" data-reveal>
-            ${callout('Noch kein Pflegegrad?', 'Dann lohnt sich ein Antrag bei Ihrer Pflegekasse. Was Ihnen mit welchem Pflegegrad zusteht, lesen Sie in unserem <a href="/ratgeber/pflegegrad-pflegeleistungen/">Ratgeber zu Pflegegrad und Pflegeleistungen</a>.', 'clipboard')}
+            ${callout('Noch kein Pflegegrad?', 'Dann lohnt sich ein Antrag bei Ihrer Pflegekasse. Welche Leistungen es gibt, lesen Sie in unserem <a href="/ratgeber/pflegegrad-pflegeleistungen/">Ratgeber zu Pflegegrad und Pflegeleistungen</a>.', 'clipboard')}
           </div>
         </div>`,
   })}

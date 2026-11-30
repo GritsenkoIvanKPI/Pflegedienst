@@ -94,7 +94,7 @@ export const ctaBtn = (label = 'Jetzt Kontakt aufnehmen', href = '#kontakt') => 
 /* Drei Gruppen bekommen eigene Kopfbereiche:
    Pflege & Medizin (klinisch, dunkel), Entlastung & Beratung (warm, hell), Einsatzgebiete (lokal, Karte) */
 const MEDICAL = {
-  Grundpflege: ['Pflegekasse (SGB&nbsp;XI)', 'ab Pflegegrad&nbsp;2', 'möglichst feste Bezugspflegekräfte'],
+  Grundpflege: ['Pflegekasse (SGB&nbsp;XI)', 'je&nbsp;nach individuellem Leistungsanspruch', 'möglichst feste Bezugspflegekräfte'],
   Behandlungspflege: ['Krankenkasse (SGB&nbsp;V)', 'ärztliche Verordnung', 'examinierte Pflegefachkräfte'],
   Wundversorgung: ['Krankenkasse (SGB&nbsp;V)', 'ärztliche Verordnung', 'Fachkräfte für Wundmanagement'],
   Medikamentengabe: ['Krankenkasse (SGB&nbsp;V)', 'ärztliche Verordnung', 'examinierte Pflegefachkräfte'],
@@ -124,7 +124,7 @@ const medicalHero = (o, [payer, need, who]) => `
     <section class="med-hero" aria-labelledby="page-title">
       <div class="container med-hero__grid">
         <div class="med-hero__text">${heroText(o, 'eyebrow eyebrow--light')}
-          ${o.checks ? `<ul class="med-hero__checks" role="list" data-reveal>${o.checks.map((c) => `<li>${icon('check')} ${c}</li>`).join('')}</ul>` : ''}
+          ${o.checks ? `<ul class="med-hero__checks" role="list" data-reveal>${o.checks.map((c) => `<li>${icon('check')}<span>${c}</span></li>`).join('')}</ul>` : ''}
         </div>
         <div class="med-hero__media" data-reveal>
           <figure class="med-hero__photo media${o.mediaClass ? ` ${o.mediaClass}` : ''}">${heroImg(o)}</figure>
@@ -144,7 +144,7 @@ const reliefHero = (o) => `
       <div class="container relief-hero__grid">
         <div class="relief-hero__media" data-reveal>
           <figure class="relief-hero__photo media${o.mediaClass ? ` ${o.mediaClass}` : ''}">${heroImg(o, '(min-width: 1024px) 40vw, 100vw')}</figure>
-          ${o.checks ? `<div class="relief-hero__note"><p class="relief-hero__note-title">${icon('heart')} Gut zu wissen</p><ul role="list">${o.checks.map((c) => `<li>${c}</li>`).join('')}</ul></div>` : ''}
+          ${o.checks ? `<div class="relief-hero__note"><p class="relief-hero__note-title">${icon('heart')} Gut zu wissen</p><ul role="list">${o.checks.map((c) => `<li>${icon('check')}<span>${c}</span></li>`).join('')}</ul></div>` : ''}
         </div>
         <div class="relief-hero__text">
           ${heroText(o).replace('</ol></nav>', `</ol></nav>

@@ -108,7 +108,7 @@ const pflegegrad = article({
   slug: 'pflegegrad-pflegeleistungen',
   crumb: 'Pflegegrad &amp; Pflegeleistungen',
   title: 'Pflegegrad & Pflegeleistungen zu Hause erklärt | Funk GmbH',
-  description: 'Pflegegrad beantragen, Begutachtung, Pflegegeld, Pflegesachleistung und Entlastungsbetrag: Welche Pflegeleistungen zu Hause es gibt – verständlich erklärt.',
+  description: 'Pflegegrad beantragen, Begutachtung, Pflegegeld, Pflegesachleistung und Entlastung: Welche Pflegeleistungen zu Hause es gibt – verständlich erklärt.',
   keywords: 'Pflegegrad beantragen, Pflegeleistungen zu Hause, Pflegesachleistung, Pflegegeld, ambulanter Pflegedienst Leistungen',
   eyebrow: 'Pflegegrad &amp; Leistungen',
   h1: 'Pflegegrad und Pflegeleistungen <em>zu Hause erklärt.</em>',
@@ -118,7 +118,7 @@ const pflegegrad = article({
   summary: [
     'Einen Pflegegrad beantragen Sie bei Ihrer Pflegekasse&nbsp;– ein Anruf genügt.',
     'Es gibt fünf Pflegegrade. Entscheidend ist, wie selbstständig Sie im Alltag sind, nicht die Diagnose.',
-    'Ab Pflegegrad&nbsp;1 gibt es den Entlastungsbetrag, ab Pflegegrad&nbsp;2 Pflegegeld und Pflegesachleistungen.',
+    'Welche Leistungen Sie nutzen können, hängt von Pflegegrad und individuellem Leistungsanspruch ab.',
     'Ein ambulanter Pflegedienst rechnet seine Leistungen direkt mit der Kasse ab.',
   ],
   sections: [
@@ -182,11 +182,11 @@ ${table(['Leistung', 'Ab wann und wofür?'], [
     ['Pflegegeld', '<strong>ab Pflegegrad&nbsp;2</strong><br>Pflege durch Angehörige oder Bekannte'],
     ['Pflegesachleistung', '<strong>ab Pflegegrad&nbsp;2</strong><br>Einsätze eines ambulanten Pflegedienstes'],
     ['Kombinationsleistung', '<strong>ab Pflegegrad&nbsp;2</strong><br>Pflegedienst und Angehörige teilen sich die Pflege'],
-    ['Entlastungsbetrag', '<strong>ab Pflegegrad&nbsp;1</strong><br>Hilfe im Alltag, z.&nbsp;B. im Haushalt'],
+    ['Entlastungsangebote', '<strong>je nach Leistungsanspruch</strong><br>Hilfe im Alltag, z.&nbsp;B. im Haushalt'],
     ['Verhinderungspflege', '<strong>ab Pflegegrad&nbsp;2</strong><br>Vertretung, wenn Angehörige verhindert sind'],
-    ['Pflegehilfsmittel', '<strong>ab Pflegegrad&nbsp;1</strong><br>z.&nbsp;B. Handschuhe, Desinfektion, Hausnotruf'],
-    ['Wohnumfeldverbesserung', '<strong>ab Pflegegrad&nbsp;1</strong><br>Zuschuss für Umbauten in der Wohnung'],
-    ['Beratungseinsatz', '<strong>ab Pflegegrad&nbsp;1</strong><br>Beratung zu Hause, bei reinem Pflegegeld Pflicht'],
+    ['Pflegehilfsmittel', '<strong>je nach Leistungsanspruch</strong><br>z.&nbsp;B. Handschuhe, Desinfektion, Hausnotruf'],
+    ['Wohnumfeldverbesserung', '<strong>je nach Leistungsanspruch</strong><br>Zuschuss für Umbauten in der Wohnung'],
+    ['Beratungseinsatz', '<strong>bei reinem Pflegegeld Pflicht</strong><br>sonst freiwillige Beratung zu Hause'],
   ])}
 <h3>Pflegegeld</h3>
 <p>Übernehmen Angehörige, Freunde oder Nachbarn die Pflege, zahlt die Pflegekasse ab Pflegegrad&nbsp;2 jeden Monat Pflegegeld. Sie entscheiden selbst, wofür Sie es verwenden. Wer nur Pflegegeld bezieht, muss regelmäßig einen <a href="/ratgeber/beratungseinsatz-37-3-sgb-xi/">Beratungseinsatz nach §&nbsp;37.3&nbsp;SGB&nbsp;XI</a> nachweisen.</p>
@@ -194,14 +194,14 @@ ${table(['Leistung', 'Ab wann und wofür?'], [
 <p>Kommt ein ambulanter Pflegedienst zu Ihnen nach Hause, nutzen Sie die Pflegesachleistung. Der Pflegedienst rechnet direkt mit der Pflegekasse ab, Sie müssen nichts vorstrecken. Bezahlt werden damit vor allem <a href="/leistungen/grundpflege/">Grundpflege</a> und <a href="/leistungen/hauswirtschaft/">hauswirtschaftliche Versorgung</a>.</p>
 <h3>Kombinationsleistung</h3>
 <p>Schöpfen Sie die Sachleistung nicht ganz aus, erhalten Sie den Rest anteilig als Pflegegeld. So können sich Familie und Pflegedienst die Pflege teilen: Die Pflegefachkraft hilft zum Beispiel morgens beim Duschen, den Rest des Tages übernehmen die Angehörigen.</p>
-<h3>Entlastungsbetrag</h3>
-<p>Schon ab Pflegegrad&nbsp;1 gibt es jeden Monat einen Entlastungsbetrag. Er ist für Angebote gedacht, die den Alltag erleichtern, etwa Hilfe im Haushalt oder stundenweise Betreuung. Nicht genutzte Beträge verfallen nicht sofort, sondern können eine Zeit lang angespart werden.</p>
+<h3>Entlastungsangebote</h3>
+<p>Je nach persönlicher Situation und individuellem Leistungsanspruch unterstützt die Pflegeversicherung auch Angebote, die den Alltag erleichtern, etwa Hilfe im Haushalt oder stundenweise Betreuung. Welche Möglichkeiten es für Sie gibt, prüfen wir gern gemeinsam mit Ihnen.</p>
 <h3>Verhinderungspflege</h3>
 <p>Machen pflegende Angehörige Urlaub oder werden selbst krank, zahlt die Pflegekasse ab Pflegegrad&nbsp;2 eine Vertretung. Diese <a href="/leistungen/verhinderungspflege/">Verhinderungspflege</a> kann ein Pflegedienst zu Hause übernehmen. Seit Juli 2025 bilden Verhinderungspflege und Kurzzeitpflege ein gemeinsames Jahresbudget.</p>
 <h3>Pflegehilfsmittel und Umbauten</h3>
 <p>Für Verbrauchsmaterial wie Einmalhandschuhe, Desinfektionsmittel oder Bettschutzeinlagen gibt es jeden Monat einen festen Betrag. Technische Hilfen wie ein Pflegebett oder ein Hausnotruf kommen hinzu. Für Umbauten&nbsp;– etwa Haltegriffe, eine bodengleiche Dusche oder einen Treppenlift&nbsp;– zahlt die Pflegekasse einen Zuschuss. Stellen Sie den Antrag unbedingt, bevor die Arbeiten beginnen.</p>
 <h3>Beratungseinsatz</h3>
-<p>Wer Pflegegeld bezieht, bekommt regelmäßig Besuch von einer Pflegefachkraft. Dieser Beratungseinsatz ist kostenlos und hilft, die Pflege zu Hause gut zu organisieren. Ab Pflegegrad&nbsp;1 und für Empfänger von Sachleistungen ist er freiwillig. Mehr dazu lesen Sie bei unserer <a href="/leistungen/pflegeberatung-37-3/">Pflegeberatung</a>.</p>`,
+<p>Wer Pflegegeld bezieht, bekommt regelmäßig Besuch von einer Pflegefachkraft. Dieser Beratungseinsatz ist kostenlos und hilft, die Pflege zu Hause gut zu organisieren. Für Empfänger von Sachleistungen ist er freiwillig. Mehr dazu lesen Sie bei unserer <a href="/leistungen/pflegeberatung-37-3/">Pflegeberatung</a>.</p>`,
     },
     {
       id: 'ambulanter-pflegedienst',
@@ -266,7 +266,6 @@ const beratung = article({
       title: 'Pflichtberatung beim Pflegegeld: Wer muss den Besuch nachweisen?',
       html: `<p>Verpflichtend ist der Beratungseinsatz für alle, die <strong>ausschließlich Pflegegeld</strong> beziehen. Pflegegrad&nbsp;2 bis&nbsp;5: verpflichtend einmal pro Halbjahr. Pflegebedürftige mit Pflegegrad&nbsp;4 oder&nbsp;5 können die Beratung auf Wunsch einmal pro Vierteljahr in Anspruch nehmen. Alle anderen können die Beratung freiwillig nutzen.</p>
 ${table(['Ihre Situation', 'Beratungsbesuch'], [
-    ['Pflegegrad&nbsp;1', 'einmal pro Halbjahr, <strong>freiwillig</strong>'],
     ['Pflegegrad&nbsp;2 oder&nbsp;3, nur Pflegegeld', '<strong>verpflichtend</strong> einmal pro Halbjahr'],
     ['Pflegegrad&nbsp;4 oder&nbsp;5, nur Pflegegeld', '<strong>verpflichtend</strong> einmal pro Halbjahr; auf Wunsch einmal pro Vierteljahr'],
     ['Pflegesachleistung (Pflegegrad&nbsp;2 bis&nbsp;5)', 'einmal pro Halbjahr, <strong>freiwillig</strong>'],
@@ -280,7 +279,7 @@ ${table(['Ihre Situation', 'Beratungsbesuch'], [
       title: 'Warum sich der Beratungsbesuch für Sie lohnt',
       html: `<p>Viele Familien sehen den Beratungseinsatz zunächst als lästige Pflicht. Dabei steckt viel Nutzen darin. Pflegende Angehörige sind oft so sehr im Alltag gefangen, dass für Fragen kaum Zeit bleibt. Der Besuch schafft diesen Raum&nbsp;– ohne Kosten und bei Ihnen zu Hause.</p>
 ${ticks([
-    'Sie erfahren, welche Leistungen der Pflegekasse Sie noch nicht nutzen, etwa den Entlastungsbetrag oder Pflegehilfsmittel.',
+    'Sie erfahren, welche Leistungen der Pflegekasse Sie noch nicht nutzen, etwa Entlastungsangebote oder Pflegehilfsmittel.',
     'Sie bekommen praktische Tipps, zum Beispiel für rückenschonendes Umlagern oder sicheres Aufstehen.',
     'Gefahren wie Stolperfallen, Druckstellen auf der Haut oder zu wenig Trinken fallen früher auf.',
     'Sie erhalten eine fachliche Einschätzung, ob ein höherer Pflegegrad beantragt werden sollte.',
@@ -294,7 +293,7 @@ ${ticks([
       title: 'Wer bezahlt den Beratungsbesuch?',
       html: `<p>Für Sie ist der Beratungseinsatz kostenlos. Die Kosten trägt Ihre Pflegekasse. Der Pflegedienst rechnet direkt mit ihr ab, Sie müssen nichts vorstrecken und keine Rechnung einreichen. Bei Privatversicherten übernimmt die private Pflegeversicherung die Kosten, bei Beihilfeberechtigten anteilig zusammen mit der Beihilfe.</p>
 <p>Wichtig: Der Beratungsbesuch wird nicht von Ihrem Pflegegeld abgezogen. Sie bekommen das Pflegegeld weiterhin in voller Höhe, solange die Nachweise pünktlich bei der Pflegekasse eingehen.</p>
-<p>Auch die freiwillige Beratung, etwa bei Pflegegrad&nbsp;1, übernimmt die Pflegekasse. Es lohnt sich also, das Angebot zu nutzen, selbst wenn keine Pflicht besteht.</p>`,
+<p>Auch eine freiwillige Beratung kann je nach Leistungsanspruch über die Pflegekasse abgerechnet werden. Es lohnt sich also, das Angebot zu nutzen, selbst wenn keine Pflicht besteht.</p>`,
     },
     {
       id: 'fehlender-nachweis',
@@ -344,7 +343,7 @@ ${ticks([
   aside: ['Beratungseinsatz fällig?', 'Wir kommen zu Ihnen nach Hause, beraten Sie in Ruhe und senden den Nachweis an Ihre Pflegekasse.'],
   faqTitle: 'Fragen zum <em>Beratungseinsatz.</em>',
   faq: [
-    ['Ist der Beratungseinsatz Pflicht?', 'Ja, für alle, die ausschließlich Pflegegeld beziehen. Pflegegrad&nbsp;2 bis&nbsp;5: verpflichtend einmal pro Halbjahr. Pflegebedürftige mit Pflegegrad&nbsp;4 oder&nbsp;5 können die Beratung auf Wunsch einmal pro Vierteljahr in Anspruch nehmen. Bei Pflegegrad&nbsp;1 und für Empfänger von Pflegesachleistungen ist er freiwillig.'],
+    ['Ist der Beratungseinsatz Pflicht?', 'Ja, für alle, die ausschließlich Pflegegeld beziehen. Pflegegrad&nbsp;2 bis&nbsp;5: verpflichtend einmal pro Halbjahr. Pflegebedürftige mit Pflegegrad&nbsp;4 oder&nbsp;5 können die Beratung auf Wunsch einmal pro Vierteljahr in Anspruch nehmen. Für Empfänger von Pflegesachleistungen ist er freiwillig.'],
     ['Kostet der Beratungsbesuch etwas?', 'Nein. Die Pflegekasse bezahlt den Beratungseinsatz. Der Pflegedienst rechnet direkt mit ihr ab, und Ihr Pflegegeld wird dadurch nicht gekürzt.'],
     ['Was passiert, wenn ich den Termin verpasse?', 'Die Pflegekasse erinnert meist zunächst daran. Wird der Beratungseinsatz trotzdem nicht nachgewiesen, kann sie das Pflegegeld kürzen und im Wiederholungsfall ganz entziehen. Holen Sie einen verpassten Termin deshalb möglichst schnell nach.'],
     ['Kann ich mir den Pflegedienst selbst aussuchen?', 'Ja. Sie können jeden zugelassenen Pflegedienst oder eine anerkannte Beratungsstelle beauftragen. Ein Pflegedienst aus der Nähe kennt meist auch die Hilfsangebote vor Ort.'],
@@ -527,12 +526,12 @@ ${section({
     title: 'Die Themen, nach denen <em>Familien am meisten fragen.</em>',
     lead: 'Vom ersten Antrag bis zur täglichen Versorgung: Diese Leistungen erklären wir auf eigenen Seiten ausführlich.',
     body: cards([
-      ['hands', 'Grundpflege', 'Körperpflege, Anziehen, Mobilisation&nbsp;– über die Pflegekasse ab Pflegegrad&nbsp;2.', '/leistungen/grundpflege/'],
+      ['hands', 'Grundpflege', 'Körperpflege, Anziehen, Mobilisation&nbsp;– je nach Leistungsanspruch über die Pflegekasse.', '/leistungen/grundpflege/'],
       ['stetho', 'Behandlungspflege', 'Medizinische Pflege auf ärztliche Verordnung, bezahlt von der Krankenkasse.', '/leistungen/behandlungspflege/'],
       ['clipboard', 'Pflegeberatung §&nbsp;37.3', 'Der Beratungsbesuch für Pflegegeld-Empfänger, kostenlos bei Ihnen zu Hause.', '/leistungen/pflegeberatung-37-3/'],
       ['bandage', 'Wundversorgung', 'Fachgerechtes Wundmanagement für chronische und schwer heilende Wunden.', '/leistungen/wundversorgung/'],
       ['swap', 'Verhinderungspflege', 'Vertretung, wenn pflegende Angehörige Urlaub machen oder krank sind.', '/leistungen/verhinderungspflege/'],
-      ['home', 'Hauswirtschaft', 'Hilfe beim Einkaufen, Kochen und im Haushalt&nbsp;– auch mit dem Entlastungsbetrag.', '/leistungen/hauswirtschaft/'],
+      ['home', 'Hauswirtschaft', 'Hilfe beim Einkaufen, Kochen und im Haushalt&nbsp;– wir beraten Sie zur Finanzierung.', '/leistungen/hauswirtschaft/'],
     ]),
   })}
 

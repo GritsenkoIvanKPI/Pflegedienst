@@ -27,7 +27,7 @@ const HOE_FAQ = [
   ['Versorgt der Pflegedienst Funk GmbH auch Dreierwalde, Bevergern und Riesenbeck?', 'Ja. Alle Ortsteile von Hörstel gehören zu unserem Einsatzgebiet. Sie erhalten dort dieselben Leistungen wie in der Kernstadt, und Ihre Ansprechpartner sitzen in unserem Büro an der Bahnhofstraße&nbsp;33.'],
   ['Wie schnell kann die Pflege in Hörstel beginnen?', 'Das hängt von Ihrem Bedarf und unserer Tourenplanung ab. Rufen Sie uns an&nbsp;– wir sagen Ihnen offen, ab wann wir Sie versorgen können. Gerade nach einem Krankenhausaufenthalt bemühen wir uns um einen zügigen Start.'],
   ['Kann ich persönlich im Büro vorbeikommen?', 'Gern. Unser Büro in der Bahnhofstraße&nbsp;33 ist <span class="nowrap">Mo.–Fr. 09:00–14:00&nbsp;Uhr</span> und nach Vereinbarung besetzt. Damit sich jemand in Ruhe Zeit für Sie nehmen kann, rufen Sie am besten vorher kurz an.'],
-  ['Wer bezahlt die ambulante Pflege?', 'Behandlungspflege auf ärztliche Verordnung zahlt die Krankenkasse, einen Pflegegrad brauchen Sie dafür nicht. Grundpflege und Hauswirtschaft werden ab Pflegegrad&nbsp;2 über die Pflegekasse abgerechnet. Wir rechnen direkt mit Ihrer Kasse ab und erklären Ihnen vorab, was auf Sie zukommt.'],
+  ['Wer bezahlt die ambulante Pflege?', 'Behandlungspflege auf ärztliche Verordnung zahlt die Krankenkasse, einen Pflegegrad brauchen Sie dafür nicht. Grundpflege und Hauswirtschaft können je nach individuellem Leistungsanspruch über die Pflegekasse abgerechnet werden. Wir rechnen direkt mit Ihrer Kasse ab und erklären Ihnen vorab, was auf Sie zukommt.'],
   ['Habe ich feste Ansprechpartner?', 'Ja. Durch die Bezugspflege kommen möglichst dieselben vertrauten Pflegekräfte zu Ihnen. Für Fragen zur Planung oder Abrechnung erreichen Sie unser Büro unter 05459&nbsp;5869825.'],
 ];
 
@@ -67,7 +67,7 @@ ${section({
       aside: `<aside class="split__aside" data-reveal>
             ${facts([
     ['pin', 'Bahnhofstraße 33', 'unser Büro in 48477 Hörstel'],
-    ['calendar', 'Seit 2011', 'ambulante Pflege in der Region'],
+    ['calendar', 'Seit 2011', 'Pflegedienst Funk in Hörstel'],
     ['users', 'Bezugspflege', 'möglichst feste Bezugspflegekräfte'],
     ['clock', 'Auch am Wochenende', 'und an Feiertagen im Einsatz'],
   ])}
@@ -142,7 +142,7 @@ ${cityBand('Weitere Einsatzgebiete')}
 const MET = city('pflegedienst-mettingen');
 const MET_FAQ = [
   ['Fahren Sie auch nach Schlickelde und Espel?', 'Ja. Neben dem Ortskern von Mettingen versorgen wir auch Schlickelde und Espel. Sprechen Sie uns einfach an&nbsp;– wir klären, wie wir Ihre Besuche in unsere Touren einplanen.'],
-  ['Ab welchem Pflegegrad hilft der Pflegedienst im Haushalt?', 'Den Entlastungsbetrag der Pflegekasse können Sie schon ab Pflegegrad&nbsp;1 für hauswirtschaftliche Hilfe nutzen. Ab Pflegegrad&nbsp;2 kommen die Pflegesachleistungen hinzu. Die genauen Beträge teilt Ihnen Ihre Pflegekasse mit&nbsp;– wir rechnen es auch gern für Sie aus.'],
+  ['Wie kann Hilfe im Haushalt finanziert werden?', 'Je nach persönlicher Situation und individuellem Leistungsanspruch kann hauswirtschaftliche Unterstützung über Leistungen der Pflegeversicherung finanziert werden. Wir beraten Sie zu den passenden Möglichkeiten und übernehmen auf Wunsch die direkte Abrechnung mit Ihrer Pflegekasse.'],
   ['Wie schnell kann ein Pflegedienst in Mettingen starten?', 'Nach Ihrem Anruf vereinbaren wir zeitnah ein Gespräch. Wann die regelmäßigen Besuche beginnen, hängt von Ihrem Bedarf und unserer Tourenplanung ab. Wir sagen Ihnen ehrlich, was möglich ist.'],
   ['Kommen immer dieselben Pflegekräfte?', 'Wir arbeiten mit Bezugspflege: Möglichst ein festes, kleines Team ist für Sie zuständig. Bei Urlaub oder Krankheit übernimmt eine Kollegin oder ein Kollege, die oder der Ihre Pflegeplanung kennt.'],
   ['Wer bezahlt den Beratungsbesuch nach §&nbsp;37.3?', 'Die Kosten für den Beratungseinsatz übernimmt Ihre Pflegekasse. Wir rechnen direkt mit ihr ab, für Sie entstehen dafür keine Kosten.'],
@@ -223,7 +223,7 @@ ${section({
       grundpflege: 'Unterstützung bei der Körperpflege, beim Anziehen und bei der Bewegung&nbsp;– so viel wie nötig, so wenig wie möglich.',
       behandlungspflege: 'Medizinische Pflege auf Verordnung: Spritzen, Blutzuckermessung, Verbände. Ohne Pflegegrad, die Krankenkasse zahlt.',
       wundversorgung: 'Schwer heilende Wunden versorgen wir fachgerecht und halten Ihre Hausarztpraxis auf dem Laufenden.',
-      hauswirtschaft: 'Wir kaufen ein, waschen, putzen und kochen mit Ihnen&nbsp;– auch über den Entlastungsbetrag ab Pflegegrad&nbsp;1.',
+      hauswirtschaft: 'Wir kaufen ein, waschen, putzen und kochen mit Ihnen&nbsp;– und beraten Sie zur passenden Finanzierung.',
       'pflegeberatung-37-3': 'Pflichtberatung für Pflegegeld-Empfänger: Wir kommen zu Ihnen und nehmen uns Zeit für Ihre Fragen.',
       verhinderungspflege: 'Fallen Ihre pflegenden Angehörigen aus, übernehmen wir vorübergehend die Versorgung.',
       medikamentengabe: 'Tabletten, Tropfen und Spritzen genau nach Plan&nbsp;– sicher und dokumentiert.',
@@ -277,7 +277,7 @@ const REC_FAQ = [
   ['Kommt der Pflegedienst auch am Wochenende nach Recke?', 'Ja. Wir haben einen Wochenend- und Feiertagsdienst. Wenn Sie zum Beispiel täglich Medikamente oder Kompressionsstrümpfe brauchen, ist die Versorgung auch samstags, sonntags und an Feiertagen gesichert.'],
   ['Meine Angehörigen wohnen weiter weg. Geht das trotzdem?', 'Ja, das ist häufig so. Auf Wunsch und mit Ihrem Einverständnis halten wir Ihre Angehörigen auf dem Laufenden, stimmen Termine mit ihnen ab und vermitteln bei Bedarf einen Hausnotruf.'],
   ['Wie schnell kann die Pflege in Recke beginnen?', 'Nach Ihrem Anruf melden wir uns zeitnah für ein Erstgespräch. Den Starttermin legen wir gemeinsam fest&nbsp;– abhängig von Ihrem Bedarf und unserer Tourenplanung.'],
-  ['Wer zahlt die Pflege zu Hause?', 'Behandlungspflege auf ärztliche Verordnung zahlt die Krankenkasse. Grundpflege und Hauswirtschaft übernimmt ab Pflegegrad&nbsp;2 die Pflegekasse im Rahmen der Pflegesachleistungen. Wir rechnen direkt ab und sagen Ihnen vorher, ob ein Eigenanteil entsteht.'],
+  ['Wer zahlt die Pflege zu Hause?', 'Behandlungspflege auf ärztliche Verordnung zahlt die Krankenkasse. Grundpflege und Hauswirtschaft können je nach individuellem Leistungsanspruch über die Pflegekasse finanziert werden. Wir rechnen direkt ab und sagen Ihnen vorher, ob ein Eigenanteil entsteht.'],
 ];
 
 const recke = {
@@ -353,7 +353,7 @@ ${section({
       text: `
             <p class="eyebrow">Darauf können Sie sich verlassen</p>
             <h2>Was Sie von uns <em>erwarten können.</em></h2>
-            <p>Pflege ist Vertrauenssache. Seit 2011 arbeiten wir als ambulanter Pflegedienst im Kreis Steinfurt und wissen, worauf es Familien ankommt: dass jemand pünktlich kommt, zuhört und mitdenkt.</p>
+            <p>Pflege ist Vertrauenssache. Der Pflegedienst Funk ist seit 2011 im Kreis Steinfurt unterwegs. Wir wissen, worauf es Familien ankommt: dass jemand pünktlich kommt, zuhört und mitdenkt.</p>
             <p>Mehr über unser Team und unsere Arbeitsweise lesen Sie auf der Seite <a href="/ueber-uns/">Über uns</a>.</p>`,
       facts: facts([
     ['users', 'Bezugspflege', 'möglichst vertraute Ansprechpartner'],
@@ -381,7 +381,7 @@ const IBB = city('pflegedienst-ibbenbueren');
 const IBB_FAQ = [
   ['Gehören Bockraden, Dickenberg und Püsselbüren zu Ihrem Einsatzgebiet?', 'Ja. Wir versorgen Ibbenbüren einschließlich dieser Ortsteile. Ihr Angebot und Ihre Ansprechpartner sind dort dieselben wie in der Innenstadt.'],
   ['Ich arbeite Vollzeit. Wie kann der Pflegedienst helfen?', 'Wir übernehmen feste Einsätze, zum Beispiel morgens die Körperpflege und die Medikamente, abends die Hilfe beim Zubettgehen. Auf Wunsch melden wir uns, wenn uns etwas auffällt. So wissen Sie Ihre Angehörigen gut versorgt, während Sie arbeiten.'],
-  ['Was ist Verhinderungspflege und wer bezahlt sie?', 'Verhinderungspflege ist die Vertretung, wenn eine private Pflegeperson ausfällt, etwa wegen Urlaub oder Krankheit. Ab Pflegegrad&nbsp;2 beteiligt sich die Pflegekasse an den Kosten. Die genauen Beträge teilt Ihnen Ihre Pflegekasse mit&nbsp;– wir rechnen es gern für Sie aus.'],
+  ['Was ist Verhinderungspflege und wer bezahlt sie?', 'Verhinderungspflege ist die Vertretung, wenn eine private Pflegeperson ausfällt, etwa wegen Urlaub oder Krankheit. Je nach individuellem Leistungsanspruch beteiligt sich die Pflegekasse an den Kosten. Die genauen Beträge teilt Ihnen Ihre Pflegekasse mit&nbsp;– wir rechnen es gern für Sie aus.'],
   ['Wie schnell kann ein Pflegedienst in Ibbenbüren anfangen?', 'Rufen Sie uns an, sobald absehbar ist, dass Hilfe nötig wird. Wir vereinbaren zeitnah ein Gespräch und nennen Ihnen dann einen realistischen Starttermin, der zu unserer Tourenplanung passt.'],
   ['Haben wir als Familie einen festen Ansprechpartner?', 'Ja. Durch die Bezugspflege kennen Sie Ihr Pflegeteam persönlich. Für Fragen zu Terminen, Leistungen oder Abrechnung ist unser Büro <span class="nowrap">Mo.–Fr. 09:00–14:00&nbsp;Uhr</span> und nach Vereinbarung für Sie da.'],
 ];
@@ -501,7 +501,7 @@ const RHE_FAQ = [
   ['Versorgt der Pflegedienst Funk GmbH auch Rodde und Altenrheine?', 'Ja. Rodde und Altenrheine gehören ebenso zu unserem Einsatzgebiet wie die Innenstadt von Rheine. Rufen Sie uns an, dann klären wir die Einzelheiten.'],
   ['Kann die Pflege direkt nach der Entlassung aus dem Krankenhaus beginnen?', 'Melden Sie sich am besten schon, bevor Sie entlassen werden. Dann können wir den Start rechtzeitig planen. Wichtig ist eine Verordnung für häusliche Krankenpflege, die die Klinik oder Ihre Hausarztpraxis ausstellt.'],
   ['Ich lebe allein. Was ist, wenn zwischen den Besuchen etwas passiert?', 'Wir vermitteln Ihnen gern einen Hausnotruf, mit dem Sie per Knopfdruck Hilfe rufen können. Außerdem achten Ihre Pflegekräfte bei jedem Besuch darauf, wie es Ihnen geht, und sprechen Veränderungen offen an.'],
-  ['Wer bezahlt die häusliche Pflege in Rheine?', 'Das hängt von der Leistung ab. Behandlungspflege auf ärztliche Verordnung zahlt die Krankenkasse, ohne dass Sie einen Pflegegrad brauchen. Grundpflege und Hauswirtschaft rechnen wir ab Pflegegrad&nbsp;2 mit der Pflegekasse ab. Wir sagen Ihnen vorher, ob Kosten für Sie entstehen.'],
+  ['Wer bezahlt die häusliche Pflege in Rheine?', 'Das hängt von der Leistung ab. Behandlungspflege auf ärztliche Verordnung zahlt die Krankenkasse, ohne dass Sie einen Pflegegrad brauchen. Grundpflege und Hauswirtschaft rechnen wir je nach individuellem Leistungsanspruch mit der Pflegekasse ab. Wir sagen Ihnen vorher, ob Kosten für Sie entstehen.'],
   ['Habe ich in Rheine feste Ansprechpartner?', 'Ja. Wir arbeiten mit Bezugspflege, das heißt: Möglichst ein kleines, festes Team kommt zu Ihnen. So müssen Sie nicht jedes Mal einem neuen Gesicht erklären, was Sie brauchen.'],
 ];
 
@@ -609,7 +609,7 @@ ${section({
     eyebrow: 'Warum Pflegedienst Funk GmbH',
     title: 'Darauf können Sie <em>sich verlassen.</em>',
     body: `<div data-reveal>${ticks([
-      'Seit 2011 ambulante Pflege im Kreis Steinfurt',
+      'Pflegedienst Funk: seit 2011 im Kreis Steinfurt',
       'Möglichst feste Bezugspflegekräfte',
       'Examinierte Pflegefachkräfte und eine Fachkraft für Wundmanagement',
       'Mitglied im Deutschen Berufsverband für Pflegeberufe (DBfK)',

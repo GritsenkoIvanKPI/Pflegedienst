@@ -2,7 +2,7 @@ import { pageHero, section, split, cards, facts, callout, steps, ticks, faq, rel
 
 const FAQ = [
   ['Wer muss den Beratungseinsatz nach §&nbsp;37.3 machen?', 'Pflicht ist er für alle, die ausschließlich Pflegegeld beziehen, also ihre Pflege selbst mit Angehörigen oder Bekannten organisieren. Das gilt ab Pflegegrad&nbsp;2.'],
-  ['Wie oft muss der Beratungsbesuch stattfinden?', 'Pflegegrad&nbsp;2 bis&nbsp;5: verpflichtend einmal pro Halbjahr. Pflegebedürftige mit Pflegegrad&nbsp;4 oder&nbsp;5 können die Beratung auf Wunsch einmal pro Vierteljahr in Anspruch nehmen. Mit Pflegegrad&nbsp;1 oder wenn Sie Pflegesachleistungen erhalten, können Sie den Besuch freiwillig einmal pro Halbjahr in Anspruch nehmen.'],
+  ['Wie oft muss der Beratungsbesuch stattfinden?', 'Pflegegrad&nbsp;2 bis&nbsp;5: verpflichtend einmal pro Halbjahr. Pflegebedürftige mit Pflegegrad&nbsp;4 oder&nbsp;5 können die Beratung auf Wunsch einmal pro Vierteljahr in Anspruch nehmen. Sind Sie nicht zur Beratung verpflichtet, etwa weil Sie Pflegesachleistungen erhalten, können Sie den Besuch je nach Leistungsanspruch freiwillig nutzen.'],
   ['Was kostet der Beratungseinsatz?', 'Für Sie nichts. Die Kosten übernimmt Ihre Pflegekasse, wir rechnen direkt mit ihr ab.'],
   ['Was passiert, wenn ich den Termin versäume?', 'Dann kann die Pflegekasse das Pflegegeld kürzen und im Wiederholungsfall ganz entziehen. Damit es nicht so weit kommt, vereinbaren wir die Termine rechtzeitig und senden den Nachweis direkt an Ihre Pflegekasse.'],
   ['Ist der Beratungsbesuch eine Kontrolle?', 'Nein. Es geht nicht darum, Sie zu prüfen, sondern darum, die Pflege zu Hause zu sichern und Sie zu entlasten. Wir beraten, geben praktische Tipps und hören zu. Kritik an Ihrer Pflege ist nicht das Ziel.'],
@@ -54,7 +54,7 @@ ${section({
             ${facts([
     ['calendar', 'Pflegegrad&nbsp;2 bis&nbsp;5', 'verpflichtend einmal pro Halbjahr'],
     ['calendar', 'Pflegegrad&nbsp;4 oder&nbsp;5', 'auf Wunsch einmal pro Vierteljahr'],
-    ['clipboard', 'Pflegegrad&nbsp;1 und Sachleistung', 'freiwillig, einmal pro Halbjahr'],
+    ['clipboard', 'Bei Pflegesachleistung', 'freiwillig, einmal pro Halbjahr'],
     ['shield', 'Kostenlos für Sie', 'die Pflegekasse übernimmt die Kosten'],
   ])}
           </aside>`,
@@ -71,7 +71,7 @@ ${section({
       ['users', 'Ihre Pflegesituation', 'Wie geht es dem pflegebedürftigen Menschen, wie geht es Ihnen als Angehörige? Wir hören zu und schauen, ob die Pflege noch zum Alltag passt.'],
       ['hands', 'Praktische Tipps', 'Wie lagert man richtig, wie gelingt das Waschen im Bett, wie beugt man Stürzen vor? Wir zeigen Handgriffe, die den Alltag erleichtern.'],
       ['clipboard', 'Hilfsmittel', 'Pflegebett, Rollator, Toilettenstuhl oder Pflegehilfsmittel zum Verbrauch: Wir sagen Ihnen, was sinnvoll ist und wie Sie es bekommen.'],
-      ['heart', 'Entlastungsangebote', 'Vom Entlastungsbetrag über die <a href="/leistungen/verhinderungspflege/">Verhinderungspflege</a> bis zur Tagespflege: Wir erklären, welche Hilfen Ihnen zustehen.'],
+      ['heart', 'Entlastungsangebote', 'Von der Hilfe im Alltag über die <a href="/leistungen/verhinderungspflege/">Verhinderungspflege</a> bis zur Tagespflege: Wir erklären, welche Hilfen Ihnen zustehen.'],
       ['home', 'Wohnraumanpassung', 'Schwellen, Badewanne, enge Türen: Wir geben Hinweise, wie Ihre Wohnung sicherer wird, und wo Sie Unterstützung beantragen können.'],
       ['shield', 'Pflegegrad', 'Hat sich der Bedarf verändert? Wir sagen Ihnen, wann ein Antrag auf Höherstufung sinnvoll sein kann.'],
     ]),
@@ -84,7 +84,7 @@ ${section({
             <p class="eyebrow">Pflicht oder freiwillig?</p>
             <h2>Wann die Pflichtberatung zum <em>Pflegegeld gilt.</em></h2>
             <p>Verpflichtend ist der Beratungseinsatz nur, wenn Sie <strong>ausschließlich Pflegegeld</strong> beziehen und die Pflege ohne Pflegedienst organisieren. Dann gilt: Pflegegrad&nbsp;2 bis&nbsp;5: verpflichtend einmal pro Halbjahr. Pflegebedürftige mit Pflegegrad&nbsp;4 oder&nbsp;5 können die Beratung auf Wunsch einmal pro Vierteljahr in Anspruch nehmen.</p>
-            <p>Mit Pflegegrad&nbsp;1 oder wenn wir oder ein anderer Dienst bereits Pflegesachleistungen erbringen, ist der Besuch freiwillig. Sie können ihn trotzdem einmal pro Halbjahr nutzen&nbsp;– gerade dann, wenn sich die Situation verändert hat und neue Fragen aufkommen.</p>
+            <p>Wenn wir oder ein anderer Dienst bereits Pflegesachleistungen erbringen, ist der Besuch freiwillig. Sie können ihn trotzdem einmal pro Halbjahr nutzen&nbsp;– gerade dann, wenn sich die Situation verändert hat und neue Fragen aufkommen.</p>
             <p>Den Termin vereinbaren wir mit Ihnen, ob Sie in Hörstel, Bevergern, Mettingen, Recke, Ibbenbüren oder Rheine wohnen.</p>
           </div>
           <div class="split__aside prose" data-reveal>
@@ -115,7 +115,7 @@ ${section({
       text: `
             <p class="eyebrow">Warum mit uns?</p>
             <h2>Beratung von Menschen, die <em>Pflege jeden Tag leben.</em></h2>
-            <p>Seit 2011 pflegen wir Menschen in Hörstel und der Umgebung zu Hause. Dieses Wissen aus dem Alltag bringen wir in jedes Beratungsgespräch mit. Die Beratung übernehmen examinierte Pflegefachkräfte.</p>
+            <p>Der Pflegedienst Funk pflegt seit 2011 Menschen in Hörstel und der Umgebung zu Hause. Dieses Wissen aus dem Alltag bringen wir in jedes Beratungsgespräch mit. Die Beratung übernehmen examinierte Pflegefachkräfte.</p>
             <p>Ändert sich Ihre Situation, können wir auch mehr als beraten: Mit <a href="/leistungen/grundpflege/">Grundpflege</a>, <a href="/leistungen/hauswirtschaft/">Hilfe im Haushalt</a> oder Verhinderungspflege entlasten wir Sie ganz praktisch&nbsp;– aber nur, wenn Sie es möchten.</p>`,
       aside: `<aside class="split__aside" data-reveal>
             ${ticks([

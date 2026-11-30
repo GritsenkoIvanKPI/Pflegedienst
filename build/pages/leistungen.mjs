@@ -2,7 +2,7 @@ import { pageHero, section, split, facts, callout, steps, ticks, faq, cityBand, 
 
 const FAQ = [
   ['Welche Leistungen übernimmt ein ambulanter Pflegedienst?', 'Ein ambulanter Pflegedienst hilft Ihnen zu Hause: bei der Körperpflege und im Alltag (Grundpflege), bei medizinischen Aufgaben wie Medikamenten, Injektionen, Verbänden und Kompressionsstrümpfen (Behandlungspflege), im Haushalt sowie mit Beratung und Entlastung für Angehörige.'],
-  ['Brauche ich einen Pflegegrad, um Ihre Leistungen zu nutzen?', 'Nicht für alle. Behandlungspflege wie Wundversorgung oder Medikamentengabe gibt es auf ärztliche Verordnung auch ohne Pflegegrad. Für Grundpflege, Hauswirtschaft und Verhinderungspflege über die Pflegekasse brauchen Sie in der Regel Pflegegrad&nbsp;2 oder höher.'],
+  ['Brauche ich einen Pflegegrad, um Ihre Leistungen zu nutzen?', 'Nicht für alle. Behandlungspflege wie Wundversorgung oder Medikamentengabe gibt es auf ärztliche Verordnung auch ohne Pflegegrad. Für Grundpflege, Hauswirtschaft und Verhinderungspflege über die Pflegekasse kommt es auf Ihren individuellen Leistungsanspruch an. Wir beraten Sie persönlich.'],
   ['Kann ich verschiedene Leistungen kombinieren?', 'Ja. Viele unserer Patientinnen und Patienten erhalten zum Beispiel morgens Grundpflege und gleichzeitig ihre Medikamente oder einen Verbandswechsel. Pflegesachleistungen lassen sich außerdem mit Pflegegeld kombinieren. Wir stellen die Hilfe so zusammen, wie sie zu Ihnen passt.'],
   ['Wie schnell können Sie mit der Pflege beginnen?', 'Das hängt von unseren freien Kapazitäten in Ihrem Ort ab. Rufen Sie uns am besten früh an, zum Beispiel schon vor der Entlassung aus dem Krankenhaus. Wir sagen Ihnen offen, ab wann wir die Versorgung übernehmen können.'],
   ['In welchen Orten sind Sie im Einsatz?', 'Wir versorgen Menschen in Hörstel mit Bevergern, Riesenbeck und Dreierwalde sowie in Mettingen, Recke, Ibbenbüren und Rheine mit ihren Ortsteilen. Fragen Sie gern nach, wenn Sie in der Nähe wohnen.'],
@@ -93,10 +93,10 @@ ${section({
             <h2>Hilfe zu Hause, <em>so viel Sie brauchen.</em></h2>
             <p class="lead">Ambulante Pflege bedeutet: Sie bleiben in Ihrer Wohnung, und wir kommen zu Ihnen. Die Leistungen unseres Pflegedienstes reichen von einzelnen Handgriffen bis zur täglichen Versorgung.</p>
             <p>Unsere Hilfe ist nicht nur für ältere Menschen gedacht. Wir begleiten Sie auch nach einer Operation, bei einer chronischen Erkrankung, mit einer Behinderung oder wenn Angehörige Entlastung brauchen. Manche brauchen uns für ein paar Wochen, andere seit vielen Jahren.</p>
-            <p>Seit 2011 arbeiten wir mit Bezugspflege: Möglichst dieselben Pflegekräfte kommen zu Ihnen, kennen Ihre Gewohnheiten und merken, wenn sich etwas verändert. Eine sorgfältige Dienst- und Tourenplanung sorgt dafür, dass Sie wissen, wann wir kommen.</p>`,
+            <p>Wir arbeiten mit Bezugspflege: Möglichst dieselben Pflegekräfte kommen zu Ihnen, kennen Ihre Gewohnheiten und merken, wenn sich etwas verändert. Eine sorgfältige Dienst- und Tourenplanung sorgt dafür, dass Sie wissen, wann wir kommen.</p>`,
       aside: `<aside class="split__aside" data-reveal>
             ${facts([
-    ['award', 'Seit 2011', 'ambulante Pflege aus Hörstel'],
+    ['award', 'Seit 2011', 'Pflegedienst Funk in Hörstel'],
     ['users', 'Bezugspflege', 'möglichst feste Bezugspflegekräfte'],
     ['shield', 'Alle Kassen', 'direkte Abrechnung'],
     ['calendar', 'Auch am Wochenende', 'und an Feiertagen im Einsatz'],
@@ -126,7 +126,7 @@ ${section({
                 <thead><tr><th scope="col">Leistung</th><th scope="col">Wer zahlt?</th><th scope="col">Voraussetzung</th></tr></thead>
                 <tbody>
                   <tr><td data-label="Leistung"><a href="/leistungen/behandlungspflege/">Behandlungspflege</a>, Wundversorgung, Medikamentengabe, Kompressionsversorgung</td><td data-label="Wer zahlt?">Krankenkasse (SGB&nbsp;V)</td><td data-label="Voraussetzung">ärztliche Verordnung, kein Pflegegrad nötig</td></tr>
-                  <tr><td data-label="Leistung"><a href="/leistungen/grundpflege/">Grundpflege</a> und Hauswirtschaft</td><td data-label="Wer zahlt?">Pflegekasse (SGB&nbsp;XI)</td><td data-label="Voraussetzung">Pflegegrad&nbsp;2 oder höher; Entlastungsbetrag ab Pflegegrad&nbsp;1</td></tr>
+                  <tr><td data-label="Leistung"><a href="/leistungen/grundpflege/">Grundpflege</a> und Hauswirtschaft</td><td data-label="Wer zahlt?">Pflegekasse (SGB&nbsp;XI)</td><td data-label="Voraussetzung">je nach individuellem Leistungsanspruch</td></tr>
                   <tr><td data-label="Leistung"><a href="/leistungen/verhinderungspflege/">Verhinderungspflege</a></td><td data-label="Wer zahlt?">Pflegekasse (SGB&nbsp;XI)</td><td data-label="Voraussetzung">Pflegegrad&nbsp;2 oder höher</td></tr>
                   <tr><td data-label="Leistung"><a href="/leistungen/pflegeberatung-37-3/">Beratungseinsatz §&nbsp;37.3</a></td><td data-label="Wer zahlt?">Pflegekasse (SGB&nbsp;XI)</td><td data-label="Voraussetzung">Pflegegeld oder Pflegegrad</td></tr>
                 </tbody>
@@ -135,7 +135,7 @@ ${section({
           </div>
           <div class="split__aside prose" data-reveal>
             ${callout('Krankenkasse: häusliche Krankenpflege', 'Verordnet Ihre Ärztin oder Ihr Arzt Behandlungspflege, zahlt die Krankenkasse. Volljährige leisten die gesetzliche Zuzahlung. Das gilt in jedem Alter, auch nur für einige Wochen nach einem Krankenhausaufenthalt.', 'stetho')}
-            ${callout('Pflegekasse: Leistungen bei Pflegegrad', 'Ab Pflegegrad&nbsp;2 übernimmt die Pflegekasse Pflegesachleistungen, die sich mit Pflegegeld kombinieren lassen. Die genauen Beträge teilt Ihnen Ihre Pflegekasse mit&nbsp;– wir rechnen es gern für Sie aus.', 'shield')}
+            ${callout('Pflegekasse: Leistungen bei Pflegegrad', 'Ab Pflegegrad&nbsp;2 ist die Abrechnung über Pflegesachleistungen möglich, auch in Kombination mit Pflegegeld. Weitere Möglichkeiten hängen von Ihrem individuellen Leistungsanspruch ab. Die genauen Beträge teilt Ihnen Ihre Pflegekasse mit&nbsp;– wir rechnen es gern für Sie aus.', 'shield')}
           </div>
         </div>`,
   })}

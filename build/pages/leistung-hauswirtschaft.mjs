@@ -1,17 +1,23 @@
-import { pageHero, section, split, cards, facts, callout, steps, ticks, faq, related, cityBand, ctaBand, articleTeaser, AREA_SERVED, ORG_REF, SITE } from '../lib.mjs';
+import { icon, pageHero, section, split, cards, facts, callout, steps, ticks, faq, related, cityBand, ctaBand, articleTeaser, AREA_SERVED, ORG_REF, SITE } from '../lib.mjs';
 
 const FAQ = [
-  ['Bekomme ich Haushaltshilfe schon mit Pflegegrad&nbsp;1?', 'Ja. Mit Pflegegrad&nbsp;1 können Sie den monatlichen Entlastungsbetrag der Pflegekasse für hauswirtschaftliche Hilfe nutzen. Ab Pflegegrad&nbsp;2 kommt die Pflegesachleistung hinzu. Was in Ihrem Fall möglich ist, prüfen wir gern mit Ihnen.'],
-  ['Was passiert, wenn ich den Entlastungsbetrag nicht nutze?', 'Nicht verbrauchte Beträge verfallen nicht sofort, sondern können für eine begrenzte Zeit angespart werden. Ihre Pflegekasse teilt Ihnen mit, wie viel Guthaben Sie noch haben. Wir helfen Ihnen, es sinnvoll einzusetzen.'],
+  ['Wie kann Haushaltshilfe finanziert werden?', 'Je nach persönlicher Situation und individuellem Leistungsanspruch kann hauswirtschaftliche Unterstützung über Leistungen der Pflegeversicherung finanziert werden. Was in Ihrem Fall möglich ist, prüfen wir gern gemeinsam mit Ihnen.'],
+  ['Woher weiß ich, welche Leistungen mir zustehen?', 'Das hängt unter anderem von Ihrem Pflegebedarf und den verfügbaren Leistungen Ihrer Pflegekasse ab. Wir beraten Sie persönlich, erklären Ihnen verständlich die Finanzierung und übernehmen auf Wunsch die direkte Abrechnung mit Ihrer Pflegekasse.'],
   ['Putzen Sie auch die ganze Wohnung?', 'Wir übernehmen die Reinigung der Räume, die Sie im Alltag nutzen, also etwa Küche, Bad, Schlafzimmer und Wohnbereich. Große Sonderaufgaben wie eine Grundreinigung nach einem Umzug oder Gartenarbeit gehören nicht zur hauswirtschaftlichen Versorgung der Pflegekasse.'],
-  ['Kann ich Hauswirtschaft ohne Pflege buchen?', 'Mit Pflegegrad ist das möglich: Viele unserer Klientinnen und Klienten beginnen mit Hilfe im Haushalt und nehmen später bei Bedarf Grundpflege dazu. Sprechen Sie uns an, wir finden eine passende Lösung.'],
-  ['Kommt jedes Mal dieselbe Person?', 'Wir planen feste Zuständigkeiten, damit Sie vertraute Menschen im Haus haben, die Ihre Gewohnheiten kennen. Bei Urlaub oder Krankheit übernimmt eine Vertretung aus demselben Team.'],
+  ['Kann ich Hauswirtschaft ohne Pflege buchen?', 'Das ist je nach individuellem Leistungsanspruch möglich: Viele unserer Klientinnen und Klienten beginnen mit Hilfe im Haushalt und nehmen später bei Bedarf Grundpflege dazu. Sprechen Sie uns an, wir finden eine passende Lösung.'],
+  ['Kommt jedes Mal dieselbe Person?', 'Wir planen möglichst feste Zuständigkeiten, damit Sie vertraute Menschen im Haus haben, die Ihre Gewohnheiten kennen. Bei Urlaub oder Krankheit übernimmt eine Vertretung aus demselben Team.'],
 ];
+
+const HOUSE_LINE = `
+        <svg class="house-line" viewBox="0 0 1200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+          <path d="M0 108C340 132 640 92 1010 84V50l42-36 42 36v34c40 0 72 2 106 8"/>
+          <path d="M1052 76s-17-10-17-22a9.4 9.4 0 0 1 17-5.5 9.4 9.4 0 0 1 17 5.5c0 12-17 22-17 22Z"/>
+        </svg>`;
 
 export default {
   path: '/leistungen/hauswirtschaft/',
   title: 'Hilfe im Haushalt für Senioren | Pflegedienst Funk GmbH',
-  description: 'Hauswirtschaftliche Versorgung in Hörstel und Umgebung: Einkaufen, Kochen, Wäsche, Reinigung – über Entlastungsbetrag oder Pflegesachleistung. 05459 5869825.',
+  description: 'Hauswirtschaftliche Versorgung in Hörstel und Umgebung: Einkaufen, Kochen, Wäsche, Reinigung. Wir beraten Sie zur Finanzierung. Tel. 05459 5869825.',
   type: 'service',
   nav: 'leistungen',
   crumbs: [['Leistungen', '/leistungen/'], ['Hauswirtschaft']],
@@ -31,10 +37,10 @@ export default {
     crumbs: [['Leistungen', '/leistungen/'], ['Hauswirtschaft']],
     eyebrow: 'Leistung · Hilfe im Haushalt',
     title: 'Hauswirtschaftliche <em>Versorgung.</em>',
-    lead: 'Einkaufen, Kochen, Wäsche, ein sauberes Bad&nbsp;– wenn der Haushalt zur Last wird, packen wir mit an. Damit Sie sich in Ihrem Zuhause weiter wohlfühlen.',
+    lead: 'Einkaufen, Kochen, Wäsche, ein sauberes Zuhause und weitere Unterstützung im Alltag&nbsp;– wir entlasten Sie zuverlässig, wenn der Haushalt zur Last wird, und sorgen dafür, dass Sie sich in Ihrem Zuhause weiterhin wohlfühlen.',
     image: 'hauswirtschaft',
     imageAlt: 'Mitarbeiterin des Pflegedienstes Funk GmbH bereitet mit einer älteren Dame in der Küche Gemüse zu',
-    checks: ['Entlastungsbetrag schon ab Pflegegrad&nbsp;1 nutzbar', 'Direkte Abrechnung mit Ihrer Pflegekasse'],
+    checks: ['Je nach Pflegegrad stehen verschiedene Möglichkeiten zur Finanzierung der hauswirtschaftlichen Unterstützung zur Verfügung.', 'Wir beraten Sie individuell, prüfen gemeinsam die passende Leistung und übernehmen auf Wunsch die direkte Abrechnung mit Ihrer Pflegekasse.'],
   })}
 
 ${section({
@@ -43,19 +49,21 @@ ${section({
       top: true,
       text: `
             <p class="eyebrow">Was ist hauswirtschaftliche Versorgung?</p>
-            <h2>Ein gepflegter Haushalt ist ein <em>Stück Lebensqualität.</em></h2>
-            <p class="lead">Hauswirtschaftliche Versorgung ist Hilfe im Haushalt für Menschen, die das nicht mehr allein schaffen. Sie gehört zu den Leistungen der Pflegeversicherung und kann mit einem Pflegegrad über die Pflegekasse abgerechnet werden.</p>
-            <p>Oft beginnt es schleichend. Die Einkaufstasche wird zu schwer, das Fensterputzen zu gefährlich, das Kochen für eine Person zu mühsam. Mit unserer Haushaltshilfe bleibt der Alltag geordnet&nbsp;– und Sie behalten Kraft für das, was Ihnen Freude macht.</p>
-            <p>Das gilt nicht nur im Alter. Auch nach einer Operation, bei einer Erkrankung, die viel Energie kostet, oder mit einer Behinderung kann Hilfe im Haushalt den entscheidenden Unterschied machen.</p>`,
+            <h2>Ein gepflegter Haushalt ist ein Stück <em class="swash">Lebensqualität.<svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C50 5 120 3 217 9"/></svg></em></h2>
+            <p class="lead">Hauswirtschaftliche Versorgung unterstützt Menschen dabei, ihren Alltag zu Hause weiterhin gut und selbstbestimmt zu bewältigen. Je nach persönlicher Situation und individuellem Leistungsanspruch kann die Unterstützung über Leistungen der Pflegeversicherung finanziert werden. <span class="nowrap">Wir beraten Sie</span> zu den passenden Möglichkeiten.</p>
+            <ul class="intro-points" role="list">
+              <li>${icon('cart')}<p>Oft beginnt es schleichend. Die <strong>Einkaufstasche</strong> wird zu schwer, das Kochen für eine Person zu mühsam oder das Sauberhalten der Wohnung kostet mehr Kraft. Mit unserer Haushaltshilfe bleibt der Alltag geordnet&nbsp;– und Sie behalten Zeit und Energie für das, was Ihnen Freude macht.</p></li>
+              <li>${icon('heart')}<p>Das gilt nicht nur im Alter. Auch nach einer Operation, bei einer Erkrankung, die viel Energie kostet, oder mit einer Behinderung kann Hilfe im Haushalt den entscheidenden Unterschied machen.</p></li>
+            </ul>`,
       aside: `<aside class="split__aside" data-reveal>
             ${facts([
-    ['home', 'Bei Ihnen zu Hause', 'in Ihren gewohnten Abläufen'],
-    ['shield', 'Ab Pflegegrad&nbsp;1', 'über den Entlastungsbetrag'],
+    ['home', 'Bei Ihnen zu Hause', 'Unterstützung in Ihren gewohnten Abläufen'],
+    ['coins', 'Individuelle Finanzierung', 'über Leistungen der Pflegeversicherung'],
     ['users', 'Vertraute Ansprechpartner', 'möglichst feste Bezugspersonen'],
-    ['clipboard', 'Ohne Papierkram', 'wir rechnen direkt ab'],
+    ['doc', 'Direkte Abrechnung', 'auf Wunsch mit Ihrer Pflegekasse'],
   ])}
           </aside>`,
-    }),
+    }) + HOUSE_LINE,
   })}
 
 ${section({
@@ -100,30 +108,41 @@ ${section({
     eyebrow: 'So läuft es ab',
     title: 'So kommen Sie zu Ihrer <em>Haushaltshilfe.</em>',
     body: steps([
-      ['Kurzes Telefonat', 'Sie erzählen uns, wobei Sie Hilfe brauchen. Wir fragen nach Ihrem Pflegegrad und klären, welche Leistungen Ihnen zustehen.'],
+      ['Kurzes Telefonat', 'Sie erzählen uns, wobei Sie Hilfe brauchen. Wir besprechen Ihre Situation und klären, welche Möglichkeiten für Sie infrage kommen.'],
       ['Besuch und Plan', 'Wir kommen vorbei, schauen uns den Haushalt an und legen mit Ihnen Aufgaben, Tage und Uhrzeiten fest.'],
-      ['Regelmäßige Hilfe', 'Möglichst dieselbe vertraute Ansprechpartnerin kommt zu den vereinbarten Zeiten. Die Abrechnung mit der Pflegekasse übernehmen wir.'],
+      ['Regelmäßige Hilfe', 'Möglichst dieselbe vertraute Ansprechpartnerin kommt zu den vereinbarten Zeiten. Auf Wunsch rechnen wir direkt mit Ihrer Pflegekasse ab.'],
     ]),
   })}
 
 ${section({
     id: 'kosten',
-    body: `<div class="split split--top">
-          <div class="prose" data-reveal>
-            <p class="eyebrow">Kosten</p>
-            <h2>Wer bezahlt die <em>Haushaltshilfe?</em></h2>
-            <p>Mit einem Pflegegrad beteiligt sich die Pflegekasse an der hauswirtschaftlichen Versorgung. Ab Pflegegrad&nbsp;1 steht Ihnen jeden Monat der <strong>Entlastungsbetrag</strong> zu, den Sie dafür einsetzen können. Ab Pflegegrad&nbsp;2 lässt sich die Hilfe im Haushalt zusätzlich über die <strong>Pflegesachleistung</strong> abrechnen, auch in Kombination mit Pflegegeld.</p>
-            <p>Ihre Pflegekasse teilt Ihnen die genauen Beträge mit. Wir rechnen gern gemeinsam mit Ihnen aus, wie viele Stunden Hilfe damit abgedeckt sind, und rechnen direkt mit der Kasse ab.</p>
+    body: `<div class="pay-panel" data-reveal>
+          <div class="pay-panel__grid">
+            <div class="pay-panel__main">
+              <p class="pay-panel__tag">Kosten &amp; Finanzierung</p>
+              <div class="pay-panel__head">${icon('coins')}<h2>Wer bezahlt die <em class="swash">Haushaltshilfe?<svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C50 5 120 3 217 9"/></svg></em></h2></div>
+              <div class="pay-panel__text">
+                <p>Je nach persönlicher Situation und individuellem Leistungsanspruch kann hauswirtschaftliche Unterstützung über Leistungen der Pflegeversicherung finanziert werden.</p>
+                <p>Welche Möglichkeiten für Sie infrage kommen, hängt unter anderem von Ihrem Pflegebedarf und den verfügbaren Leistungen Ihrer Pflegekasse ab.</p>
+              </div>
+            </div>
+            <div class="pay-panel__card">
+              <h3>${icon('clipboard')} Leistungen prüfen</h3>
+              <p>Viele Familien wissen nicht, welche Leistungen der Pflegeversicherung ihnen zur Verfügung stehen. Eine persönliche Beratung lohnt sich&nbsp;– wir prüfen gemeinsam mit Ihnen, welche Möglichkeiten genutzt werden können.</p>
+            </div>
           </div>
-          <div class="split__aside" data-reveal>
-            ${callout('Guthaben prüfen', 'Viele Familien wissen nicht, dass sich ungenutzte Entlastungsbeträge ansammeln. Ein Anruf bei der Pflegekasse lohnt sich. Mehr dazu im <a href="/ratgeber/pflegegrad-pflegeleistungen/">Ratgeber zu Pflegegrad und Pflegeleistungen</a>.', 'clipboard')}
+          <div class="pay-panel__foot">
+            ${icon('users')}
+            <p><strong>Wir beraten Sie persönlich zu den passenden Möglichkeiten,</strong> erklären Ihnen verständlich die Finanzierung und übernehmen&nbsp;– wenn möglich&nbsp;– die direkte Abrechnung mit Ihrer Pflegekasse.</p>
+            <a class="btn btn--accent" href="#kontakt">Jetzt beraten lassen ${icon('arrow')}</a>
           </div>
+          <svg class="pay-panel__wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24C200 24 420 64 640 64S1040 14 1200 14s180 18 240 24V80H0Z"/></svg>
         </div>`,
   })}
 
 ${ctaBand({ title: 'Der Haushalt wird zu viel? <em>Wir packen mit an.</em>', text: 'Rufen Sie uns an oder fordern Sie einen Rückruf an. Wir prüfen, welche Leistungen Ihrer Pflegekasse Sie nutzen können, und finden passende Termine.' })}
 
-${faq(FAQ, { title: 'Fragen zur <em>Haushaltshilfe.</em>', lead: 'Antworten rund um Hilfe im Haushalt, Pflegegrad und Abrechnung mit der Pflegekasse.' })}
+${faq(FAQ, { title: 'Fragen zur <em>Haushaltshilfe.</em>', lead: 'Antworten rund um Hilfe im Haushalt, Finanzierung und Abrechnung mit der Pflegekasse.' })}
 
 ${articleTeaser('pflegegrad-pflegeleistungen')}
 

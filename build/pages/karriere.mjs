@@ -77,11 +77,11 @@ ${section({
             <p class="eyebrow">Wir als Arbeitgeber</p>
             <h2>Ein Pflegedienst, der <em>wächst&nbsp;– mit Ihnen.</em></h2>
             <p class="lead">Die Nachfrage nach guter Pflege zu Hause steigt&nbsp;– bei der Pflege und Betreuung kranker und pflegebedürftiger Menschen ebenso wie bei der Hilfe im Haushalt. Deshalb verstärken wir unser Team.</p>
-            <p>Seit 2011 sind wir in Hörstel und Umgebung ein verlässlicher Partner für Pflegebedürftige und ihre Familien. Wir arbeiten nach dem Prinzip der Bezugspflege: Sie betreuen feste Kundinnen und Kunden, lernen sie gut kennen und sehen, was Ihre Arbeit bewirkt.</p>
+            <p>Der Pflegedienst Funk ist seit 2011 in Hörstel und Umgebung ein verlässlicher Partner für Pflegebedürftige und ihre Familien. Wir arbeiten nach dem Prinzip der Bezugspflege: Sie betreuen feste Kundinnen und Kunden, lernen sie gut kennen und sehen, was Ihre Arbeit bewirkt.</p>
             <p>Bei uns erwartet Sie ein abwechslungsreiches, verantwortungsvolles Arbeitsumfeld&nbsp;– und ein Team, das Hand in Hand arbeitet, sich gegenseitig unterstützt und für eine gute Atmosphäre sorgt.</p>`,
       aside: `<aside data-reveal>
             ${facts([
-    ['calendar', 'Seit 2011', 'stabiler, regionaler Arbeitgeber'],
+    ['calendar', 'Seit 2011', 'Pflegedienst Funk in Hörstel'],
     ['users', 'Bezugspflege', 'feste Touren, vertraute Menschen'],
     ['route', 'Kurze Wege', 'Einsätze rund um Hörstel'],
     ['award', 'DBfK-Mitglied', 'professionelle Pflegestandards'],
