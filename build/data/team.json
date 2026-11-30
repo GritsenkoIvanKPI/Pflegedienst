@@ -1,0 +1,15 @@
+{
+  "leitung": [
+    { "id": "petrenko", "name": "Sergej Petrenko", "rolle": "Inhaber", "zitat": "Als ambulanter Pflegedienst setzen wir uns mit Herz und Kompetenz dafür ein, unseren Kundinnen und Kunden ein würdevolles und selbstbestimmtes Leben in ihrer vertrauten Umgebung zu ermöglichen.", "kurztext": "Ihr Ansprechpartner für Anliegen rund um unser Unternehmen.", "fotos": [{ "src": "/assets/img/inhaber-640.webp", "name": "" }] },
+    { "id": "speiser", "name": "Olga Speiser", "rolle": "Pflegedienstleitung", "zitat": "Als Pflegedienstleitung ist es mir ein persönliches Anliegen, unseren Kundinnen und Kunden eine qualitativ hochwertige und einfühlsame Pflege in ihrer vertrauten Umgebung zu bieten.", "kurztext": "Ihre Ansprechpartnerin für Fragen zur Pflege, zum Pflegegrad und zum Ablauf Ihrer Versorgung.", "fotos": [] },
+    { "id": "janke", "name": "Olga Janke", "rolle": "PDL-Vertretung", "zitat": "Als PDL-Vertretung sorge ich dafür, dass Pflege und Organisation gut ineinandergreifen – damit sich unsere Pflegekräfte voll auf die Betreuung unserer Kundinnen und Kunden konzentrieren können.", "kurztext": "Ihre Ansprechpartnerin für Pflege und Organisation – auch in Vertretung der Pflegedienstleitung.", "fotos": [] }
+  ],
+  "team": [
+    { "id": "pflegefachkraefte", "icon": "stetho", "titel": "Examinierte Pflegefachkräfte", "text": "Gesundheits- und Krankenpflegerinnen und -pfleger für Behandlungspflege und die Planung Ihrer Versorgung.", "kurztext": "Fachlich versiert und mit Ruhe an Ihrer Seite – bei Ihnen zu Hause.", "fotos": [] },
+    { "id": "pflegehilfe", "icon": "hands", "titel": "Pflegefachassistenz und Pflegehilfe", "text": "Qualifizierte Kräfte, die Sie bei der Grundpflege und im Alltag zuverlässig unterstützen.", "kurztext": "Zuverlässige Hilfe bei Körperpflege, Bewegung und im Alltag.", "fotos": [] },
+    { "id": "wundmanagement", "icon": "bandage", "titel": "Wundmanagement", "text": "Speziell weitergebildete Fachkräfte für die Versorgung chronischer und schwer heilender Wunden.", "kurztext": "Fachgerechte Wundversorgung in Abstimmung mit Ihrer Arztpraxis.", "fotos": [] },
+    { "id": "hauswirtschaft", "icon": "home", "titel": "Hauswirtschaft", "text": "Hilfe beim Einkaufen, Kochen, Waschen und Putzen – damit der Haushalt nicht zur Last wird.", "kurztext": "Unterstützung in Ihren gewohnten Abläufen – mit möglichst vertrauten Gesichtern.", "fotos": [] },
+    { "id": "pflegeberatung", "icon": "clipboard", "titel": "Pflegeberatung", "text": "Erfahrene Beraterinnen für den Beratungseinsatz nach § 37.3 SGB XI und alle Fragen rund um Pflegegrad und Leistungen.", "kurztext": "Persönliche Beratung bei Ihnen zu Hause – verständlich erklärt.", "fotos": [] },
+    { "id": "verwaltung", "icon": "users", "titel": "Verwaltung und Koordination", "text": "Ihr direkter Draht ins Büro: für Termine, Abrechnung mit den Kassen und alle organisatorischen Fragen.", "kurztext": "Gern für Sie da: Telefon 05459 5869825.", "fotos": [] }
+  ]
+}

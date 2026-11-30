@@ -399,4 +399,59 @@
       }
     });
   }
+
+  /* ---------- Profilkarten (Über uns: Leitung und Team) ----------
+     Maus am Desktop: öffnen beim Darüberfahren, schwebend.
+     Antippen und Tastatur: öffnen/schließen per Schaltfläche, auf dem Handy direkt unter dem Eintrag. */
+  const profiles = [...document.querySelectorAll('[data-profile]')];
+  if (profiles.length) {
+    const floats = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+    const parts = (p) => ({ btn: p.querySelector('.profile-btn'), card: p.querySelector('[data-profile-card]'), host: p.closest('li') });
+    const close = (p) => {
+      const { btn, host } = parts(p);
+      clearTimeout(p.timer);
+      p.classList.remove('is-open');
+      host.classList.remove('is-raised');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    const open = (p) => {
+      const { btn, card, host } = parts(p);
+      clearTimeout(p.timer);
+      if (floats.matches) {
+        profiles.forEach((o) => { if (o !== p) close(o); });
+        const box = p.getBoundingClientRect();
+        const top = header ? Math.max(header.getBoundingClientRect().bottom, 0) : 0;
+        const above = box.top - top;
+        const below = window.innerHeight - box.bottom;
+        p.classList.toggle('is-below', above < card.offsetHeight + 24 && below > above);
+      }
+      p.classList.add('is-open');
+      host.classList.add('is-raised');
+      btn.setAttribute('aria-expanded', 'true');
+      if (!floats.matches) fixAll(card);
+    };
+    profiles.forEach((p) => {
+      const { btn } = parts(p);
+      p.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || !floats.matches) return;
+        clearTimeout(p.timer);
+        p.timer = setTimeout(() => open(p), 110);
+      });
+      p.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse' || !floats.matches) return;
+        clearTimeout(p.timer);
+        p.timer = setTimeout(() => close(p), 180);
+      });
+      btn.addEventListener('click', (e) => {
+        const isOpen = p.classList.contains('is-open');
+        // Mausklick am Desktop lässt die schon geöffnete Karte stehen
+        if (isOpen && e.pointerType === 'mouse' && floats.matches) return;
+        (isOpen ? close : open)(p);
+      });
+      p.addEventListener('focusout', (e) => { if (floats.matches && !p.contains(e.relatedTarget)) close(p); });
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') profiles.forEach(close); });
+    document.addEventListener('pointerdown', (e) => { if (floats.matches) profiles.forEach((p) => { if (!p.contains(e.target)) close(p); }); });
+    floats.addEventListener('change', () => profiles.forEach(close));
+  }
 })();

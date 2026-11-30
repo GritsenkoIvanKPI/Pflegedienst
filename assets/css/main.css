@@ -3459,3 +3459,104 @@ body.menu-open .wa-float { display: none; }
   html.is-large .header__phone { padding-inline: 0.9rem; font-size: 15px; }
 }
 @media (max-width: 359px) { html.is-large .contact__label, html.is-large .contact__label + * { font-size: 0.95rem; overflow-wrap: anywhere; } html.is-large .contact :is(a, strong, span, div) { min-width: 0; overflow-wrap: anywhere; } }
+
+/* ---------- Profilkarten: Leitung und Team (Über uns) ---------- */
+.has-profile { position: relative; }
+.quote-card footer.has-profile { display: block; }
+.profile-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: 1.35;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.profile-btn__text { flex: 1; min-width: 0; }
+.profile-btn strong, .profile-btn small { display: block; }
+.profile-btn__plus { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line-strong); color: var(--navy); transition: var(--t-colors); }
+.profile-btn__plus .icon { width: 16px; height: 16px; transition: transform 0.4s var(--ease-out); }
+.has-profile:hover .profile-btn__plus, .is-open .profile-btn__plus { border-color: var(--accent); background: var(--accent); color: var(--white); }
+.is-open .profile-btn__plus .icon { transform: rotate(45deg); }
+.profile-btn:active .profile-btn__plus { background: var(--accent-300); }
+.profile-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.feature.has-profile .feature__main { min-width: 0; }
+.feature.has-profile h3 { margin: 0 0 0.35rem; }
+.feature.has-profile .profile-btn { gap: 0.75rem; }
+/* ganze Zeile ist antippbar */
+.feature.has-profile .profile-btn::after { content: ""; position: absolute; inset: 0; }
+.is-raised { z-index: 5; }
+li.is-raised { position: relative; }
+
+.profile { overflow: hidden; border-radius: var(--radius); background: var(--navy-900); color: var(--on-dark); }
+.profile__photos { display: grid; gap: 3px; background: var(--navy-800); }
+.profile__photos--2, .profile__photos--3, .profile__photos--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile__photos--3 figure:first-child { grid-column: 1 / -1; }
+.profile__photos figure { position: relative; min-width: 0; aspect-ratio: 16 / 11; margin: 0; overflow: hidden; }
+.profile__photos--2 figure { aspect-ratio: 4 / 5; }
+.profile__photos--4 figure { aspect-ratio: 1; }
+.profile__photos--3 figure:not(:first-child) { aspect-ratio: 4 / 3; }
+.profile__photos img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.profile__photos figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.3rem 0.6rem; background: rgba(8, 36, 63, 0.82); font-size: 0.9rem; line-height: 1.3; color: var(--white); overflow-wrap: anywhere; }
+.profile__photos--0 { aspect-ratio: 16 / 9; place-items: center; background: var(--navy-50); }
+.profile__empty { display: grid; justify-items: center; gap: 0.6rem; font-size: 1rem; color: var(--navy-600); }
+.profile__empty .icon { width: 40px; height: 40px; stroke-width: 1.4; color: var(--navy-600); }
+.profile__body { display: grid; gap: 0.25rem; padding: 1.1rem var(--sp-3) 1.3rem; text-align: left; border-top: 3px solid var(--accent); }
+.quote-card footer .profile__name, .profile__name { font-size: 1.12rem; line-height: 1.35; color: var(--white); }
+.profile__role { font-size: 1rem; color: var(--on-dark-muted); }
+.profile__text { margin-top: 0.3rem; font-size: 1rem; line-height: 1.55; color: var(--on-dark); }
+
+/* Handy, Tablet, Touch: Karte öffnet sich unter dem Eintrag */
+.js .profile { display: none; }
+.js .is-open > .profile { display: block; animation: profile-in 0.5s var(--ease-out) both; }
+.profile { margin-top: var(--sp-2); max-width: 26rem; }
+.feature > .profile { position: relative; grid-column: 1 / -1; width: 100%; }
+@keyframes profile-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Desktop mit Maus: kleine schwebende Karte, gleitet sanft nach oben */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .js .profile, .js .is-open > .profile {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 12px);
+    z-index: 6;
+    width: 100%;
+    max-width: 21rem;
+    margin: 0;
+    overflow: visible;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.3s var(--ease-out), transform 0.45s var(--ease-out), visibility 0s linear 0.3s;
+    animation: none;
+  }
+  .js .is-below > .profile { bottom: auto; top: calc(100% + 12px); transform: translateY(-16px); }
+  .js .is-open > .profile { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  /* Brücke, damit die Karte beim Wechsel mit der Maus offen bleibt */
+  .profile::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; }
+  .is-below > .profile::after { top: auto; bottom: 100%; }
+  .profile__photos { border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+  .feature > .profile { left: 0; }
+  .feature.has-profile .profile__photos--0 { aspect-ratio: 16 / 8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .profile, .js .is-open > .profile { transform: none; animation: none; transition-duration: 0.01s; }
+  .profile-btn__plus .icon { transition: none; }
+}
+/* Feinschliff Profilkarten */
+.profile { background: none; }
+.profile__photos { border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+.profile__photos--0 { background: var(--navy-100); }
+.profile__body { border-radius: 0 0 var(--radius) var(--radius); background: var(--navy-900); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .profile__photos--1 figure { aspect-ratio: 16 / 9.5; }
+  .profile__photos--2 figure { aspect-ratio: 1; }
+  .is-open .profile-btn__plus .icon { transform: none; }
+}

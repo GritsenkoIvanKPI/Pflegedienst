@@ -4,7 +4,7 @@ import path from 'path';
 import { ROOT } from './lib.mjs';
 
 const OUT = path.join(ROOT, 'public');
-const SKIP = new Set(['public', 'build', 'node_modules', 'brand_assets', 'temporary screenshots', '.git', '.github', '.vercel']);
+const SKIP = new Set(['public', 'build', 'node_modules', 'brand_assets', 'temporary screenshots', 'admin', 'inhalte', '.git', '.github', '.vercel']);
 const FILES = /\.(html|xml|txt|css|js|webp|png|jpg|jpeg|svg|ico|woff2|webmanifest)$/i;
 
 fs.rmSync(OUT, { recursive: true, force: true });

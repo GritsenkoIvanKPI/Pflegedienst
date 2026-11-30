@@ -20,3 +20,10 @@ public/
 
 # Originalfotos des Kunden (privat, nicht veröffentlichen)
 Фото/
+
+# Admin-Bereich: Zugangsdaten und vom Kunden gepflegte Inhalte (liegen nur auf dem Server)
+admin/config.php
+admin/sperre.php
+admin/*.tmp.php
+inhalte/*
+!inhalte/.htaccess

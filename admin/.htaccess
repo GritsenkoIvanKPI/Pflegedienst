@@ -1,0 +1,8 @@
+# Nur index.php ist direkt erreichbar
+Options -Indexes
+<FilesMatch "\.(json|tmp)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(auth|config|foto|sperre|team-lib)(\..*)?\.php$">
+  Require all denied
+</FilesMatch>
