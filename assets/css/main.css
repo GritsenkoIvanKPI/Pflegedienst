@@ -3560,3 +3560,74 @@ li.is-raised { position: relative; }
   .profile__photos--2 figure { aspect-ratio: 1; }
   .is-open .profile-btn__plus .icon { transform: none; }
 }
+
+/* =====================================================================
+   EINHEITLICHER HOVER – überall das Marken-Orange
+   Schaltflächen, Chips:   orange Fläche, weiße Schrift
+   Karten, Zeilen, FAQ:    oranger Rahmen, oranges Icon-Feld, oranger Titel
+   Textlinks, Felder:      orange Schrift bzw. oranger Rahmen
+   Nur bei schon orangen Flächen wird das Orange heller.
+   ===================================================================== */
+.btn { transition: transform 0.2s var(--ease-out), background-color 0.45s var(--ease-out), border-color 0.3s var(--ease-out), color 0.3s var(--ease-out); }
+.btn > .icon, .btn small { transition: var(--t-colors); }
+.btn--navy, .btn--outline, .btn--ghost-light, .btn--call, .btn--whatsapp { --btn-hover: var(--accent); }
+.svc-mini__icon, .card__icon, .faq__toggle, .qa__toggle, .catalog__thumb--icon, .vacancy__icon, .hero-svc__icon, .upload__icon { transition: transform 0.45s var(--ease-out), var(--t-colors); }
+.svc__body, .svc__more, .city-chip, .city-chip strong, .city-chip small, .svc-mini strong, .card h3, .post h3, .post__more, .faq__item, .faq__item h3, .qa__item h3, .hero-svc strong, .catalog__item strong, .link-index__text strong, .vacancy__title, .contact-quick__item strong, .profile-btn strong, .profile-btn__text, .qa__phone strong, .link-arrow { transition: var(--t-colors); }
+.post { border: 1.5px solid transparent; transition: transform 0.45s var(--ease-out), var(--t-colors); }
+.hero-svc__icon { position: relative; isolation: isolate; }
+.hero-svc__icon::before { content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--accent); opacity: 0; transform: scale(0.6); transition: transform 0.45s var(--ease-out), opacity 0.35s var(--ease-out); }
+
+@media (hover: hover) {
+  /* Schaltflächen */
+  .btn--navy:hover, .btn--outline:hover, .btn--ghost-light:hover, .btn--call:hover, .btn--whatsapp:hover,
+  .med-hero .btn--call:hover, .hero--full .btn--call:hover { border-color: var(--accent); background-color: var(--accent); color: var(--white); }
+  .btn--call:hover small { color: var(--white); }
+  .btn--call:hover > .icon { background: var(--white); color: var(--accent); }
+  .menu-btn:hover, .quickbar__btn:hover, .textsize:hover, .chip:hover, .wa-float:hover, .social__link.social__link--brand:hover { border-color: var(--accent); background: var(--accent); color: var(--white); opacity: 1; }
+  .textsize:hover .icon { color: var(--white); }
+  .icon-btn:hover, .quickbar__btn--call:hover { border-color: var(--accent-300); background: var(--accent-300); color: var(--white); }
+
+  /* Chips und farbige Kacheln */
+  .city-chip:hover { border-color: var(--accent); background: var(--accent); }
+  .city-chip:hover strong, .city-chip:hover small { color: var(--white); }
+  .svc .svc__link:hover .svc__body, .svc__link:hover .svc__body { background: var(--accent); color: var(--white); }
+  .svc__link:hover .svc__more { color: var(--white); }
+  .svc--accent .svc__link:hover .svc__body, .svc--accent.svc__link:hover .svc__body { background: var(--accent-300); }
+  .pill:hover input:not(:checked) + span { border-color: var(--accent); color: var(--accent); }
+
+  /* Karten, Zeilen, FAQ */
+  .svc-mini:hover, a.card:hover, .section--cream a.card:hover, .contact-quick__item:hover, .vacancy:hover, .post:hover, .faq__item:has(summary:hover) { border-color: var(--accent); }
+  .svc-mini:hover strong, a.card:hover h3, .contact-quick__item:hover strong, .vacancy:hover .vacancy__title, .vacancy:hover .vacancy__title a, .post:hover h3, .post:hover .post__more,
+  .hero-svc:hover strong, .faq__item summary:hover h3, .qa__item summary:hover h3, .catalog__item:hover strong, .link-index__item:hover .link-index__text strong,
+  .has-profile:hover .profile-btn strong, .feature.has-profile:hover .profile-btn__text, .qa__phone:hover strong { color: var(--accent); }
+  .svc-mini:hover .svc-mini__icon, a.card:hover .card__icon, .contact-quick__item:hover .card__icon, .vacancy:hover .vacancy__icon, .catalog__item:hover .catalog__thumb--icon,
+  .link-index__item:hover .link-index__icon, .faq__item summary:hover .faq__toggle, .qa__item summary:hover .qa__toggle, .upload__box:hover .upload__icon { border-color: var(--accent); background: var(--accent); color: var(--white); }
+  .svc-mini:hover .svc-mini__arrow, a.card:hover .link-arrow { color: var(--accent); }
+  .hero-svc:hover, .link-index__item:hover { background: transparent; }
+  .hero-svc:hover .hero-svc__icon { color: var(--white); }
+  .hero-svc:hover .hero-svc__icon::before { opacity: 1; transform: none; }
+
+  /* Textlinks */
+  main a:not([class]):hover, .link-arrow:hover, .prose a:not(.btn):hover, .services__note a:hover, .map__note a:hover, .map__route:hover, .areas__note a:hover, .hero__card-link:hover, .contact__list a:hover, .contact__wa:hover, .contact__big:hover,
+  .check a:hover, .toc a:hover, .breadcrumb a:hover, .reach__phone:hover, .faq__phone:hover, .m-group li a:hover, .m-link:hover, .topbar__info a:hover, .topbar__phone:hover, .panel__promo-phone:hover, .footer a:not(.social__link):not(.btn):hover { color: var(--accent); text-decoration-color: currentColor; }
+
+  /* Formularfelder */
+  .field input:hover, .field textarea:hover, .select select:hover, .check:hover .check__box { border-color: var(--accent); }
+}
+/* Antippen auf dem Handy: dieselbe Farbe im Moment der Berührung */
+.btn--navy:active, .btn--outline:active, .btn--ghost-light:active, .btn--call:active, .btn--whatsapp:active { border-color: var(--accent); background-color: var(--accent); color: var(--white); }
+.hero-svc__icon::before { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
+.feature__icon { transition: var(--t-colors); }
+@media (hover: hover) {
+  .hero-svc:hover .hero-svc__icon { transform: translateY(-6px); }
+  .hero-svc:hover .hero-svc__icon .icon { transform: scale(0.84); }
+  main .link-index .link-index__item:hover .link-index__icon { background: var(--accent); color: var(--white); }
+  .feature.has-profile:hover .feature__icon { background: var(--accent); }
+}
+.hero-svc__icon .icon { transition: transform 0.45s var(--ease-out); }
+@media (hover: hover) {
+  .footer a.footer__phone:hover, .footer a.footer__wa:hover { color: var(--accent) !important; }
+  .upload__box:hover .upload__btn { border-color: var(--accent); background: var(--accent); color: var(--white); }
+}
+.upload__btn { transition: var(--t-colors); }
+@media (hover: hover) { .contact-quick__item:hover .card__icon--wa { background: var(--accent) !important; } }
