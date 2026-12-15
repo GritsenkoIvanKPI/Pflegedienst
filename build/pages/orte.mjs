@@ -38,8 +38,8 @@ const hoerstel = {
   type: 'city',
   nav: 'orte',
   crumbs: crumbsFor(HOE),
-  heroImage: 'warum',
-  ogImage: 'warum',
+  heroImage: 'ort-hoerstel',
+  ogImage: 'ort-hoerstel',
   faq: HOE_FAQ,
   schema: [serviceSchema(HOE)],
   body: `${pageHero({
@@ -47,9 +47,8 @@ const hoerstel = {
     eyebrow: 'Einsatzgebiet · Hörstel',
     title: 'Ambulanter Pflegedienst in <em>Hörstel.</em>',
     lead: 'Seit 2011 ist der Pflegedienst Funk in Hörstel zu Hause. Von unserem Büro in der Bahnhofstraße&nbsp;33 fahren wir zu Ihnen nach Hörstel, Bevergern, Riesenbeck und Dreierwalde&nbsp;– mit kurzen Wegen und vertrauten Gesichtern.',
-    image: 'warum',
-    imageAlt: 'Pflegekraft des Pflegedienstes Funk GmbH wird von einem älteren Herrn an seiner Haustür begrüßt',
-    mediaClass: 'pos-top',
+    image: 'ort-hoerstel',
+    imageAlt: 'Ortsansicht von Hörstel mit historischem Backsteinbau, Fahnenmast und Trauerweide',
     checks: ['Büro direkt in Hörstel, <span class="nowrap">Mo.–Fr. 09:00–14:00&nbsp;Uhr</span> und nach Vereinbarung', 'Vertragspartner aller Kranken- und Pflegekassen'],
   })}
 
@@ -155,8 +154,8 @@ const mettingen = {
   type: 'city',
   nav: 'orte',
   crumbs: crumbsFor(MET),
-  heroImage: 'hauswirtschaft',
-  ogImage: 'hauswirtschaft',
+  heroImage: 'ort-mettingen',
+  ogImage: 'ort-mettingen',
   faq: MET_FAQ,
   schema: [serviceSchema(MET)],
   body: `${pageHero({
@@ -164,8 +163,8 @@ const mettingen = {
     eyebrow: 'Einsatzgebiet · Mettingen',
     title: 'Ambulanter Pflegedienst in <em>Mettingen.</em>',
     lead: 'Ob im Ortskern, in Schlickelde oder in Espel: Als Pflegedienst für Mettingen unterstützen wir Sie mit Pflege, Hilfe im Haushalt und Beratung&nbsp;– damit Sie in Ihrem gewohnten Umfeld bleiben können.',
-    image: 'hauswirtschaft',
-    imageAlt: 'Hauswirtschaftskraft des Pflegedienstes Funk GmbH bereitet mit einer Seniorin in deren Küche Gemüse zu',
+    image: 'ort-mettingen',
+    imageAlt: 'Ortsmitte von Mettingen mit der großen Kirche und Bäumen am Platz',
     checks: ['Pflege, Haushalt und Beratung aus einer Hand', 'Direkte Abrechnung mit Ihrer Kasse'],
   })}
 
@@ -287,8 +286,8 @@ const recke = {
   type: 'city',
   nav: 'orte',
   crumbs: crumbsFor(REC),
-  heroImage: 'karriere',
-  ogImage: 'karriere',
+  heroImage: 'ort-recke',
+  ogImage: 'ort-recke',
   faq: REC_FAQ,
   schema: [serviceSchema(REC)],
   body: `${pageHero({
@@ -296,8 +295,8 @@ const recke = {
     eyebrow: 'Einsatzgebiet · Recke',
     title: 'Ambulanter Pflegedienst in <em>Recke.</em>',
     lead: 'Wir sind Ihr Pflegedienst für Recke, Steinbeck, Obersteinbeck und Uffeln&nbsp;– mit Pflegekräften, die Sie kennen, und einer Planung, auf die Sie sich verlassen können.',
-    image: 'karriere',
-    imageAlt: 'Zwei Pflegekräfte des Pflegedienstes Funk GmbH in dunkelblauer Dienstkleidung auf dem Weg zu ihrem Dienstwagen',
+    image: 'ort-recke',
+    imageAlt: 'Ortsmitte von Recke mit Fachwerkhäusern, Brunnen und Kirchturm',
     checks: ['Möglichst feste Bezugspflegekräfte', 'Auch am Wochenende und an Feiertagen'],
   })}
 
@@ -393,8 +392,8 @@ const ibbenbueren = {
   type: 'city',
   nav: 'orte',
   crumbs: crumbsFor(IBB),
-  heroImage: 'beratung-tall',
-  ogImage: 'beratung',
+  heroImage: 'ort-ibbenbueren',
+  ogImage: 'ort-ibbenbueren',
   faq: IBB_FAQ,
   schema: [serviceSchema(IBB)],
   body: `${pageHero({
@@ -402,9 +401,8 @@ const ibbenbueren = {
     eyebrow: 'Einsatzgebiet · Ibbenbüren',
     title: 'Ambulanter Pflegedienst in <em>Ibbenbüren.</em>',
     lead: 'Als Pflegedienst für Ibbenbüren, Bockraden, Dickenberg und Püsselbüren pflegen wir Menschen zu Hause&nbsp;– und entlasten Familien, die Beruf und Pflege unter einen Hut bringen müssen.',
-    image: 'beratung-tall',
-    imageAlt: 'Pflegeberaterin des Pflegedienstes Funk GmbH bespricht mit einem älteren Herrn und seiner Tochter Unterlagen am Küchentisch',
-    mediaClass: 'pos-top',
+    image: 'ort-ibbenbueren',
+    imageAlt: 'Fußgängerzone in Ibbenbüren mit Blick auf den Kirchturm',
     checks: ['Kostenlose Beratung für Angehörige', 'Verhinderungspflege, wenn Sie eine Pause brauchen'],
   })}
 
@@ -512,8 +510,8 @@ const rheine = {
   type: 'city',
   nav: 'orte',
   crumbs: crumbsFor(RHE),
-  heroImage: 'behandlungspflege',
-  ogImage: 'behandlungspflege',
+  heroImage: 'ort-rheine',
+  ogImage: 'ort-rheine',
   faq: RHE_FAQ,
   schema: [serviceSchema(RHE)],
   body: `${pageHero({
@@ -521,8 +519,8 @@ const rheine = {
     eyebrow: 'Einsatzgebiet · Rheine',
     title: 'Ambulanter Pflegedienst in <em>Rheine.</em>',
     lead: 'Als Pflegedienst für Rheine, Rodde und Altenrheine kommen wir zu Ihnen nach Hause&nbsp;– für die tägliche Pflege, nach einem Krankenhausaufenthalt oder wenn Sie allein leben und Unterstützung brauchen.',
-    image: 'behandlungspflege',
-    imageAlt: 'Pflegefachkraft des Pflegedienstes Funk GmbH misst bei einem älteren Herrn zu Hause den Blutzucker',
+    image: 'ort-rheine',
+    imageAlt: 'Innenstadt von Rheine mit historischen Häusern und Blick auf den Kirchturm',
     checks: ['Behandlungspflege auf Verordnung&nbsp;– ohne Pflegegrad', 'Möglichst feste Bezugspflegekräfte'],
   })}
 

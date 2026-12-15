@@ -68,6 +68,14 @@ const IMAGES = {
   'beratung-tall': { sizes: [640, 960, 1200], w: 1200, h: 1789 },
   beratung: { sizes: [800, 1600], w: 1600, h: 894 },
   karriere: { sizes: [640, 1000, 1400], w: 1400, h: 1400 },
+  'medikamente-1': { sizes: [640, 1200], w: 1200, h: 1260 },
+  'medikamente-2': { sizes: [640, 1200], w: 1200, h: 1260 },
+  'medikamente-3': { sizes: [640, 1200], w: 1200, h: 1260 },
+  'ort-hoerstel': { sizes: [640, 1200], w: 1200, h: 791 },
+  'ort-mettingen': { sizes: [640, 1200], w: 1200, h: 800 },
+  'ort-recke': { sizes: [640, 1200], w: 1200, h: 775 },
+  'ort-ibbenbueren': { sizes: [640, 1200], w: 1200, h: 863 },
+  'ort-rheine': { sizes: [640, 1200], w: 1200, h: 983 },
 };
 export const img = (name, alt, { sizes = '(min-width: 1024px) 45vw, 100vw', lazy = true, cls = '', priority = false } = {}) => {
   const m = IMAGES[name];
@@ -118,7 +126,11 @@ const heroText = ({ crumbs, eyebrow, title, lead, actions }, eyebrowCls = 'eyebr
           <h1 class="page-hero__title" id="page-title" data-reveal>${title}</h1>
           ${lead ? `<p class="page-hero__lead" data-reveal>${lead}</p>` : ''}
           ${actions === false ? '' : `<div class="hero__actions" data-reveal>${actions ?? `${ctaBtn()}${callBtn()}`}</div>`}`;
-const heroImg = (o, sizes = '(min-width: 1024px) 44vw, 100vw') => img(o.image, o.imageAlt, { lazy: false, priority: true, sizes });
+// o.slides: mehrere Fotos, die sanft ineinander überblenden ([Bildname, Alt-Text] …)
+const heroImg = (o, sizes = '(min-width: 1024px) 44vw, 100vw') => (o.slides
+  ? o.slides.map(([name, alt], i) => img(name, alt, { lazy: i > 0, priority: i === 0, sizes, cls: i === 0 ? 'is-active' : '' })).join('')
+  : img(o.image, o.imageAlt, { lazy: false, priority: true, sizes }));
+const slidesAttr = (o) => (o.slides ? ' is-slides" data-slideshow="' : '');
 
 /* Pflege & Medizin */
 const medicalHero = (o, [payer, need, who]) => `
@@ -128,7 +140,7 @@ const medicalHero = (o, [payer, need, who]) => `
           ${o.checks ? `<ul class="med-hero__checks" role="list" data-reveal>${o.checks.map((c) => `<li>${icon('check')}<span>${c}</span></li>`).join('')}</ul>` : ''}
         </div>
         <div class="med-hero__media" data-reveal>
-          <figure class="med-hero__photo media${o.mediaClass ? ` ${o.mediaClass}` : ''}">${heroImg(o)}</figure>
+          <figure class="med-hero__photo media${o.mediaClass ? ` ${o.mediaClass}` : ''}${slidesAttr(o)}">${heroImg(o)}</figure>
           <dl class="med-hero__card">
             <div><dt>${icon('shield')} Kostenträger</dt><dd>${payer}</dd></div>
             <div><dt>${icon('clipboard')} Voraussetzung</dt><dd>${need}</dd></div>

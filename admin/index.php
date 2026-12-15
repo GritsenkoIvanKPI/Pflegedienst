@@ -63,6 +63,7 @@ if ($post && !csrf_ok()) {
         if ($w === '' && $k !== 'kurztext') throw new RuntimeException('Bitte füllen Sie alle Textfelder aus.');
         $e[$k] = mb_substr($w, 0, $max);
       }
+      if ($gruppe === 'team') $e['personen'] = max(1, min(MAX_FOTOS, (int) ($_POST['personen'] ?? 1)));
       $fotos = [];
       $name = fn($v) => mb_substr(trim(preg_replace('/\s+/u', ' ', mb_scrub(is_string($v) ? $v : '')) ?? ''), 0, 60);
       foreach ($e['fotos'] as $n => $f) {
@@ -112,7 +113,8 @@ $formular = function (string $gruppe, array $e) use ($csrf, $feld): string {
   }
   $texte = $gruppe === 'leitung'
     ? $feld('name', 'Name', $e['name'], 80) . $feld('rolle', 'Funktion', $e['rolle'], 100) . $feld('zitat', 'Zitat auf der Seite', $e['zitat'], 400, 4) . $feld('kurztext', 'Kurztext auf der Profilkarte', $e['kurztext'], 220, 3)
-    : $feld('titel', 'Bereich', $e['titel'], 80) . $feld('text', 'Text auf der Seite', $e['text'], 220, 3) . $feld('kurztext', 'Kurztext auf der Profilkarte', $e['kurztext'], 220, 3);
+    : $feld('titel', 'Bereich', $e['titel'], 80) . $feld('text', 'Text auf der Seite', $e['text'], 220, 3) . $feld('kurztext', 'Kurztext auf der Profilkarte', $e['kurztext'], 220, 3)
+      . '<label class="feld"><span>Anzahl Personen in diesem Bereich</span><input type="number" name="personen" min="1" max="' . MAX_FOTOS . '" value="' . (int) ($e['personen'] ?? 1) . '"><small>Fehlende Fotos erscheinen in der Bildfolge als „Foto folgt in Kürze“.</small></label>';
   $status = $e['fotos'] ? (count($e['fotos']) === 1 ? '1 Foto' : count($e['fotos']) . ' Fotos') : 'Foto folgt in Kürze';
   $mehr = $gruppe === 'team';
   $upload = $mehr && count($e['fotos']) >= MAX_FOTOS ? '<p class="hinweis">Es sind bereits ' . MAX_FOTOS . ' Fotos vorhanden. Entfernen Sie eines und speichern Sie, um ein neues hinzuzufügen.</p>'

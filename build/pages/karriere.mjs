@@ -64,7 +64,7 @@ export default {
     title: 'Karriere in der <em>ambulanten Pflege.</em>',
     lead: 'Sie möchten Pflege mit Herz und Verstand leben&nbsp;– in einem Team, in dem Sie keine Nummer sind? Beim Pflegedienst Funk GmbH in Hörstel arbeiten Sie mit festen Touren, vertrauten Kundinnen und Kunden und Kolleginnen und Kollegen, die zusammenhalten.',
     image: 'karriere',
-    imageAlt: 'Zwei Pflegekräfte des Pflegedienstes Funk GmbH auf dem Weg zum Dienstwagen',
+    imageAlt: 'Zwei Pflegekräfte des Pflegedienstes Funk GmbH mit Pflegetasche am Dienstwagen',
     actions: `<a class="btn btn--accent btn--lg" href="#stellen">Zu den Stellenangeboten ${icon('arrow')}</a><a class="btn btn--outline btn--lg" href="/karriere/bewerbung/?stelle=initiativ">Initiativ bewerben</a>`,
     checks: ['Flexible Arbeitszeiten, Voll- oder Teilzeit', 'Faire Vergütung inklusive Zuschlägen und Prämien'],
   })}

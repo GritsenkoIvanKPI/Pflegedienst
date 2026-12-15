@@ -400,6 +400,25 @@
     });
   }
 
+  /* ---------- Bildfolgen im Kopfbereich: sanfte Überblendung, nur solange sichtbar ---------- */
+  document.querySelectorAll('[data-slideshow]').forEach((box) => {
+    const imgs = [...box.querySelectorAll(':scope > img')];
+    if (imgs.length < 2) return;
+    let timer = 0;
+    let visible = true;
+    const step = () => {
+      const cur = imgs.findIndex((i) => i.classList.contains('is-active'));
+      imgs.forEach((im, i) => im.classList.toggle('is-active', i === (cur + 1) % imgs.length));
+    };
+    const run = () => {
+      clearInterval(timer);
+      if (visible && !document.hidden) timer = setInterval(step, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 8000 : 5000);
+    };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(box);
+    document.addEventListener('visibilitychange', run);
+    run();
+  });
+
   /* ---------- Profilkarten (Über uns: Leitung und Team) ----------
      Maus am Desktop: öffnen beim Darüberfahren, schwebend.
      Antippen und Tastatur: öffnen/schließen per Schaltfläche, auf dem Handy direkt unter dem Eintrag. */

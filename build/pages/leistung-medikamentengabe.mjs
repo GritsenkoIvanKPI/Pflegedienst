@@ -15,8 +15,8 @@ export default {
   type: 'service',
   nav: 'leistungen',
   crumbs: [['Leistungen', '/leistungen/'], ['Medikamentengabe']],
-  heroImage: 'hero',
-  ogImage: 'behandlungspflege',
+  heroImage: 'medikamente-1',
+  ogImage: 'medikamente-1',
   faq: FAQ,
   schema: [{
     '@type': 'Service',
@@ -32,9 +32,11 @@ export default {
     eyebrow: 'Leistung · Behandlungspflege',
     title: 'Medikamentengabe <em>zu&nbsp;Hause.</em>',
     lead: 'Die richtige Tablette zur richtigen Zeit&nbsp;– das klingt einfach und ist es oft nicht. Unsere Pflegefachkräfte richten, verabreichen und kontrollieren Ihre Medikamente zuverlässig bei Ihnen zu Hause.',
-    image: 'hero',
-    mediaClass: 'pos-top',
-    imageAlt: 'Pflegefachkraft des Pflegedienstes Funk GmbH misst einer älteren Dame zu Hause auf dem Sofa den Blutdruck',
+    slides: [
+      ['medikamente-1', 'Pflegefachkraft des Pflegedienstes Funk GmbH richtet Tabletten aus der Blisterpackung für den Wochendosierer'],
+      ['medikamente-2', 'Pflegefachkraft des Pflegedienstes Funk GmbH mit Handschuhen und Medikamentenpackung am Tisch mit bunten Wochendosierern'],
+      ['medikamente-3', 'Pflegefachkraft des Pflegedienstes Funk GmbH prüft eine Medikamentenpackung vor dem Stellen der Tabletten'],
+    ],
     checks: ['Auf ärztliche Verordnung&nbsp;– die Krankenkasse zahlt', 'Pünktlich, sorgfältig und lückenlos dokumentiert'],
   })}
 

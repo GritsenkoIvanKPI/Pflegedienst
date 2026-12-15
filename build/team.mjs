@@ -14,19 +14,23 @@ const icon = (n) => `<svg class="icon"><use href="#i-${n}"/></svg>`;
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0] ?? '').join('');
 
 const MAX_FOTOS = 6;
-const photos = (list, title) => {
-  if (!list.length) return `<div class="profile__photos profile__photos--0"><span class="profile__empty">${icon('camera')}Foto folgt in Kürze</span></div>`;
+const EMPTY = `<span class="profile__empty">${icon('camera')}Foto folgt in Kürze</span>`;
+// personen: so viele Plätze hat die Bildfolge; fehlende Fotos zeigen „Foto folgt in Kürze“
+const photos = (list, title, personen = 1) => {
+  if (!list.length) return `<div class="profile__photos profile__photos--0">${EMPTY}</div>`;
   const l = list.slice(0, MAX_FOTOS);
-  const figs = l.map((f, i) => `<figure${l.length > 1 && i === 0 ? ' class="is-active"' : ''}><img src="${esc(f.src)}" alt="${esc(f.name || title)}" loading="lazy">${f.name ? `<figcaption>${esc(f.name)}</figcaption>` : ''}</figure>`).join('');
-  if (l.length === 1) return `<div class="profile__photos profile__photos--1">${figs}</div>`;
-  return `<div class="profile__photos profile__photos--slides" data-slides>${figs}<span class="profile__dots" aria-hidden="true">${l.map((_, i) => `<i${i === 0 ? ' class="is-active"' : ''}></i>`).join('')}</span></div>`;
+  const n = Math.min(Math.max(l.length, personen || 1), MAX_FOTOS);
+  const fig = (f, i) => `<figure${n > 1 && i === 0 ? ' class="is-active"' : ''}><img src="${esc(f.src)}" alt="${esc(f.name || title)}" loading="lazy">${f.name ? `<figcaption>${esc(f.name)}</figcaption>` : ''}</figure>`;
+  const figs = l.map(fig).join('') + Array.from({ length: n - l.length }, () => `<figure class="profile__slot">${EMPTY}</figure>`).join('');
+  if (n === 1) return `<div class="profile__photos profile__photos--1">${figs}</div>`;
+  return `<div class="profile__photos profile__photos--slides" data-slides>${figs}<span class="profile__dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i === 0 ? ' class="is-active"' : ''}></i>`).join('')}</span></div>`;
 };
-const card = (id, head, sub, text, list) => `<div class="profile" id="profil-${id}" data-profile-card>${photos(list, head)}<div class="profile__body"><strong class="profile__name">${esc(head)}</strong>${sub ? `<span class="profile__role">${esc(sub)}</span>` : ''}${text ? `<span class="profile__text">${esc(text)}</span>` : ''}</div></div>`;
+const card = (id, head, sub, text, list, personen) => `<div class="profile" id="profil-${id}" data-profile-card>${photos(list, head, personen)}<div class="profile__body"><strong class="profile__name">${esc(head)}</strong>${sub ? `<span class="profile__role">${esc(sub)}</span>` : ''}${text ? `<span class="profile__text">${esc(text)}</span>` : ''}</div></div>`;
 
 export const leitungHtml = (d) => `<ul class="quotes" role="list">${d.map((l) => `
 <li class="quote-card" data-reveal><p>„${esc(l.zitat)}“</p><footer class="has-profile" data-profile><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-${esc(l.id)}"><span class="member__avatar" aria-hidden="true">${esc(initials(l.name))}</span><span class="profile-btn__text"><strong>${esc(l.name)}</strong><small>${esc(l.rolle)}</small></span><span class="profile-btn__plus">${icon('plus')}</span></button>${card(l.id, l.name, l.rolle, l.kurztext, l.fotos)}</footer></li>`).join('')}
 </ul>`;
 
 export const teamHtml = (d) => `<ul class="features features--3" role="list">${d.map((t) => `
-<li class="feature has-profile" data-reveal data-profile><span class="feature__icon">${icon(t.icon)}</span><div class="feature__main"><h3><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-${esc(t.id)}"><span class="profile-btn__text">${esc(t.titel)}</span><span class="profile-btn__plus">${icon('plus')}</span></button></h3><p>${esc(t.text)}</p></div>${card(t.id, t.titel, '', t.kurztext, t.fotos)}</li>`).join('')}
+<li class="feature has-profile" data-reveal data-profile><span class="feature__icon">${icon(t.icon)}</span><div class="feature__main"><h3><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-${esc(t.id)}"><span class="profile-btn__text">${esc(t.titel)}</span><span class="profile-btn__plus">${icon('plus')}</span></button></h3><p>${esc(t.text)}</p></div>${card(t.id, t.titel, '', t.kurztext, t.fotos, t.personen)}</li>`).join('')}
 </ul>`;

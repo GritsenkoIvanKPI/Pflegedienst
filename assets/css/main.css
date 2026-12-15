@@ -3695,3 +3695,18 @@ li.is-raised { position: relative; }
   .profile__photos--slides img, .profile__photos--slides figure.is-active img { transform: none; transition: none; }
   .profile__photos--slides figure { transition-duration: 0.01s; }
 }
+
+/* Profilkarten: Platz für ein noch fehlendes Foto innerhalb der Bildfolge */
+.profile__slot { display: grid; place-items: center; background: var(--navy-100); }
+
+/* Bildfolge im Kopfbereich (z. B. Medikamentengabe): Fotos überblenden sanft */
+.media.is-slides > img { position: absolute; inset: 0; opacity: 0; transform: scale(1.05); transition: opacity 1.2s var(--ease-out), transform 7s linear; }
+.media.is-slides > img.is-active { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .media.is-slides > img, .media.is-slides > img.is-active { transform: none; transition: opacity 0.01s; }
+}
+
+/* Kontakt: echte Fotos statt Initialen */
+.member--stack .member__avatar { width: 72px; height: 72px; }
+.member__avatar--photo { overflow: hidden; background: var(--navy-100); }
+.member__avatar--photo img { display: block; width: 100%; height: 100%; object-fit: cover; }

@@ -39,23 +39,25 @@ function initialen(string $name): string {
   return implode('', array_map(fn($w) => mb_substr($w, 0, 1), $teile));
 }
 
-function fotos_html(array $fotos, string $titel): string {
-  if (!$fotos) return '<div class="profile__photos profile__photos--0"><span class="profile__empty">' . icon_svg('camera') . 'Foto folgt in Kürze</span></div>';
+function fotos_html(array $fotos, string $titel, int $personen = 1): string {
+  $leer = '<span class="profile__empty">' . icon_svg('camera') . 'Foto folgt in Kürze</span>';
+  if (!$fotos) return '<div class="profile__photos profile__photos--0">' . $leer . '</div>';
   $fotos = array_values(array_slice($fotos, 0, MAX_FOTOS));
-  $n = count($fotos);
+  $n = min(max(count($fotos), $personen, 1), MAX_FOTOS);
   $out = '';
   foreach ($fotos as $i => $f) {
     $name = $f['name'] ?? '';
     $out .= '<figure' . ($n > 1 && $i === 0 ? ' class="is-active"' : '') . '><img src="' . esc($f['src']) . '" alt="' . esc($name ?: $titel) . '" loading="lazy">' . ($name ? '<figcaption>' . esc($name) . '</figcaption>' : '') . '</figure>';
   }
+  for ($i = count($fotos); $i < $n; $i++) $out .= '<figure class="profile__slot">' . $leer . '</figure>';
   if ($n === 1) return '<div class="profile__photos profile__photos--1">' . $out . '</div>';
   $dots = '';
   for ($i = 0; $i < $n; $i++) $dots .= '<i' . ($i === 0 ? ' class="is-active"' : '') . '></i>';
   return '<div class="profile__photos profile__photos--slides" data-slides>' . $out . '<span class="profile__dots" aria-hidden="true">' . $dots . '</span></div>';
 }
 
-function profil_html(string $id, string $titel, string $rolle, string $text, array $fotos): string {
-  return '<div class="profile" id="profil-' . esc($id) . '" data-profile-card>' . fotos_html($fotos, $titel)
+function profil_html(string $id, string $titel, string $rolle, string $text, array $fotos, int $personen = 1): string {
+  return '<div class="profile" id="profil-' . esc($id) . '" data-profile-card>' . fotos_html($fotos, $titel, $personen)
     . '<div class="profile__body"><strong class="profile__name">' . esc($titel) . '</strong>'
     . ($rolle !== '' ? '<span class="profile__role">' . esc($rolle) . '</span>' : '')
     . ($text !== '' ? '<span class="profile__text">' . esc($text) . '</span>' : '') . '</div></div>';
@@ -72,7 +74,7 @@ function leitung_html(array $liste): string {
 function team_html(array $liste): string {
   $out = '<ul class="features features--3" role="list">';
   foreach ($liste as $t) {
-    $out .= "\n" . '<li class="feature has-profile" data-reveal data-profile><span class="feature__icon">' . icon_svg($t['icon']) . '</span><div class="feature__main"><h3><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-' . esc($t['id']) . '"><span class="profile-btn__text">' . esc($t['titel']) . '</span><span class="profile-btn__plus">' . icon_svg('plus') . '</span></button></h3><p>' . esc($t['text']) . '</p></div>' . profil_html($t['id'], $t['titel'], '', $t['kurztext'], $t['fotos']) . '</li>';
+    $out .= "\n" . '<li class="feature has-profile" data-reveal data-profile><span class="feature__icon">' . icon_svg($t['icon']) . '</span><div class="feature__main"><h3><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-' . esc($t['id']) . '"><span class="profile-btn__text">' . esc($t['titel']) . '</span><span class="profile-btn__plus">' . icon_svg('plus') . '</span></button></h3><p>' . esc($t['text']) . '</p></div>' . profil_html($t['id'], $t['titel'], '', $t['kurztext'], $t['fotos'], (int) ($t['personen'] ?? 1)) . '</li>';
   }
   return $out . "\n</ul>";
 }

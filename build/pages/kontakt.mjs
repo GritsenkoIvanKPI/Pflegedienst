@@ -4,8 +4,8 @@ const MAIL = 'info@pflegedienst-funk.de';
 
 const LEADERS = [
   { name: 'Olga Speiser', role: 'Pflegedienstleitung', initials: 'OS', text: 'Fragen zur Pflege, zum Pflegegrad und zum Ablauf Ihrer Versorgung.' },
-  { name: 'Olga Janke', role: 'PDL-Vertretung', initials: 'OJ', text: 'Fragen zur Pflege und zur Organisation Ihrer Versorgung&nbsp;– auch in Vertretung der Pflegedienstleitung.' },
-  { name: 'Sergej Petrenko', role: 'Inhaber', initials: 'SP', text: 'Ihr Ansprechpartner für Anliegen rund um unser Unternehmen.' },
+  { name: 'Olga Janke', role: 'PDL-Vertretung', initials: 'OJ', photo: 'kontakt-janke-240', text: 'Fragen zur Pflege und zur Organisation Ihrer Versorgung&nbsp;– auch in Vertretung der Pflegedienstleitung.' },
+  { name: 'Sergej Petrenko', role: 'Inhaber', initials: 'SP', photo: 'kontakt-petrenko-240', text: 'Ihr Ansprechpartner für Anliegen rund um unser Unternehmen.' },
 ];
 
 export default {
@@ -41,7 +41,7 @@ ${section({
     lead: 'Bei uns landen Sie nicht in einer Warteschleife. Sie sprechen mit Menschen, die Ihre Situation kennen und sich kümmern.',
     body: `<ul class="team team--3" role="list">
           ${LEADERS.map((l) => `<li class="member member--stack" data-reveal>
-            <span class="member__avatar" aria-hidden="true">${l.initials}</span>
+            ${l.photo ? `<span class="member__avatar member__avatar--photo"><img src="/assets/img/${l.photo}.webp" width="240" height="240" loading="lazy" alt="${l.name}"></span>` : `<span class="member__avatar" aria-hidden="true">${l.initials}</span>`}
             <span><strong>${l.name}</strong><small>${l.role}</small><span class="member__text">${l.text}</span></span>
           </li>`).join('\n          ')}
         </ul>`,
