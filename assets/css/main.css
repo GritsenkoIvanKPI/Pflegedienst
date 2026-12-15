@@ -3729,3 +3729,14 @@ li.is-raised { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   .hero__photo.is-slides > img, .hero__photo.is-slides > img.is-active { transform: none; transition: opacity 0.01s; }
 }
+
+/* Häufige Fragen: Überschrift in genau zwei Zeilen, rechte Spalte bündig zur Grundlinie */
+.qa__head h2 em { display: block; }
+.qa__aside { display: grid; gap: var(--sp-2); }
+.qa__aside p { margin: 0; max-width: 34rem; line-height: 1.6; }
+.qa__aside .qa__phone { margin-top: 0; }
+@media (min-width: 1024px) {
+  .qa__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--sp-2) var(--sp-5); }
+  .qa__head h2 { font-size: clamp(2.2rem, 3.2vw, 3.1rem); line-height: 1.08; }
+  .qa__aside { padding-bottom: 0.35rem; }
+}
