@@ -42,7 +42,12 @@
       "titel": "Examinierte Pflegefachkräfte",
       "text": "Gesundheits- und Krankenpflegerinnen und -pfleger für Behandlungspflege und die Planung Ihrer Versorgung.",
       "kurztext": "Fachlich versiert und mit Ruhe an Ihrer Seite – bei Ihnen zu Hause.",
-      "fotos": []
+      "fotos": [
+        {
+          "src": "/assets/img/team-pflegefachkraft-800.webp",
+          "name": ""
+        }
+      ]
     },
     {
       "id": "pflegehilfe",
@@ -58,7 +63,12 @@
       "titel": "Wundmanagement",
       "text": "Speziell weitergebildete Fachkräfte für die Versorgung chronischer und schwer heilender Wunden.",
       "kurztext": "Fachgerechte Wundversorgung in Abstimmung mit Ihrer Arztpraxis.",
-      "fotos": []
+      "fotos": [
+        {
+          "src": "/assets/img/team-pflegefachkraft-800.webp",
+          "name": ""
+        }
+      ]
     },
     {
       "id": "hauswirtschaft",
