@@ -3742,3 +3742,7 @@ li.is-raised { position: relative; }
 }
 /* Folie 4: Kopf liegt im Original dicht am oberen Rand */
 .hero--full .hero__photo .hero__slide--4 { object-position: 50% 0%; }
+/* Über uns, Leitung: Foto im Kreis, wenn nur ein normales Foto vorhanden ist */
+.member__avatar--cover img { object-position: 50% 28%; }
+/* Über uns, Leitung: Foto im Kreis, wenn nur ein normales Foto vorhanden ist */
+.member__avatar--cover img { object-position: 50% 28%; }

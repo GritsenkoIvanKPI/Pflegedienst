@@ -18,6 +18,7 @@ function team_laden(): array {
       foreach ($nach[$eintrag['id']] ?? [] as $k => $v) {
         if ($k !== 'id' && $k !== 'icon' && array_key_exists($k, $eintrag) && gettype($v) === gettype($eintrag[$k])) $eintrag[$k] = $v;
       }
+      if (isset($eintrag['avatar']) && !preg_match('#^/(inhalte/team|assets/img)/[A-Za-z0-9._-]+\.(webp|jpg)$#', (string) $eintrag['avatar'])) $eintrag['avatar'] = '';
       $eintrag['fotos'] = array_values(array_filter($eintrag['fotos'], fn($f) => is_array($f) && preg_match('#^/(inhalte/team|assets/img)/[A-Za-z0-9._-]+\.(webp|jpg)$#', (string) ($f['src'] ?? ''))));
     }
     unset($eintrag);
@@ -56,6 +57,13 @@ function fotos_html(array $fotos, string $titel, int $personen = 1): string {
   return '<div class="profile__photos profile__photos--slides" data-slides>' . $out . '<span class="profile__dots" aria-hidden="true">' . $dots . '</span></div>';
 }
 
+/** Kreis: eigenes Porträt, sonst erstes Foto, sonst Initialen */
+function avatar_html(array $l): string {
+  $src = ($l['avatar'] ?? '') ?: ($l['fotos'][0]['src'] ?? '');
+  if ($src === '') return '<span class="member__avatar" aria-hidden="true">' . esc(initialen($l['name'])) . '</span>';
+  return '<span class="member__avatar member__avatar--photo' . (($l['avatar'] ?? '') ? '' : ' member__avatar--cover') . '" aria-hidden="true"><img src="' . esc($src) . '" alt="" width="240" height="240" loading="lazy"></span>';
+}
+
 function profil_html(string $id, string $titel, string $rolle, string $text, array $fotos, int $personen = 1): string {
   return '<div class="profile" id="profil-' . esc($id) . '" data-profile-card>' . fotos_html($fotos, $titel, $personen)
     . '<div class="profile__body"><strong class="profile__name">' . esc($titel) . '</strong>'
@@ -66,7 +74,7 @@ function profil_html(string $id, string $titel, string $rolle, string $text, arr
 function leitung_html(array $liste): string {
   $out = '<ul class="quotes" role="list">';
   foreach ($liste as $l) {
-    $out .= "\n" . '<li class="quote-card" data-reveal><p>„' . esc($l['zitat']) . '“</p><footer class="has-profile" data-profile><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-' . esc($l['id']) . '"><span class="member__avatar" aria-hidden="true">' . esc(initialen($l['name'])) . '</span><span class="profile-btn__text"><strong>' . esc($l['name']) . '</strong><small>' . esc($l['rolle']) . '</small></span><span class="profile-btn__plus">' . icon_svg('plus') . '</span></button>' . profil_html($l['id'], $l['name'], $l['rolle'], $l['kurztext'], $l['fotos']) . '</footer></li>';
+    $out .= "\n" . '<li class="quote-card" data-reveal><p>„' . esc($l['zitat']) . '“</p><footer class="has-profile" data-profile><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-' . esc($l['id']) . '">' . avatar_html($l) . '<span class="profile-btn__text"><strong>' . esc($l['name']) . '</strong><small>' . esc($l['rolle']) . '</small></span><span class="profile-btn__plus">' . icon_svg('plus') . '</span></button>' . profil_html($l['id'], $l['name'], $l['rolle'], $l['kurztext'], $l['fotos']) . '</footer></li>';
   }
   return $out . "\n</ul>";
 }

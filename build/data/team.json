@@ -4,6 +4,7 @@
       "id": "petrenko",
       "name": "Sergej Petrenko",
       "rolle": "Inhaber",
+      "avatar": "/assets/img/kontakt-petrenko-240.webp",
       "zitat": "Als ambulanter Pflegedienst setzen wir uns mit Herz und Kompetenz dafür ein, unseren Kundinnen und Kunden ein würdevolles und selbstbestimmtes Leben in ihrer vertrauten Umgebung zu ermöglichen.",
       "kurztext": "Ihr Ansprechpartner für Anliegen rund um unser Unternehmen.",
       "fotos": [
@@ -17,6 +18,7 @@
       "id": "speiser",
       "name": "Olga Speiser",
       "rolle": "Pflegedienstleitung",
+      "avatar": "",
       "zitat": "Als Pflegedienstleitung ist es mir ein persönliches Anliegen, unseren Kundinnen und Kunden eine qualitativ hochwertige und einfühlsame Pflege in ihrer vertrauten Umgebung zu bieten.",
       "kurztext": "Ihre Ansprechpartnerin für Fragen zur Pflege, zum Pflegegrad und zum Ablauf Ihrer Versorgung.",
       "fotos": []
@@ -25,6 +27,7 @@
       "id": "janke",
       "name": "Olga Janke",
       "rolle": "PDL-Vertretung",
+      "avatar": "/assets/img/kontakt-janke-240.webp",
       "zitat": "Als PDL-Vertretung sorge ich dafür, dass Pflege und Organisation gut ineinandergreifen – damit sich unsere Pflegekräfte voll auf die Betreuung unserer Kundinnen und Kunden konzentrieren können.",
       "kurztext": "Ihre Ansprechpartnerin für Pflege und Organisation – auch in Vertretung der Pflegedienstleitung.",
       "fotos": [

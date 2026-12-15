@@ -27,8 +27,15 @@ const photos = (list, title, personen = 1) => {
 };
 const card = (id, head, sub, text, list, personen) => `<div class="profile" id="profil-${id}" data-profile-card>${photos(list, head, personen)}<div class="profile__body"><strong class="profile__name">${esc(head)}</strong>${sub ? `<span class="profile__role">${esc(sub)}</span>` : ''}${text ? `<span class="profile__text">${esc(text)}</span>` : ''}</div></div>`;
 
+// Kreis: eigenes Porträt, sonst erstes Foto, sonst Initialen
+const avatar = (l) => {
+  const src = l.avatar || l.fotos[0]?.src;
+  return src
+    ? `<span class="member__avatar member__avatar--photo${l.avatar ? '' : ' member__avatar--cover'}" aria-hidden="true"><img src="${esc(src)}" alt="" width="240" height="240" loading="lazy"></span>`
+    : `<span class="member__avatar" aria-hidden="true">${esc(initials(l.name))}</span>`;
+};
 export const leitungHtml = (d) => `<ul class="quotes" role="list">${d.map((l) => `
-<li class="quote-card" data-reveal><p>„${esc(l.zitat)}“</p><footer class="has-profile" data-profile><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-${esc(l.id)}"><span class="member__avatar" aria-hidden="true">${esc(initials(l.name))}</span><span class="profile-btn__text"><strong>${esc(l.name)}</strong><small>${esc(l.rolle)}</small></span><span class="profile-btn__plus">${icon('plus')}</span></button>${card(l.id, l.name, l.rolle, l.kurztext, l.fotos)}</footer></li>`).join('')}
+<li class="quote-card" data-reveal><p>„${esc(l.zitat)}“</p><footer class="has-profile" data-profile><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-${esc(l.id)}">${avatar(l)}<span class="profile-btn__text"><strong>${esc(l.name)}</strong><small>${esc(l.rolle)}</small></span><span class="profile-btn__plus">${icon('plus')}</span></button>${card(l.id, l.name, l.rolle, l.kurztext, l.fotos)}</footer></li>`).join('')}
 </ul>`;
 
 export const teamHtml = (d) => `<ul class="features features--3" role="list">${d.map((t) => `

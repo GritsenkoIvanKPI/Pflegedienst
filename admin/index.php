@@ -64,6 +64,7 @@ if ($post && !csrf_ok()) {
         $e[$k] = mb_substr($w, 0, $max);
       }
       if ($gruppe === 'team') $e['personen'] = max(1, min(MAX_FOTOS, (int) ($_POST['personen'] ?? 1)));
+      $e_alt_fotos = $e['fotos'];
       $fotos = [];
       $name = fn($v) => mb_substr(trim(preg_replace('/\s+/u', ' ', mb_scrub(is_string($v) ? $v : '')) ?? ''), 0, 60);
       foreach ($e['fotos'] as $n => $f) {
@@ -82,6 +83,7 @@ if ($post && !csrf_ok()) {
         }
       }
       $e['fotos'] = $fotos;
+      if ($gruppe === 'leitung' && array_column($fotos, 'src') !== array_column($e_alt_fotos, 'src')) $e['avatar'] = '';
       unset($e);
       team_speichern($d);
       fotos_aufraeumen($d);
