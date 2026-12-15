@@ -20,7 +20,7 @@ const photos = (list, title, personen = 1) => {
   if (!list.length) return `<div class="profile__photos profile__photos--0">${EMPTY}</div>`;
   const l = list.slice(0, MAX_FOTOS);
   const n = Math.min(Math.max(l.length, personen || 1), MAX_FOTOS);
-  const fig = (f, i) => `<figure${n > 1 && i === 0 ? ' class="is-active"' : ''}><img src="${esc(f.src)}" alt="${esc(f.name || title)}" loading="lazy">${f.name ? `<figcaption>${esc(f.name)}</figcaption>` : ''}</figure>`;
+  const fig = (f, i) => `<figure${n > 1 && i === 0 ? ' class="is-active"' : ''}><img src="${esc(f.src)}" alt="${esc(f.name || title)}" width="800" height="476" loading="lazy">${f.name ? `<figcaption>${esc(f.name)}</figcaption>` : ''}</figure>`;
   const figs = l.map(fig).join('') + Array.from({ length: n - l.length }, () => `<figure class="profile__slot">${EMPTY}</figure>`).join('');
   if (n === 1) return `<div class="profile__photos profile__photos--1">${figs}</div>`;
   return `<div class="profile__photos profile__photos--slides" data-slides>${figs}<span class="profile__dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i === 0 ? ' class="is-active"' : ''}></i>`).join('')}</span></div>`;

@@ -416,6 +416,7 @@ export const renderPage = (p) => {
   <meta name="format-detection" content="telephone=yes">
 
   <meta property="og:locale" content="de_DE">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="${p.ogType ?? 'website'}">
   <meta property="og:site_name" content="Ambulanter Pflegedienst Funk GmbH">
   <meta property="og:title" content="${p.ogTitle ?? p.title}">

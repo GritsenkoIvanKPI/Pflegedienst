@@ -48,7 +48,7 @@ function fotos_html(array $fotos, string $titel, int $personen = 1): string {
   $out = '';
   foreach ($fotos as $i => $f) {
     $name = $f['name'] ?? '';
-    $out .= '<figure' . ($n > 1 && $i === 0 ? ' class="is-active"' : '') . '><img src="' . esc($f['src']) . '" alt="' . esc($name ?: $titel) . '" loading="lazy">' . ($name ? '<figcaption>' . esc($name) . '</figcaption>' : '') . '</figure>';
+    $out .= '<figure' . ($n > 1 && $i === 0 ? ' class="is-active"' : '') . '><img src="' . esc($f['src']) . '" alt="' . esc($name ?: $titel) . '" width="800" height="476" loading="lazy">' . ($name ? '<figcaption>' . esc($name) . '</figcaption>' : '') . '</figure>';
   }
   for ($i = count($fotos); $i < $n; $i++) $out .= '<figure class="profile__slot">' . $leer . '</figure>';
   if ($n === 1) return '<div class="profile__photos profile__photos--1">' . $out . '</div>';

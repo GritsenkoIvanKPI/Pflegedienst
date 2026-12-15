@@ -75,7 +75,7 @@ const impressum = {
 const datenschutz = {
   path: '/datenschutz/',
   title: 'Datenschutzerklärung – Pflegedienst Funk GmbH',
-  description: 'Datenschutzerklärung des Ambulanten Pflegedienstes Funk GmbH: Welche Daten wir verarbeiten, wofür wir sie nutzen und welche Rechte Sie haben – verständlich erklärt.',
+  description: 'Datenschutzerklärung des Ambulanten Pflegedienstes Funk GmbH: Welche Daten wir verarbeiten, wofür wir sie nutzen und welche Rechte Sie haben.',
   type: 'legal',
   crumbs: [['Datenschutz']],
   noContact: true,
