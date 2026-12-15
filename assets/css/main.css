@@ -3677,3 +3677,21 @@ li.is-raised { position: relative; }
   .about-hero__usp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) 0; }
   .about-hero__usp li:nth-child(3) { border-left: 0; }
 }
+
+/* Profilkarten: mehrere Fotos als sanft überblendende Bildfolge (statt Collage) */
+.profile__photos--slides { display: grid; position: relative; gap: 0; }
+.profile__photos--slides figure { grid-area: 1 / 1; aspect-ratio: 16 / 11; opacity: 0; transition: opacity 0.9s var(--ease-out); }
+.profile__photos--slides figure.is-active { opacity: 1; }
+.profile__photos--slides img { transform: scale(1.06); transition: transform 5.5s linear; }
+.profile__photos--slides figure.is-active img { transform: scale(1); }
+.profile__photos--slides figcaption { padding-bottom: 1.6rem; }
+.profile__dots { position: absolute; z-index: 1; left: 50%; bottom: 0.6rem; display: flex; gap: 7px; padding: 6px 9px; border-radius: 999px; background: rgba(8, 36, 63, 0.55); transform: translateX(-50%); pointer-events: none; }
+.profile__dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); transition: transform 0.4s var(--ease-out), opacity 0.4s var(--ease-out); }
+.profile__dots i.is-active { background: var(--white); transform: scale(1.35); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .profile__photos--slides figure { aspect-ratio: 16 / 9.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile__photos--slides img, .profile__photos--slides figure.is-active img { transform: none; transition: none; }
+  .profile__photos--slides figure { transition-duration: 0.01s; }
+}

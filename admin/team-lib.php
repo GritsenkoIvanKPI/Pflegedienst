@@ -5,7 +5,7 @@
 const TEAM_DATEI    = __DIR__ . '/../inhalte/team.json';
 const TEAM_STANDARD = __DIR__ . '/team-standard.json';
 const TEAM_BILDER   = __DIR__ . '/../inhalte/team';
-const MAX_FOTOS     = 4;
+const MAX_FOTOS     = 6;
 
 /** Ausgangsdaten plus gespeicherte Änderungen; Einträge und Reihenfolge sind fest vorgegeben. */
 function team_laden(): array {
@@ -41,13 +41,17 @@ function initialen(string $name): string {
 
 function fotos_html(array $fotos, string $titel): string {
   if (!$fotos) return '<div class="profile__photos profile__photos--0"><span class="profile__empty">' . icon_svg('camera') . 'Foto folgt in Kürze</span></div>';
-  $fotos = array_slice($fotos, 0, MAX_FOTOS);
+  $fotos = array_values(array_slice($fotos, 0, MAX_FOTOS));
+  $n = count($fotos);
   $out = '';
-  foreach ($fotos as $f) {
+  foreach ($fotos as $i => $f) {
     $name = $f['name'] ?? '';
-    $out .= '<figure><img src="' . esc($f['src']) . '" alt="' . esc($name ?: $titel) . '" loading="lazy">' . ($name ? '<figcaption>' . esc($name) . '</figcaption>' : '') . '</figure>';
+    $out .= '<figure' . ($n > 1 && $i === 0 ? ' class="is-active"' : '') . '><img src="' . esc($f['src']) . '" alt="' . esc($name ?: $titel) . '" loading="lazy">' . ($name ? '<figcaption>' . esc($name) . '</figcaption>' : '') . '</figure>';
   }
-  return '<div class="profile__photos profile__photos--' . count($fotos) . '">' . $out . '</div>';
+  if ($n === 1) return '<div class="profile__photos profile__photos--1">' . $out . '</div>';
+  $dots = '';
+  for ($i = 0; $i < $n; $i++) $dots .= '<i' . ($i === 0 ? ' class="is-active"' : '') . '></i>';
+  return '<div class="profile__photos profile__photos--slides" data-slides>' . $out . '<span class="profile__dots" aria-hidden="true">' . $dots . '</span></div>';
 }
 
 function profil_html(string $id, string $titel, string $rolle, string $text, array $fotos): string {

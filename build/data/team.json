@@ -55,7 +55,12 @@
       "titel": "Pflegefachassistenz und Pflegehilfe",
       "text": "Qualifizierte Kräfte, die Sie bei der Grundpflege und im Alltag zuverlässig unterstützen.",
       "kurztext": "Zuverlässige Hilfe bei Körperpflege, Bewegung und im Alltag.",
-      "fotos": []
+      "fotos": [
+        {
+          "src": "/assets/img/team-pflegehilfe-1-800.webp",
+          "name": ""
+        }
+      ]
     },
     {
       "id": "wundmanagement",

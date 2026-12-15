@@ -13,9 +13,13 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const icon = (n) => `<svg class="icon"><use href="#i-${n}"/></svg>`;
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0] ?? '').join('');
 
+const MAX_FOTOS = 6;
 const photos = (list, title) => {
   if (!list.length) return `<div class="profile__photos profile__photos--0"><span class="profile__empty">${icon('camera')}Foto folgt in Kürze</span></div>`;
-  return `<div class="profile__photos profile__photos--${Math.min(list.length, 4)}">${list.slice(0, 4).map((f) => `<figure><img src="${esc(f.src)}" alt="${esc(f.name || title)}" loading="lazy">${f.name ? `<figcaption>${esc(f.name)}</figcaption>` : ''}</figure>`).join('')}</div>`;
+  const l = list.slice(0, MAX_FOTOS);
+  const figs = l.map((f, i) => `<figure${l.length > 1 && i === 0 ? ' class="is-active"' : ''}><img src="${esc(f.src)}" alt="${esc(f.name || title)}" loading="lazy">${f.name ? `<figcaption>${esc(f.name)}</figcaption>` : ''}</figure>`).join('');
+  if (l.length === 1) return `<div class="profile__photos profile__photos--1">${figs}</div>`;
+  return `<div class="profile__photos profile__photos--slides" data-slides>${figs}<span class="profile__dots" aria-hidden="true">${l.map((_, i) => `<i${i === 0 ? ' class="is-active"' : ''}></i>`).join('')}</span></div>`;
 };
 const card = (id, head, sub, text, list) => `<div class="profile" id="profil-${id}" data-profile-card>${photos(list, head)}<div class="profile__body"><strong class="profile__name">${esc(head)}</strong>${sub ? `<span class="profile__role">${esc(sub)}</span>` : ''}${text ? `<span class="profile__text">${esc(text)}</span>` : ''}</div></div>`;
 

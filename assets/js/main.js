@@ -407,9 +407,27 @@
   if (profiles.length) {
     const floats = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
     const parts = (p) => ({ btn: p.querySelector('.profile-btn'), card: p.querySelector('[data-profile-card]'), host: p.closest('li') });
+    /* Mehrere Fotos: sanfte Überblendung, läuft nur solange die Karte offen ist */
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const slideStop = (p) => clearInterval(p.slideTimer);
+    const slideStart = (p) => {
+      const box = p.querySelector('[data-slides]');
+      if (!box) return;
+      const figs = [...box.querySelectorAll('figure')];
+      const dots = [...box.querySelectorAll('.profile__dots i')];
+      figs.forEach((f) => { const im = f.querySelector('img'); if (im) im.loading = 'eager'; });
+      slideStop(p);
+      p.slideTimer = setInterval(() => {
+        const cur = figs.findIndex((f) => f.classList.contains('is-active'));
+        const next = (cur + 1) % figs.length;
+        figs.forEach((f, i) => f.classList.toggle('is-active', i === next));
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === next));
+      }, reduced.matches ? 6000 : 3800);
+    };
     const close = (p) => {
       const { btn, host } = parts(p);
       clearTimeout(p.timer);
+      slideStop(p);
       p.classList.remove('is-open');
       host.classList.remove('is-raised');
       btn.setAttribute('aria-expanded', 'false');
@@ -428,6 +446,7 @@
       p.classList.add('is-open');
       host.classList.add('is-raised');
       btn.setAttribute('aria-expanded', 'true');
+      slideStart(p);
       if (!floats.matches) fixAll(card);
     };
     profiles.forEach((p) => {
