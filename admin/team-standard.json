@@ -8,7 +8,7 @@
       "kurztext": "Ihr Ansprechpartner für Anliegen rund um unser Unternehmen.",
       "fotos": [
         {
-          "src": "/assets/img/inhaber-640.webp",
+          "src": "/assets/img/team-petrenko-800.webp",
           "name": ""
         }
       ]
@@ -27,7 +27,12 @@
       "rolle": "PDL-Vertretung",
       "zitat": "Als PDL-Vertretung sorge ich dafür, dass Pflege und Organisation gut ineinandergreifen – damit sich unsere Pflegekräfte voll auf die Betreuung unserer Kundinnen und Kunden konzentrieren können.",
       "kurztext": "Ihre Ansprechpartnerin für Pflege und Organisation – auch in Vertretung der Pflegedienstleitung.",
-      "fotos": []
+      "fotos": [
+        {
+          "src": "/assets/img/team-janke-800.webp",
+          "name": ""
+        }
+      ]
     }
   ],
   "team": [
