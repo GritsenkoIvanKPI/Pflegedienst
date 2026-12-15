@@ -23,7 +23,7 @@
   <link rel="icon" type="image/png" href="/assets/img/favicon-72.png">
   <link rel="preload" href="/assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="/assets/img/hero-bg-1600.webp" imagesrcset="/assets/img/hero-bg-960.webp 960w, /assets/img/hero-bg-1600.webp 1600w, /assets/img/hero-bg-2400.webp 2400w" imagesizes="100vw">
+  <link rel="preload" as="image" href="/assets/img/hero-team-1-1600.webp" imagesrcset="/assets/img/hero-team-1-960.webp 960w, /assets/img/hero-team-1-1600.webp 1600w, /assets/img/hero-team-1-2400.webp 2400w" imagesizes="(min-width: 1200px) 90vw, 100vw">
   <link rel="stylesheet" href="/assets/css/main.css">
   <script>document.documentElement.classList.add('js');</script>
 
@@ -297,9 +297,12 @@
     <!-- ============ HERO ============ -->
     <section class="hero hero--full" aria-labelledby="hero-title">
       <div class="hero__stage">
-        <picture class="hero__photo">
-          <img src="/assets/img/hero-bg-1600.webp" srcset="/assets/img/hero-bg-960.webp 960w, /assets/img/hero-bg-1600.webp 1600w, /assets/img/hero-bg-2400.webp 2400w" sizes="100vw" width="2752" height="1536" alt="Pflegefachkraft des Pflegedienstes Funk GmbH misst bei einer älteren Dame zu Hause auf dem Sofa den Blutdruck" fetchpriority="high">
-        </picture>
+        <div class="hero__photo is-slides" data-slideshow="6000">
+          <img class="hero__slide is-active hero__slide--1" src="/assets/img/hero-team-1-1600.webp" srcset="/assets/img/hero-team-1-960.webp 960w, /assets/img/hero-team-1-1600.webp 1600w, /assets/img/hero-team-1-2400.webp 2400w" sizes="(min-width: 1200px) 90vw, 100vw" width="2400" height="1600" alt="Das Team des Pflegedienstes Funk GmbH vor dem Büro in der Bahnhofstraße in Hörstel" fetchpriority="high">
+          <img class="hero__slide hero__slide--2" src="/assets/img/hero-team-2-1600.webp" srcset="/assets/img/hero-team-2-960.webp 960w, /assets/img/hero-team-2-1600.webp 1600w, /assets/img/hero-team-2-2400.webp 2400w" sizes="(min-width: 1200px) 90vw, 100vw" width="2400" height="1600" alt="Inhaber Sergej Petrenko und ein Kollege am Dienstwagen des Pflegedienstes Funk GmbH" loading="lazy">
+          <img class="hero__slide hero__slide--3" src="/assets/img/hero-team-3-1600.webp" srcset="/assets/img/hero-team-3-960.webp 960w, /assets/img/hero-team-3-1600.webp 1600w, /assets/img/hero-team-3-2400.webp 2400w" sizes="(min-width: 1200px) 90vw, 100vw" width="2400" height="1600" alt="Inhaber Sergej Petrenko und ein Kollege mit dem Dienstwagen vor dem Büro in Hörstel" loading="lazy">
+          <img class="hero__slide hero__slide--4" src="/assets/img/hero-team-4-1600.webp" srcset="/assets/img/hero-team-4-960.webp 960w, /assets/img/hero-team-4-1600.webp 1600w, /assets/img/hero-team-4-2400.webp 2400w" sizes="(min-width: 1200px) 90vw, 100vw" width="2400" height="1600" alt="Zwei Pflegekräfte des Pflegedienstes Funk GmbH mit Pflegetaschen am Dienstwagen vor dem Büro" loading="lazy">
+        </div>
         <div class="container hero__grid">
           <div class="hero__text">
             <h1 class="hero__title" id="hero-title" data-reveal>

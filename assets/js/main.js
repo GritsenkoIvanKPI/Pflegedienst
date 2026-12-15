@@ -412,7 +412,7 @@
     };
     const run = () => {
       clearInterval(timer);
-      if (visible && !document.hidden) timer = setInterval(step, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 8000 : 5000);
+      if (visible && !document.hidden) timer = setInterval(step, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9000 : (Number(box.dataset.slideshow) || 5000));
     };
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(box);
     document.addEventListener('visibilitychange', run);
