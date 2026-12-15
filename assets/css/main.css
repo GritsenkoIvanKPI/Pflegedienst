@@ -3631,3 +3631,49 @@ li.is-raised { position: relative; }
 }
 .upload__btn { transition: var(--t-colors); }
 @media (hover: hover) { .contact-quick__item:hover .card__icon--wa { background: var(--accent) !important; } }
+
+/* ---------- Über uns: Inhaber & Sohn (Kundenvorlage, Dez. 2026) ---------- */
+.about-hero__kicker { display: flex; align-items: center; gap: var(--sp-2); }
+.about-hero__kicker::after { content: ""; flex: 0 1 7rem; height: 2px; border-radius: 2px; background: var(--accent); }
+.about-hero__points { gap: var(--sp-2); }
+.about-hero__points li { align-items: center; }
+.about-hero__icon { width: 56px; height: 56px; border-radius: 16px; background: var(--accent-100); }
+.about-hero__icon .icon { width: 30px; height: 30px; stroke-width: 1.7; }
+.about-hero__points p { padding-left: 0; border-left: 0; font-size: 1.02rem; line-height: 1.55; }
+.about-hero__photo img { object-position: 46% 20%; }
+.about-hero__media { padding-bottom: 2.75rem; }
+.about-hero__swoosh { position: absolute; right: 0; bottom: 0.35rem; z-index: 1; width: 78%; height: 2.4rem; fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* Karte hängt unter dem Foto und verdeckt keine Person */
+.about-hero__caption { left: var(--sp-3); bottom: 0; flex-direction: row; align-items: center; gap: var(--sp-2); max-width: calc(100% - 2 * var(--sp-3)); padding: 0.85rem 1.25rem 0.85rem 1rem; border: 1.5px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); font-size: 1rem; line-height: 1.35; color: var(--text); }
+.about-hero__caption > span:last-child { padding-left: var(--sp-2); border-left: 1px solid var(--line-strong); }
+.about-hero__caption strong { display: block; font-size: 1.15rem; }
+.about-hero__caption-icon .icon { width: 40px; height: 40px; color: var(--accent); stroke-width: 1.5; }
+.about-hero__usp { padding: var(--sp-3); border: 1.5px solid var(--line); border-radius: var(--radius-l); background: var(--white); }
+.about-hero__usp li { align-items: flex-start; font-weight: 400; font-size: 1rem; line-height: 1.45; color: var(--text); }
+.about-hero__usp strong { display: block; margin-bottom: 0.2rem; font-size: 1.12rem; color: var(--navy-900); }
+.about-hero__usp .icon { width: 42px; height: 42px; }
+@media (min-width: 1024px) {
+  .about-hero__usp { padding: var(--sp-3) var(--sp-2); }
+  .about-hero__usp li { justify-content: flex-start; padding-inline: var(--sp-3); }
+}
+@media (max-width: 767px) { .about-hero__usp { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 479px) {
+  .about-hero__icon { width: 46px; height: 46px; border-radius: 14px; }
+  .about-hero__icon .icon { width: 26px; height: 26px; }
+  .about-hero__caption { left: var(--sp-2); max-width: calc(100% - 2 * var(--sp-2)); padding: 0.75rem 1rem 0.75rem 0.85rem; }
+  .about-hero__caption-icon { display: none; }
+  .about-hero__caption > span:last-child { padding-left: 0; border-left: 0; }
+  .about-hero__kicker::after { display: none; }
+}
+/* Handy & Tablet: Karte steht unter dem Foto, damit kein Gesicht verdeckt wird */
+@media (max-width: 1199px) {
+  .about-hero__media { padding-bottom: 0; }
+  .about-hero__photo { aspect-ratio: 6 / 5; }
+  .about-hero__caption { position: relative; left: auto; bottom: auto; width: fit-content; margin: -1.25rem var(--sp-2) 0; }
+  .about-hero__swoosh { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1199px) { .about-hero__photo { aspect-ratio: 16 / 11; } }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .about-hero__usp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) 0; }
+  .about-hero__usp li:nth-child(3) { border-left: 0; }
+}

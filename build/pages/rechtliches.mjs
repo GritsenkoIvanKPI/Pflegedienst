@@ -65,7 +65,7 @@ const impressum = {
           <p>Die für den Kontakt zur Verfügung stehenden Sprachen sind: Deutsch.</p>
 
           <h2>Bildnachweis</h2>
-          <p>Die Fotos auf dieser Website sind Symbolbilder.</p>
+          <p>Die Fotos auf der Seite „Über uns“ zeigen den Inhaber und unser Team. Alle weiteren Fotos auf dieser Website sind Symbolbilder.</p>
         </div>
       </div>
     </section>

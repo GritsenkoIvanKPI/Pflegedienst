@@ -27,3 +27,7 @@ admin/sperre.php
 admin/*.tmp.php
 inhalte/*
 !inhalte/.htaccess
+
+# Fotoshooting (Originale, privat – nur bearbeitete Web-Versionen kommen auf die Seite)
+Pflegedients/
+Pflegedients-*.zip

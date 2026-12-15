@@ -19,8 +19,8 @@ export default {
   description: 'Ambulante Pflege mit Herz und Verstand: Lernen Sie den Ambulanten Pflegedienst Funk GmbH aus Hörstel kennen – unser Team, unser Leitbild, unsere Bezugspflege.',
   type: 'about',
   crumbs: [['Über uns']],
-  heroImage: 'inhaber',
-  ogImage: 'inhaber',
+  heroImage: 'inhaber-sohn',
+  ogImage: 'inhaber-sohn',
   schema: [{ '@type': 'AboutPage', '@id': `${SITE}/ueber-uns/#about`, url: `${SITE}/ueber-uns/`, name: 'Über den Pflegedienst Funk GmbH', about: ORG_REF }],
   body: `
     <section class="about-hero" aria-labelledby="page-title">
@@ -34,8 +34,11 @@ export default {
             <span class="about-hero__line">Nah bei den <span class="nowrap"><span class="swash">Menschen.<svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C50 5 120 3 217 9"/></svg></span><svg class="about-hero__heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.7-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.3 12 20 12 20Z"/></svg></span></span>
           </h1>
           <ul class="about-hero__points" role="list" data-reveal>
-            <li><span class="about-hero__icon">${icon('hands')}</span><p><strong>Seit 2011</strong> steht der <strong>Pflegedienst Funk</strong> in Hörstel und der Region für persönliche, verlässliche und herzliche <strong>Pflege.</strong> <strong>Ab dem 01.01.2027</strong> führe ich den Pflegedienst als <strong>Ambulanter Pflegedienst Funk GmbH</strong> weiter&nbsp;– gemeinsam mit einem erfahrenen Team, vertrauten Ansprechpartnern und einem klaren Blick in die Zukunft.</p></li>
-            <li><span class="about-hero__icon">${icon('users')}</span><p><strong>Als Inhaber</strong> ist es mir wichtig, Bewährtes zu erhalten und den Pflegedienst zugleich modern weiterzuentwickeln. Vertrauen, Respekt, Menschlichkeit und eine verlässliche Versorgung in den eigenen vier Wänden stehen für mich und mein Team im Mittelpunkt.</p></li>
+            <li><span class="about-hero__icon">${icon('calendar')}</span><p><strong>Seit 2011</strong> steht der <strong>Pflegedienst Funk</strong> in Hörstel und der Region für persönliche, verlässliche und herzliche <strong>Pflege.</strong></p></li>
+            <li><span class="about-hero__icon">${icon('sprout')}</span><p><strong>Ab dem 01.01.2027</strong> führe ich den Pflegedienst als <strong>Ambulanter Pflegedienst Funk GmbH</strong> weiter&nbsp;– gemeinsam mit einem erfahrenen Team, vertrauten Ansprechpartnern und mit einem klaren Blick in die Zukunft.</p></li>
+            <li><span class="about-hero__icon">${icon('users')}</span><p><strong>Als Inhaber</strong> ist es mir wichtig, Bewährtes zu erhalten und unseren Pflegedienst zugleich modern und zukunftsorientiert weiterzuentwickeln. Dabei spielt auch der familiäre Gedanke für mich eine besondere Rolle.</p></li>
+            <li><span class="about-hero__icon">${icon('cap')}</span><p><strong>Auch mein Sohn</strong> ist bereits Teil unseres Unternehmens und unterstützt uns unter anderem im IT-Bereich. Gleichzeitig absolviert er die dreijährige Ausbildung zum <strong>Pflegefachmann</strong> und wird unseren Pflegedienst auch künftig aktiv begleiten.</p></li>
+            <li><span class="about-hero__icon">${icon('handshake')}</span><p><strong>So verbinden wir Erfahrung, persönliche Verantwortung und die nächste Generation.</strong> Vertrauen, Menschlichkeit und eine verlässliche Versorgung zu Hause stehen für uns als Familie und als gesamtes Team im Mittelpunkt.</p></li>
           </ul>
           <div class="about-hero__actions" data-reveal>
             <a class="btn btn--accent" href="#kontakt">${icon('phone')} Kontakt aufnehmen</a>
@@ -43,16 +46,17 @@ export default {
           </div>
         </div>
         <figure class="about-hero__media" data-reveal>
-          <div class="about-hero__photo media">${img('inhaber', 'Sergej Petrenko, Inhaber des Ambulanten Pflegedienstes Funk GmbH, am Schreibtisch im Büro in Hörstel', { lazy: false, priority: true, sizes: '(min-width: 1024px) 48vw, 100vw' })}</div>
-          <figcaption class="about-hero__caption"><strong>Sergej Petrenko</strong> Inhaber</figcaption>
+          <div class="about-hero__photo media">${img('inhaber-sohn', 'Sergej Petrenko, Inhaber des Ambulanten Pflegedienstes Funk GmbH, mit seinem Sohn im Büro in Hörstel', { lazy: false, priority: true, sizes: '(min-width: 1200px) 46vw, 100vw' })}</div>
+          <svg class="about-hero__swoosh" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 54C150 50 300 34 396 4"/></svg>
+          <figcaption class="about-hero__caption"><span class="about-hero__caption-icon">${icon('users')}</span><span><strong>Sergej Petrenko &amp; Sohn</strong> Gemeinsam für die Zukunft des Pflegedienstes</span></figcaption>
         </figure>
       </div>
       <div class="container">
         <ul class="about-hero__usp" role="list" data-reveal>
-          <li>${icon('users')}<span>Erfahrenes<br>Pflegeteam</span></li>
-          <li>${icon('hands')}<span>Persönliche<br>Betreuung</span></li>
-          <li>${icon('shield')}<span>Zuverlässig<br>&amp; kompetent</span></li>
-          <li>${icon('home')}<span>Regional<br>für Sie da</span></li>
+          <li>${icon('users')}<span><strong>Erfahrenes Team</strong>Kompetent, engagiert und für Sie da</span></li>
+          <li>${icon('home')}<span><strong>Pflege zu Hause</strong>Individuell, sicher und in vertrauter Umgebung</span></li>
+          <li>${icon('handshake')}<span><strong>Persönliche Beratung</strong>Einfühlsam, transparent und auf Ihre Situation abgestimmt</span></li>
+          <li>${icon('pin')}<span><strong>Regional für Sie da</strong>In Hörstel, Mettingen, Recke, Ibbenbüren und Rheine</span></li>
         </ul>
       </div>
       <svg class="about-hero__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path class="about-hero__wave-line" d="M0 40C420 0 980 -4 1440 28"/></svg>
