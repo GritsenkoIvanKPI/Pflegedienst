@@ -3740,3 +3740,5 @@ li.is-raised { position: relative; }
   .qa__head h2 { font-size: clamp(2.2rem, 3.2vw, 3.1rem); line-height: 1.08; }
   .qa__aside { padding-bottom: 0.35rem; }
 }
+/* Folie 4: Kopf liegt im Original dicht am oberen Rand */
+.hero--full .hero__photo .hero__slide--4 { object-position: 50% 0%; }
