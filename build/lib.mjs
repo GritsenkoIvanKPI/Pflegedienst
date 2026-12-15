@@ -77,6 +77,13 @@ const IMAGES = {
   'ort-ibbenbueren': { sizes: [640, 1200], w: 1200, h: 863 },
   'ort-rheine': { sizes: [640, 1200], w: 1200, h: 983 },
 };
+// Vorschaubild für Google/soziale Netze: vorhandene Größe, die 1200 px am nächsten kommt
+export const ogFile = (name) => {
+  const m = IMAGES[name];
+  if (!m) throw new Error(`Unbekanntes Bild: ${name}`);
+  const size = [...m.sizes].sort((a, b) => Math.abs(a - 1200) - Math.abs(b - 1200))[0];
+  return `${name}-${size}.webp`;
+};
 export const img = (name, alt, { sizes = '(min-width: 1024px) 45vw, 100vw', lazy = true, cls = '', priority = false } = {}) => {
   const m = IMAGES[name];
   if (!m) throw new Error(`Unbekanntes Bild: ${name}`);
@@ -414,7 +421,7 @@ export const renderPage = (p) => {
   <meta property="og:title" content="${p.ogTitle ?? p.title}">
   <meta property="og:description" content="${p.description}">
   <meta property="og:url" content="${SITE}${url}">
-  <meta property="og:image" content="${SITE}/assets/img/${p.ogImage ? `${p.ogImage}-1200.webp` : 'og-image.jpg'}">
+  <meta property="og:image" content="${SITE}/assets/img/${p.ogImage ? ogFile(p.ogImage) : 'og-image.jpg'}">
 
   <link rel="icon" type="image/png" href="/assets/img/favicon-72.png">
   <link rel="preload" href="/assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>

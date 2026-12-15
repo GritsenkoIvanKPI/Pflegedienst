@@ -1,4 +1,4 @@
-import { pageHero, section, cards, ticks, faq, related, ctaBand, postCard, icon, callBtn, ctaBtn, ARTICLES, ORG_REF, SITE, text } from '../lib.mjs';
+import { ogFile, pageHero, section, cards, ticks, faq, related, ctaBand, postCard, icon, callBtn, ctaBtn, ARTICLES, ORG_REF, SITE, text } from '../lib.mjs';
 
 /* ---------- Gemeinsame Bausteine für die Ratgeber-Artikel ---------- */
 const DATE = '2026-11-09';
@@ -33,7 +33,7 @@ const article = (a) => {
       '@id': `${SITE}${url}#article`,
       headline: text(meta.title),
       description: a.description,
-      image: `${SITE}/assets/img/${meta.img}-1200.webp`,
+      image: `${SITE}/assets/img/${ogFile(meta.img)}`,
       datePublished: DATE,
       dateModified: DATE,
       inLanguage: 'de-DE',
