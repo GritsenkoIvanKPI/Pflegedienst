@@ -420,32 +420,36 @@
   });
 
   /* ---------- Fotoansicht: Leitung, Team (Über uns) und Ansprechpartner (Kontakt) ----------
-     Antippen öffnet das Foto groß mit kleiner Bildunterschrift. Mehrere Personen einer Gruppe
-     (data-profile-group) bzw. mehrere Fotos eines Bereichs: Pfeile, Pfeiltasten, Wischen. */
+     Antippen öffnet über dem Eintrag eine große Fotokarte: Foto, kleine Bildunterschrift (Name, Funktion),
+     orangefarbene Pfeile und Punkte. Mehrere Personen einer Gruppe (data-profile-group) bzw. mehrere Fotos
+     eines Bereichs lassen sich mit Pfeilen, Pfeiltasten oder Wischen durchblättern. */
   const profiles = [...document.querySelectorAll('[data-profile]')];
-  if (profiles.length && typeof HTMLDialogElement === 'function') {
+  if (profiles.length) {
     const svg = (n) => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-    const box = document.createElement('dialog');
-    box.className = 'lightbox';
-    box.innerHTML = `<div class="lightbox__frame">
-      <div class="lightbox__stage">
-        <button class="lightbox__btn lightbox__prev" type="button" aria-label="Vorheriges Foto">${svg('chevron')}</button>
-        <button class="lightbox__btn lightbox__next" type="button" aria-label="Nächstes Foto">${svg('chevron')}</button>
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const box = document.createElement('div');
+    box.className = 'peek';
+    box.hidden = true;
+    box.setAttribute('role', 'dialog');
+    box.tabIndex = -1;
+    box.innerHTML = `<div class="peek__stage">
+        <button class="peek__btn peek__prev" type="button" aria-label="Vorherige Person">${svg('chevron')}</button>
+        <button class="peek__btn peek__next" type="button" aria-label="Nächste Person">${svg('chevron')}</button>
+        <button class="peek__btn peek__close" type="button" aria-label="Foto schließen">${svg('close')}</button>
       </div>
-      <p class="lightbox__caption" aria-live="polite"></p>
-      <p class="lightbox__count"></p>
-    </div>
-    <button class="lightbox__btn lightbox__close" type="button" aria-label="Fotoansicht schließen">${svg('close')}</button>`;
+      <p class="peek__caption" aria-live="polite"></p>
+      <p class="peek__dots" aria-hidden="true"></p>`;
     document.body.append(box);
-    const stage = box.querySelector('.lightbox__stage');
-    const caption = box.querySelector('.lightbox__caption');
-    const count = box.querySelector('.lightbox__count');
-    const prev = box.querySelector('.lightbox__prev');
-    const next = box.querySelector('.lightbox__next');
+    const stage = box.querySelector('.peek__stage');
+    const caption = box.querySelector('.peek__caption');
+    const dots = box.querySelector('.peek__dots');
+    const prev = box.querySelector('.peek__prev');
+    const next = box.querySelector('.peek__next');
     let slides = [];
     let index = 0;
-    let trigger = null;
+    let current = null;
     let capTimer = 0;
+    let hideTimer = 0;
 
     const setCaption = (fig, animate) => {
       const fill = () => {
@@ -457,29 +461,51 @@
         caption.classList.remove('is-changing');
       };
       clearTimeout(capTimer);
-      if (!animate) { fill(); return; }
+      if (!animate || reduced.matches) { fill(); return; }
       caption.classList.add('is-changing');
-      capTimer = setTimeout(fill, 220);
+      capTimer = setTimeout(fill, 200);
     };
     const show = (i, animate = true) => {
       index = (i + slides.length) % slides.length;
-      slides.forEach((s, n) => s.classList.toggle('is-active', n === index));
+      slides.forEach((sl, n) => sl.classList.toggle('is-active', n === index));
+      [...dots.children].forEach((d, n) => d.classList.toggle('is-active', n === index));
       setCaption(slides[index], animate);
-      count.textContent = slides.length > 1 ? `${index + 1} / ${slides.length}` : '';
       // Nachbarfotos schon laden, damit das Blättern ohne Wartezeit überblendet
       [index, index + 1, index - 1].forEach((n) => { const im = slides[(n + slides.length) % slides.length].querySelector('img'); if (im) im.loading = 'eager'; });
     };
+    // Karte über dem angetippten Eintrag platzieren – innerhalb der Liste und des sichtbaren Bereichs
+    const place = (p) => {
+      const host = p.closest('li') || p;
+      const list = host.parentElement;
+      const r = host.getBoundingClientRect();
+      const l = list.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const w = box.offsetWidth;
+      const h = box.offsetHeight;
+      // innerhalb der Liste, wenn sie breit genug ist – sonst mittig im Fenster
+      const minL = l.width >= w ? Math.max(l.left, 8) : 8;
+      const maxL = l.width >= w ? Math.min(l.right, vw - 8) - w : vw - 8 - w;
+      const left = Math.min(Math.max(r.left + r.width / 2 - w / 2, minL), Math.max(minL, maxL));
+      const head = header ? Math.max(header.getBoundingClientRect().bottom, 0) : 0;
+      const top = Math.min(Math.max(r.top + r.height / 2 - h / 2, head + 12), Math.max(head + 12, window.innerHeight - h - 12));
+      box.style.setProperty('--x', `${Math.round(left + window.scrollX)}px`);
+      box.style.setProperty('--y', `${Math.round(top + window.scrollY)}px`);
+      box.style.setProperty('--ox', `${Math.round(r.left + r.width / 2 - left)}px`);
+      box.style.setProperty('--oy', `${Math.round(r.top + r.height / 2 - top)}px`);
+    };
     const open = (p) => {
+      if (current === p) return;
+      clearTimeout(hideTimer);
       const group = p.closest('[data-profile-group]');
       const members = group ? [...group.querySelectorAll('[data-profile]')] : [p];
-      slides.forEach((s) => s.remove());
+      slides.forEach((sl) => sl.remove());
       slides = [];
       let start = 0;
       members.forEach((m) => {
         if (m === p) start = slides.length;
         m.querySelectorAll('[data-profile-card] figure').forEach((f) => {
           const c = f.cloneNode(true);
-          c.className = `lightbox__slide${f.classList.contains('profile__slide--empty') ? ' lightbox__slide--empty' : ''}`;
+          c.className = 'peek__slide';
           const im = c.querySelector('img');
           if (im) { im.loading = 'lazy'; im.draggable = false; }
           prev.before(c);
@@ -487,48 +513,62 @@
         });
       });
       if (!slides.length) return;
+      if (current) current.querySelector('.profile-btn').setAttribute('aria-expanded', 'false');
+      current = p;
       const many = slides.length > 1;
       prev.hidden = !many;
       next.hidden = !many;
-      box.setAttribute('aria-label', `Fotos: ${slides[start].dataset.caption || ''}`);
-      trigger = p.querySelector('.profile-btn');
-      trigger.setAttribute('aria-expanded', 'true');
+      prev.setAttribute('aria-label', group ? 'Vorherige Person' : 'Vorheriges Foto');
+      next.setAttribute('aria-label', group ? 'Nächste Person' : 'Nächstes Foto');
+      dots.innerHTML = many ? slides.map(() => '<i></i>').join('') : '';
+      box.setAttribute('aria-label', `Foto: ${slides[start].dataset.caption || ''}`);
+      p.querySelector('.profile-btn').setAttribute('aria-expanded', 'true');
       show(start, false);
-      box.showModal();
-      doc.classList.add('has-lightbox');
-      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
-    };
-    const close = () => {
-      if (!box.open) return;
+      box.hidden = false;
       box.classList.remove('is-in');
-      setTimeout(() => {
-        box.close();
-        doc.classList.remove('has-lightbox');
-        if (trigger) { trigger.setAttribute('aria-expanded', 'false'); trigger.focus({ preventScroll: true }); }
-      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
+      place(p);
+      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
+      box.focus({ preventScroll: true });
+    };
+    const close = (returnFocus = true) => {
+      if (!current) return;
+      const btn = current.querySelector('.profile-btn');
+      btn.setAttribute('aria-expanded', 'false');
+      current = null;
+      box.classList.remove('is-in');
+      hideTimer = setTimeout(() => { box.hidden = true; }, reduced.matches ? 0 : 320);
+      if (returnFocus) btn.focus({ preventScroll: true });
     };
 
     profiles.forEach((p) => {
       const btn = p.querySelector('.profile-btn');
       btn.setAttribute('aria-expanded', 'false');
-      btn.addEventListener('click', () => open(p));
+      btn.addEventListener('click', () => (current === p ? close() : open(p)));
     });
     prev.addEventListener('click', () => show(index - 1));
     next.addEventListener('click', () => show(index + 1));
-    box.querySelector('.lightbox__close').addEventListener('click', close);
-    box.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-    // Klick neben das Foto schließt
-    box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('lightbox__frame') || e.target === stage) close(); });
+    box.querySelector('.peek__close').addEventListener('click', () => close());
     box.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
       if (slides.length < 2) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
     });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) close(); });
+    // Antippen außerhalb schließt (der Eintrag selbst schaltet über seinen Knopf um)
+    document.addEventListener('pointerdown', (e) => {
+      if (current && !box.contains(e.target) && !current.querySelector('.profile-btn').contains(e.target)) close(false);
+    });
+    box.addEventListener('focusout', (e) => {
+      if (current && e.relatedTarget && !box.contains(e.relatedTarget) && !current.contains(e.relatedTarget)) close(false);
+    });
+    let lastW = window.innerWidth;
+    window.addEventListener('resize', () => { if (current && window.innerWidth !== lastW) close(false); lastW = window.innerWidth; });
     // Wischen (Handy/Tablet)
     let sx = 0;
     let sy = 0;
     let swiping = false;
-    stage.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; swiping = true; });
+    stage.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' || e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; swiping = true; });
     stage.addEventListener('pointerup', (e) => {
       if (!swiping) return;
       swiping = false;
