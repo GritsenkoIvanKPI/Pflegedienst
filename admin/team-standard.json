@@ -51,7 +51,7 @@
           "name": ""
         }
       ],
-      "personen": 1
+      "personen": 3
     },
     {
       "id": "pflegehilfe",
@@ -65,7 +65,7 @@
           "name": ""
         }
       ],
-      "personen": 1
+      "personen": 5
     },
     {
       "id": "wundmanagement",
@@ -79,7 +79,7 @@
           "name": ""
         }
       ],
-      "personen": 1
+      "personen": 3
     },
     {
       "id": "hauswirtschaft",
