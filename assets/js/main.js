@@ -419,77 +419,122 @@
     run();
   });
 
-  /* ---------- Profilkarten (Über uns: Leitung und Team) ----------
-     Maus am Desktop: öffnen beim Darüberfahren, schwebend.
-     Antippen und Tastatur: öffnen/schließen per Schaltfläche, auf dem Handy direkt unter dem Eintrag. */
+  /* ---------- Fotoansicht: Leitung, Team (Über uns) und Ansprechpartner (Kontakt) ----------
+     Antippen öffnet das Foto groß mit kleiner Bildunterschrift. Mehrere Personen einer Gruppe
+     (data-profile-group) bzw. mehrere Fotos eines Bereichs: Pfeile, Pfeiltasten, Wischen. */
   const profiles = [...document.querySelectorAll('[data-profile]')];
-  if (profiles.length) {
-    const floats = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
-    const parts = (p) => ({ btn: p.querySelector('.profile-btn'), card: p.querySelector('[data-profile-card]'), host: p.closest('li') });
-    /* Mehrere Fotos: sanfte Überblendung, läuft nur solange die Karte offen ist */
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const slideStop = (p) => clearInterval(p.slideTimer);
-    const slideStart = (p) => {
-      const box = p.querySelector('[data-slides]');
-      if (!box) return;
-      const figs = [...box.querySelectorAll('figure')];
-      const dots = [...box.querySelectorAll('.profile__dots i')];
-      figs.forEach((f) => { const im = f.querySelector('img'); if (im) im.loading = 'eager'; });
-      slideStop(p);
-      p.slideTimer = setInterval(() => {
-        const cur = figs.findIndex((f) => f.classList.contains('is-active'));
-        const next = (cur + 1) % figs.length;
-        figs.forEach((f, i) => f.classList.toggle('is-active', i === next));
-        dots.forEach((d, i) => d.classList.toggle('is-active', i === next));
-      }, reduced.matches ? 6000 : 3800);
+  if (profiles.length && typeof HTMLDialogElement === 'function') {
+    const svg = (n) => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    const box = document.createElement('dialog');
+    box.className = 'lightbox';
+    box.innerHTML = `<div class="lightbox__frame">
+      <div class="lightbox__stage">
+        <button class="lightbox__btn lightbox__prev" type="button" aria-label="Vorheriges Foto">${svg('chevron')}</button>
+        <button class="lightbox__btn lightbox__next" type="button" aria-label="Nächstes Foto">${svg('chevron')}</button>
+      </div>
+      <p class="lightbox__caption" aria-live="polite"></p>
+      <p class="lightbox__count"></p>
+    </div>
+    <button class="lightbox__btn lightbox__close" type="button" aria-label="Fotoansicht schließen">${svg('close')}</button>`;
+    document.body.append(box);
+    const stage = box.querySelector('.lightbox__stage');
+    const caption = box.querySelector('.lightbox__caption');
+    const count = box.querySelector('.lightbox__count');
+    const prev = box.querySelector('.lightbox__prev');
+    const next = box.querySelector('.lightbox__next');
+    let slides = [];
+    let index = 0;
+    let trigger = null;
+    let capTimer = 0;
+
+    const setCaption = (fig, animate) => {
+      const fill = () => {
+        caption.innerHTML = '';
+        const name = document.createElement('strong');
+        name.textContent = fig.dataset.caption || '';
+        caption.append(name);
+        if (fig.dataset.sub) { const sub = document.createElement('span'); sub.textContent = fig.dataset.sub; caption.append(sub); }
+        caption.classList.remove('is-changing');
+      };
+      clearTimeout(capTimer);
+      if (!animate) { fill(); return; }
+      caption.classList.add('is-changing');
+      capTimer = setTimeout(fill, 220);
     };
-    const close = (p) => {
-      const { btn, host } = parts(p);
-      clearTimeout(p.timer);
-      slideStop(p);
-      p.classList.remove('is-open');
-      host.classList.remove('is-raised');
-      btn.setAttribute('aria-expanded', 'false');
+    const show = (i, animate = true) => {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => s.classList.toggle('is-active', n === index));
+      setCaption(slides[index], animate);
+      count.textContent = slides.length > 1 ? `${index + 1} / ${slides.length}` : '';
+      // Nachbarfotos schon laden, damit das Blättern ohne Wartezeit überblendet
+      [index, index + 1, index - 1].forEach((n) => { const im = slides[(n + slides.length) % slides.length].querySelector('img'); if (im) im.loading = 'eager'; });
     };
     const open = (p) => {
-      const { btn, card, host } = parts(p);
-      clearTimeout(p.timer);
-      if (floats.matches) {
-        profiles.forEach((o) => { if (o !== p) close(o); });
-        const box = p.getBoundingClientRect();
-        const top = header ? Math.max(header.getBoundingClientRect().bottom, 0) : 0;
-        const above = box.top - top;
-        const below = window.innerHeight - box.bottom;
-        p.classList.toggle('is-below', above < card.offsetHeight + 24 && below > above);
-      }
-      p.classList.add('is-open');
-      host.classList.add('is-raised');
-      btn.setAttribute('aria-expanded', 'true');
-      slideStart(p);
-      if (!floats.matches) fixAll(card);
+      const group = p.closest('[data-profile-group]');
+      const members = group ? [...group.querySelectorAll('[data-profile]')] : [p];
+      slides.forEach((s) => s.remove());
+      slides = [];
+      let start = 0;
+      members.forEach((m) => {
+        if (m === p) start = slides.length;
+        m.querySelectorAll('[data-profile-card] figure').forEach((f) => {
+          const c = f.cloneNode(true);
+          c.className = `lightbox__slide${f.classList.contains('profile__slide--empty') ? ' lightbox__slide--empty' : ''}`;
+          const im = c.querySelector('img');
+          if (im) { im.loading = 'lazy'; im.draggable = false; }
+          prev.before(c);
+          slides.push(c);
+        });
+      });
+      if (!slides.length) return;
+      const many = slides.length > 1;
+      prev.hidden = !many;
+      next.hidden = !many;
+      box.setAttribute('aria-label', `Fotos: ${slides[start].dataset.caption || ''}`);
+      trigger = p.querySelector('.profile-btn');
+      trigger.setAttribute('aria-expanded', 'true');
+      show(start, false);
+      box.showModal();
+      doc.classList.add('has-lightbox');
+      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
     };
+    const close = () => {
+      if (!box.open) return;
+      box.classList.remove('is-in');
+      setTimeout(() => {
+        box.close();
+        doc.classList.remove('has-lightbox');
+        if (trigger) { trigger.setAttribute('aria-expanded', 'false'); trigger.focus({ preventScroll: true }); }
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
+    };
+
     profiles.forEach((p) => {
-      const { btn } = parts(p);
-      p.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse' || !floats.matches) return;
-        clearTimeout(p.timer);
-        p.timer = setTimeout(() => open(p), 110);
-      });
-      p.addEventListener('pointerleave', (e) => {
-        if (e.pointerType !== 'mouse' || !floats.matches) return;
-        clearTimeout(p.timer);
-        p.timer = setTimeout(() => close(p), 180);
-      });
-      btn.addEventListener('click', (e) => {
-        const isOpen = p.classList.contains('is-open');
-        // Mausklick am Desktop lässt die schon geöffnete Karte stehen
-        if (isOpen && e.pointerType === 'mouse' && floats.matches) return;
-        (isOpen ? close : open)(p);
-      });
-      p.addEventListener('focusout', (e) => { if (floats.matches && !p.contains(e.relatedTarget)) close(p); });
+      const btn = p.querySelector('.profile-btn');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.addEventListener('click', () => open(p));
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') profiles.forEach(close); });
-    document.addEventListener('pointerdown', (e) => { if (floats.matches) profiles.forEach((p) => { if (!p.contains(e.target)) close(p); }); });
-    floats.addEventListener('change', () => profiles.forEach(close));
+    prev.addEventListener('click', () => show(index - 1));
+    next.addEventListener('click', () => show(index + 1));
+    box.querySelector('.lightbox__close').addEventListener('click', close);
+    box.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    // Klick neben das Foto schließt
+    box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('lightbox__frame') || e.target === stage) close(); });
+    box.addEventListener('keydown', (e) => {
+      if (slides.length < 2) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+    });
+    // Wischen (Handy/Tablet)
+    let sx = 0;
+    let sy = 0;
+    let swiping = false;
+    stage.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; swiping = true; });
+    stage.addEventListener('pointerup', (e) => {
+      if (!swiping) return;
+      swiping = false;
+      const dx = e.clientX - sx;
+      if (slides.length > 1 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - sy)) show(index + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener('pointercancel', () => { swiping = false; });
   }
 })();

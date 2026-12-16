@@ -53,7 +53,7 @@ if ($post && !csrf_ok()) {
       $d = team_laden();
       $gruppe = $_POST['gruppe'] ?? '';
       $id = $_POST['id'] ?? '';
-      $felder = ['leitung' => ['name' => 80, 'rolle' => 100, 'zitat' => 400, 'kurztext' => 220], 'team' => ['titel' => 80, 'text' => 220, 'kurztext' => 220]];
+      $felder = ['leitung' => ['name' => 80, 'rolle' => 100, 'zitat' => 400], 'team' => ['titel' => 80, 'text' => 220]];
       $i = is_string($gruppe) && isset($felder[$gruppe]) ? array_search($id, array_column($d[$gruppe], 'id'), true) : false;
       if ($i === false) throw new RuntimeException('Eintrag nicht gefunden.');
       $e = &$d[$gruppe][$i];
@@ -114,13 +114,13 @@ $formular = function (string $gruppe, array $e) use ($csrf, $feld): string {
     $fotos .= '<li class="foto"><img src="' . esc($f['src']) . '" alt=""><div><label class="feld"><span>Name unter dem Foto (freiwillig)</span><input name="fotoname[' . $n . ']" maxlength="60" value="' . esc($f['name'] ?? '') . '"></label><label class="haken"><input type="checkbox" name="loeschen[' . $n . ']" value="1"> Foto entfernen</label></div></li>';
   }
   $texte = $gruppe === 'leitung'
-    ? $feld('name', 'Name', $e['name'], 80) . $feld('rolle', 'Funktion', $e['rolle'], 100) . $feld('zitat', 'Zitat auf der Seite', $e['zitat'], 400, 4) . $feld('kurztext', 'Kurztext auf der Profilkarte', $e['kurztext'], 220, 3)
-    : $feld('titel', 'Bereich', $e['titel'], 80) . $feld('text', 'Text auf der Seite', $e['text'], 220, 3) . $feld('kurztext', 'Kurztext auf der Profilkarte', $e['kurztext'], 220, 3)
+    ? $feld('name', 'Name', $e['name'], 80) . $feld('rolle', 'Funktion', $e['rolle'], 100) . $feld('zitat', 'Zitat auf der Seite', $e['zitat'], 400, 4)
+    : $feld('titel', 'Bereich', $e['titel'], 80) . $feld('text', 'Text auf der Seite', $e['text'], 220, 3)
       . '<label class="feld"><span>Anzahl Personen in diesem Bereich</span><input type="number" name="personen" min="1" max="' . MAX_FOTOS . '" value="' . (int) ($e['personen'] ?? 1) . '"><small>Fehlende Fotos erscheinen in der Bildfolge als „Foto folgt in Kürze“.</small></label>';
   $status = $e['fotos'] ? (count($e['fotos']) === 1 ? '1 Foto' : count($e['fotos']) . ' Fotos') : 'Foto folgt in Kürze';
   $mehr = $gruppe === 'team';
   $upload = $mehr && count($e['fotos']) >= MAX_FOTOS ? '<p class="hinweis">Es sind bereits ' . MAX_FOTOS . ' Fotos vorhanden. Entfernen Sie eines und speichern Sie, um ein neues hinzuzufügen.</p>'
-    : '<label class="feld"><span>' . ($mehr ? 'Neue Fotos hinzufügen (höchstens ' . (MAX_FOTOS - count($e['fotos'])) . ')' : ($e['fotos'] ? 'Foto ersetzen' : 'Foto hochladen')) . '</span><input type="file" name="foto[]" accept="image/jpeg,image/png,image/webp"' . ($mehr ? ' multiple' : '') . '><small>JPG, PNG oder WebP, höchstens 12 MB je Foto. Die Größe wird automatisch angepasst.' . ($mehr ? ' Mehrere Fotos wechseln auf der Karte sanft nacheinander.' : '') . '</small></label>';
+    : '<label class="feld"><span>' . ($mehr ? 'Neue Fotos hinzufügen (höchstens ' . (MAX_FOTOS - count($e['fotos'])) . ')' : ($e['fotos'] ? 'Foto ersetzen' : 'Foto hochladen')) . '</span><input type="file" name="foto[]" accept="image/jpeg,image/png,image/webp"' . ($mehr ? ' multiple' : '') . '><small>JPG, PNG oder WebP, höchstens 12 MB je Foto. Die Größe wird automatisch angepasst.' . ($mehr ? ' Beim Antippen öffnet sich das Foto groß; mehrere Fotos lassen sich mit Pfeilen durchblättern.' : '') . '</small></label>';
   return '<details class="eintrag" id="e-' . esc($e['id']) . '"><summary><strong>' . esc($titel) . '</strong><em' . ($e['fotos'] ? '' : ' class="leer"') . '>' . $status . '</em></summary><form method="post" action="/admin/" enctype="multipart/form-data">' . $csrf . '<input type="hidden" name="aktion" value="speichern"><input type="hidden" name="gruppe" value="' . $gruppe . '"><input type="hidden" name="id" value="' . esc($e['id']) . '">' . $texte . ($fotos ? "<ul class=\"fotos\">$fotos</ul>" : '') . $upload . '<button>Speichern</button></form></details>';
 };
 ?><!doctype html>

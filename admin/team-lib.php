@@ -32,6 +32,7 @@ function team_speichern(array $d): void {
   if (file_put_contents($tmp, $json, LOCK_EX) === false || !rename($tmp, TEAM_DATEI)) throw new RuntimeException('Der Ordner „inhalte“ ist nicht beschreibbar.');
 }
 
+define('PLUS', '<span class="profile-btn__plus"><svg class="icon"><use href="#i-plus"/></svg></span>');
 function esc($s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function icon_svg(string $n): string { return '<svg class="icon"><use href="#i-' . esc($n) . '"/></svg>'; }
 
@@ -40,21 +41,38 @@ function initialen(string $name): string {
   return implode('', array_map(fn($w) => mb_substr($w, 0, 1), $teile));
 }
 
-function fotos_html(array $fotos, string $titel, int $personen = 1): string {
+/* Fotos einer Karte – werden beim Antippen groß in der Fotoansicht gezeigt (assets/js/main.js).
+   Gleiche Ausgabe wie build/team.mjs. */
+function folie_html(string $src, string $alt, string $cap, string $sub): string {
   $leer = '<span class="profile__empty">' . icon_svg('camera') . 'Foto folgt in Kürze</span>';
-  if (!$fotos) return '<div class="profile__photos profile__photos--0">' . $leer . '</div>';
-  $fotos = array_values(array_slice($fotos, 0, MAX_FOTOS));
-  $n = min(max(count($fotos), $personen, 1), MAX_FOTOS);
+  return '<figure class="profile__slide' . ($src === '' ? ' profile__slide--empty' : '') . '" data-caption="' . esc($cap) . '" data-sub="' . esc($sub) . '">'
+    . ($src === '' ? $leer : '<img src="' . esc($src) . '" alt="' . esc($alt) . '" width="1000" height="1250" loading="lazy">') . '</figure>';
+}
+
+function leitung_folien(array $l): string {
+  if (!$l['fotos']) return folie_html('', '', $l['name'], $l['rolle']);
   $out = '';
-  foreach ($fotos as $i => $f) {
+  foreach (array_slice($l['fotos'], 0, MAX_FOTOS) as $f) {
     $name = $f['name'] ?? '';
-    $out .= '<figure' . ($n > 1 && $i === 0 ? ' class="is-active"' : '') . '><img src="' . esc($f['src']) . '" alt="' . esc($name ?: $titel) . '" width="800" height="476" loading="lazy">' . ($name ? '<figcaption>' . esc($name) . '</figcaption>' : '') . '</figure>';
+    $out .= folie_html($f['src'], $name ?: $l['name'] . ', ' . $l['rolle'], $name ?: $l['name'], $l['rolle']);
   }
-  for ($i = count($fotos); $i < $n; $i++) $out .= '<figure class="profile__slot">' . $leer . '</figure>';
-  if ($n === 1) return '<div class="profile__photos profile__photos--1">' . $out . '</div>';
-  $dots = '';
-  for ($i = 0; $i < $n; $i++) $dots .= '<i' . ($i === 0 ? ' class="is-active"' : '') . '></i>';
-  return '<div class="profile__photos profile__photos--slides" data-slides>' . $out . '<span class="profile__dots" aria-hidden="true">' . $dots . '</span></div>';
+  return $out;
+}
+
+function team_folien(array $t): string {
+  $fotos = array_values(array_slice($t['fotos'], 0, MAX_FOTOS));
+  $n = min(max(count($fotos), (int) ($t['personen'] ?? 1), 1), MAX_FOTOS);
+  $out = '';
+  foreach ($fotos as $f) {
+    $name = $f['name'] ?? '';
+    $out .= folie_html($f['src'], $name ? $name . ' – ' . $t['titel'] : $t['titel'], $name ?: $t['titel'], $name ? $t['titel'] : '');
+  }
+  for ($i = count($fotos); $i < $n; $i++) $out .= folie_html('', '', $t['titel'], '');
+  return $out;
+}
+
+function profil_html(string $id, string $folien): string {
+  return '<div class="profile" id="profil-' . esc($id) . '" data-profile-card>' . $folien . '</div>';
 }
 
 /** Kreis: eigenes Porträt, sonst erstes Foto, sonst Initialen */
@@ -64,17 +82,10 @@ function avatar_html(array $l): string {
   return '<span class="member__avatar member__avatar--photo' . (($l['avatar'] ?? '') ? '' : ' member__avatar--cover') . '" aria-hidden="true"><img src="' . esc($src) . '" alt="" width="240" height="240" loading="lazy"></span>';
 }
 
-function profil_html(string $id, string $titel, string $rolle, string $text, array $fotos, int $personen = 1): string {
-  return '<div class="profile" id="profil-' . esc($id) . '" data-profile-card>' . fotos_html($fotos, $titel, $personen)
-    . '<div class="profile__body"><strong class="profile__name">' . esc($titel) . '</strong>'
-    . ($rolle !== '' ? '<span class="profile__role">' . esc($rolle) . '</span>' : '')
-    . ($text !== '' ? '<span class="profile__text">' . esc($text) . '</span>' : '') . '</div></div>';
-}
-
 function leitung_html(array $liste): string {
-  $out = '<ul class="quotes" role="list">';
+  $out = '<ul class="quotes" role="list" data-profile-group>';
   foreach ($liste as $l) {
-    $out .= "\n" . '<li class="quote-card" data-reveal><p>„' . esc($l['zitat']) . '“</p><footer class="has-profile" data-profile><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-' . esc($l['id']) . '">' . avatar_html($l) . '<span class="profile-btn__text"><strong>' . esc($l['name']) . '</strong><small>' . esc($l['rolle']) . '</small></span><span class="profile-btn__plus">' . icon_svg('plus') . '</span></button>' . profil_html($l['id'], $l['name'], $l['rolle'], $l['kurztext'], $l['fotos']) . '</footer></li>';
+    $out .= "\n" . '<li class="quote-card" data-reveal><p>„' . esc($l['zitat']) . '“</p><footer class="has-profile" data-profile><button class="profile-btn" type="button" aria-haspopup="dialog">' . avatar_html($l) . '<span class="profile-btn__text"><strong>' . esc($l['name']) . '</strong><small>' . esc($l['rolle']) . '</small></span>' . PLUS . '</button>' . profil_html($l['id'], leitung_folien($l)) . '</footer></li>';
   }
   return $out . "\n</ul>";
 }
@@ -82,7 +93,7 @@ function leitung_html(array $liste): string {
 function team_html(array $liste): string {
   $out = '<ul class="features features--3" role="list">';
   foreach ($liste as $t) {
-    $out .= "\n" . '<li class="feature has-profile" data-reveal data-profile><span class="feature__icon">' . icon_svg($t['icon']) . '</span><div class="feature__main"><h3><button class="profile-btn" type="button" aria-expanded="false" aria-controls="profil-' . esc($t['id']) . '"><span class="profile-btn__text">' . esc($t['titel']) . '</span><span class="profile-btn__plus">' . icon_svg('plus') . '</span></button></h3><p>' . esc($t['text']) . '</p></div>' . profil_html($t['id'], $t['titel'], '', $t['kurztext'], $t['fotos'], (int) ($t['personen'] ?? 1)) . '</li>';
+    $out .= "\n" . '<li class="feature has-profile" data-reveal data-profile><span class="feature__icon">' . icon_svg($t['icon']) . '</span><div class="feature__main"><h3><button class="profile-btn" type="button" aria-haspopup="dialog"><span class="profile-btn__text">' . esc($t['titel']) . '</span>' . PLUS . '</button></h3><p>' . esc($t['text']) . '</p></div>' . profil_html($t['id'], team_folien($t)) . '</li>';
   }
   return $out . "\n</ul>";
 }

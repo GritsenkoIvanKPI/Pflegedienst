@@ -1,11 +1,12 @@
 import { pageHero, section, contactFor, office, icon, TEL, PHONE, WHATSAPP, ORG_REF, SITE } from '../lib.mjs';
+import { TEAM, avatar, leitungCard } from '../team.mjs';
 
 const MAIL = 'info@pflegedienst-funk.de';
 
 const LEADERS = [
-  { name: 'Olga Speiser', role: 'Pflegedienstleitung', initials: 'OS', text: 'Fragen zur Pflege, zum Pflegegrad und zum Ablauf Ihrer Versorgung.' },
-  { name: 'Olga Janke', role: 'PDL-Vertretung', initials: 'OJ', photo: 'kontakt-janke-240', text: 'Fragen zur Pflege und zur Organisation Ihrer Versorgung&nbsp;– auch in Vertretung der Pflegedienstleitung.' },
-  { name: 'Sergej Petrenko', role: 'Inhaber', initials: 'SP', photo: 'kontakt-petrenko-240', text: 'Ihr Ansprechpartner für Anliegen rund um unser Unternehmen.' },
+  { id: 'speiser', text: 'Fragen zur Pflege, zum Pflegegrad und zum Ablauf Ihrer Versorgung.' },
+  { id: 'janke', text: 'Fragen zur Pflege und zur Organisation Ihrer Versorgung&nbsp;– auch in Vertretung der Pflegedienstleitung.' },
+  { id: 'petrenko', text: 'Ihr Ansprechpartner für Anliegen rund um unser Unternehmen.' },
 ];
 
 export default {
@@ -39,11 +40,12 @@ ${section({
     eyebrow: 'Ihre Ansprechpartner',
     title: 'Persönlich für Sie <em>erreichbar.</em>',
     lead: 'Bei uns landen Sie nicht in einer Warteschleife. Sie sprechen mit Menschen, die Ihre Situation kennen und sich kümmern.',
-    body: `<ul class="team team--3" role="list">
-          ${LEADERS.map((l) => `<li class="member member--stack" data-reveal>
-            ${l.photo ? `<span class="member__avatar member__avatar--photo"><img src="/assets/img/${l.photo}.webp" width="240" height="240" loading="lazy" alt="${l.name}"></span>` : `<span class="member__avatar" aria-hidden="true">${l.initials}</span>`}
-            <span><strong>${l.name}</strong><small>${l.role}</small><span class="member__text">${l.text}</span></span>
-          </li>`).join('\n          ')}
+    body: `<ul class="team team--3" role="list" data-profile-group>
+          ${LEADERS.map(({ id, text }) => { const l = TEAM.leitung.find((x) => x.id === id); return `<li class="member member--stack has-profile" data-reveal data-profile>
+            <button class="profile-btn member__btn" type="button" aria-haspopup="dialog">${avatar(l)}<span class="profile-btn__text"><strong>${l.name}</strong><small>${l.rolle}</small></span><span class="profile-btn__plus">${icon('plus')}</span></button>
+            <span class="member__text">${text}</span>
+            ${leitungCard(l)}
+          </li>`; }).join('\n          ')}
         </ul>`,
   })}
 
