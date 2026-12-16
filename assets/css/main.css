@@ -3755,3 +3755,19 @@ body.menu-open .wa-float { display: none; }
   .peek, .peek__slide, .peek__caption { transition-duration: 0.01s; }
   .peek, .peek__slide { transform: none; }
 }
+
+/* Entlastung & Beratung: „Gut zu wissen“ als orangefarbener Teil der Fotokarte unter dem Bild (überdeckt das Foto nicht) */
+.relief-hero__media { display: flex; flex-direction: column; }
+.relief-hero__media:has(.relief-hero__note) .relief-hero__photo { border-radius: 999px 999px 0 0; }
+.relief-hero__note {
+  position: static; right: auto; bottom: auto; width: auto; margin: 0;
+  padding: var(--sp-3); border: 0; border-radius: 0 0 var(--radius-l) var(--radius-l);
+  background: var(--accent); color: var(--white);
+}
+.relief-hero__note-title { color: var(--white); font-size: 1.1rem; }
+.relief-hero__note-title .icon { color: var(--white); }
+.relief-hero__note li { color: var(--white); font-weight: 500; }
+.relief-hero__note li .icon { background: var(--white); color: var(--accent); }
+@media (min-width: 1024px) {
+  .relief-hero__note { position: static; width: auto; margin: 0; padding: var(--sp-3) var(--sp-4); }
+}
