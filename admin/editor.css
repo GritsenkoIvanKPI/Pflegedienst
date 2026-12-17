@@ -243,3 +243,7 @@ label.ed-karte.ed-zeile__haupt { display: flex; }
 .ed-sprung strong { color: var(--navy-tief); }
 .ed-sprung p { margin: 0.2rem 0 0; font-size: 0.95rem; color: var(--navy-tief); line-height: 1.5; }
 .ed-sprung .ed-knopf { text-decoration: none; }
+/* Kacheln und Suchtreffer sind <button>: die orange Füllung aus admin.css nicht übernehmen (Karten: nur Rahmen + Titel) */
+.ed-plitka:hover, .ed-plitka:active, .ed-treffer:hover, .ed-treffer:active { background: var(--karte); }
+.ed-plitka:first-child:hover, .ed-plitka:nth-child(2):hover, .ed-plitka:first-child:active, .ed-plitka:nth-child(2):active { background: var(--orange-hell); }
+.ed-plitka:hover span { color: var(--leise); }
