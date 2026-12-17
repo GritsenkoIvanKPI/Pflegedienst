@@ -89,7 +89,7 @@ export default {
                 <div class="select">
                   <select id="a-job" name="stelle" required data-job>
                     <option value="">Bitte auswählen</option>
-                    ${JOBS.map((j) => `<option value="${j.title.replace(/&amp;/g, '&')}" data-slug="${j.slug}">${j.title}</option>`).join('\n                    ')}
+                    <!--cms:stellen-optionen-->${JOBS.map((j) => `<option value="${j.title.replace(/&amp;/g, '&')}" data-slug="${j.slug}">${j.title}</option>`).join('\n                    ')}<!--/cms:stellen-optionen-->
                     <option value="Initiativbewerbung" data-slug="initiativ">Initiativbewerbung</option>
                   </select>
                   ${icon('chevron')}

@@ -6,8 +6,10 @@ const SPERRE_DATEI = __DIR__ . '/sperre.php';
 function sitzung_starten(): void {
   $https = ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
   session_name('funk_admin');
-  session_set_cookie_params(['lifetime' => 0, 'path' => '/admin/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $https]);
+  session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $https]);
   ini_set('session.use_strict_mode', '1');
+  // früheres Cookie nur für /admin/ entfernen (sonst zwei Sitzungen nebeneinander)
+  if (str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/admin/')) setcookie('funk_admin', '', ['expires' => 1, 'path' => '/admin/']);
   session_start();
   if (!empty($_SESSION['ok']) && time() - ($_SESSION['zeit'] ?? 0) > 7200) { $_SESSION = []; session_regenerate_id(true); }
   $_SESSION['zeit'] = time();
@@ -51,4 +53,7 @@ function anmelden(string $passwort): bool|string {
   return 'Das Passwort ist nicht richtig.';
 }
 
-function csrf_ok(): bool { return isset($_POST['csrf']) && is_string($_POST['csrf']) && hash_equals($_SESSION['csrf'], $_POST['csrf']); }
+function csrf_ok(): bool {
+  $t = $_SERVER['HTTP_X_CSRF'] ?? $_POST['csrf'] ?? null;
+  return is_string($t) && hash_equals($_SESSION['csrf'], $t);
+}

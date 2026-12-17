@@ -535,10 +535,10 @@ export const ARTICLES = [
   { slug: 'beratungseinsatz-37-3-sgb-xi', tag: 'Beratung', title: 'Beratungseinsatz nach §&nbsp;37.3&nbsp;SGB&nbsp;XI&nbsp;– was Pflegebedürftige wissen sollten', short: 'Wer den Beratungsbesuch braucht, wie oft er stattfindet und warum er sich für Sie lohnt.', img: 'ratgeber-beratung', alt: 'Pflegekraft notiert im Gespräch mit einem Senior dessen Anliegen' },
   { slug: 'professionelle-wundversorgung-zu-hause', tag: 'Wundversorgung', title: 'Professionelle Wundversorgung zu Hause&nbsp;– wann ist ein Wundexperte sinnvoll?', short: 'Warum chronische Wunden fachkundige Hilfe brauchen und wie Wundmanagement zu Hause funktioniert.', img: 'ratgeber-wunde', alt: 'Wundexperte bereitet sterile Verbandsmaterialien vor' },
 ];
-export const postCard = (slug, wide = false, row = false) => {
-  const a = ARTICLES.find((x) => x.slug === slug);
-  return `<article class="post${wide ? ' post--wide' : ''}${row ? ' post--row' : ''}">
-              <figure class="post__media media">${img(a.img, a.alt, { sizes: '(min-width: 1024px) 30vw, 100vw' })}</figure>
+export const postCard = (slug, wide = false, row = false) => postCardFor(ARTICLES.find((x) => x.slug === slug), wide, row);
+/* imgHtml: fertiges <img> (z. B. Platzhalter der Admin-Vorlagen), sonst aus a.img */
+export const postCardFor = (a, wide = false, row = false, imgHtml = '') => `<article class="post${wide ? ' post--wide' : ''}${row ? ' post--row' : ''}">
+              <figure class="post__media media">${imgHtml || img(a.img, a.alt, { sizes: '(min-width: 1024px) 30vw, 100vw' })}</figure>
               <div class="post__body">
                 <p class="post__tag">${a.tag}</p>
                 <h3><a class="post__link" href="/ratgeber/${a.slug}/">${a.title}</a></h3>
@@ -546,7 +546,6 @@ export const postCard = (slug, wide = false, row = false) => {
                 <span class="post__more">Weiterlesen ${icon('arrow')}</span>
               </div>
             </article>`;
-};
 export const articleTeaser = (slug, title = 'Mehr dazu im <em>Ratgeber.</em>') => section({
   id: 'ratgeber', eyebrow: 'Ratgeber', title, cls: 'section--tight',
   body: `<div class="article-teaser" data-reveal>${postCard(slug, true)}</div>`,

@@ -12,10 +12,7 @@ const FAQ = [
   ['Wie schnell melden Sie sich?', 'Wir sichten jede Bewerbung persönlich und melden uns zeitnah bei Ihnen, meist mit einem Vorschlag für ein Kennenlerngespräch.'],
 ];
 
-const jobList = JOBS.length
-  ? `<p class="jobs__count" data-reveal><strong>${JOBS.length} offene Stellen</strong> in Hörstel, Mettingen, Recke, Ibbenbüren und Rheine</p>
-        <ul class="vacancies" role="list">
-          ${JOBS.map((j) => `<li class="vacancy" data-reveal>
+export const jobCard = (j) => `<li class="vacancy" data-reveal>
             <div class="vacancy__top">
               <span class="vacancy__icon">${icon(j.icon)}</span>
               <span class="vacancy__cat">${j.category}</span>
@@ -31,12 +28,29 @@ const jobList = JOBS.length
               <a class="btn btn--accent" href="/karriere/bewerbung/?stelle=${j.slug}">Jetzt bewerben ${icon('arrow')}</a>
               <a class="vacancy__call" href="${TEL}">${icon('phone')} Fragen? Anrufen</a>
             </div>
-          </li>`).join('\n          ')}
-        </ul>`
-  : `<div class="jobs__empty" data-reveal>
+          </li>`;
+export const jobCount = (n) => `<p class="jobs__count" data-reveal><strong>${n} offene Stellen</strong> in Hörstel, Mettingen, Recke, Ibbenbüren und Rheine</p>`;
+export const jobsEmpty = `<div class="jobs__empty" data-reveal>
           <h3>Aktuell keine ausgeschriebenen Stellen</h3>
           <p>Wir freuen uns trotzdem über Ihre <a href="#initiativbewerbung">Initiativbewerbung</a>&nbsp;– gute Menschen sind bei uns immer willkommen.</p>
         </div>`;
+export const jobSchema = (j) => ({
+    '@type': 'JobPosting',
+    title: j.title.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'),
+    description: `<p>${j.text.replace(/&nbsp;/g, ' ')}</p><p>${j.requirement}. ${j.time}. Einsatzgebiet: ${j.place}.</p>`,
+    datePosted: j.datePosted ?? '2026-11-18',
+    employmentType: ['FULL_TIME', 'PART_TIME'],
+    hiringOrganization: { '@type': 'Organization', name: 'Ambulanter Pflegedienst Funk GmbH', sameAs: SITE, logo: `${SITE}/assets/img/logo-funk@2x.png` },
+    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: 'Bahnhofstraße 33', postalCode: '48477', addressLocality: 'Hörstel', addressRegion: 'Nordrhein-Westfalen', addressCountry: 'DE' } },
+    directApply: false,
+  });
+
+const jobList = `<!--cms:stellen-->` + (JOBS.length
+  ? `${jobCount(JOBS.length)}
+        <ul class="vacancies" role="list">
+          ${JOBS.map(jobCard).join('\n          ')}
+        </ul>`
+  : jobsEmpty) + `<!--/cms:stellen-->`;
 
 export default {
   path: '/karriere/',
@@ -48,16 +62,7 @@ export default {
   ogImage: 'karriere',
   formTopic: 'Karriere / Bewerbung',
   faq: FAQ,
-  schema: [{ '@type': 'WebPage', '@id': `${SITE}/karriere/#jobs`, name: 'Karriere beim Pflegedienst Funk GmbH', about: ORG_REF }, ...JOBS.map((j) => ({
-    '@type': 'JobPosting',
-    title: j.title.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'),
-    description: `<p>${j.text.replace(/&nbsp;/g, ' ')}</p><p>${j.requirement}. ${j.time}. Einsatzgebiet: ${j.place}.</p>`,
-    datePosted: '2026-11-18',
-    employmentType: ['FULL_TIME', 'PART_TIME'],
-    hiringOrganization: { '@type': 'Organization', name: 'Ambulanter Pflegedienst Funk GmbH', sameAs: SITE, logo: `${SITE}/assets/img/logo-funk@2x.png` },
-    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: 'Bahnhofstraße 33', postalCode: '48477', addressLocality: 'Hörstel', addressRegion: 'Nordrhein-Westfalen', addressCountry: 'DE' } },
-    directApply: false,
-  }))],
+  schema: [{ '@type': 'WebPage', '@id': `${SITE}/karriere/#jobs`, name: 'Karriere beim Pflegedienst Funk GmbH', about: ORG_REF }, ...JOBS.map(jobSchema)],
   body: `${pageHero({
     crumbs: [['Karriere']],
     eyebrow: 'Karriere · Jobs in der Pflege',

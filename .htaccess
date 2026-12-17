@@ -21,3 +21,21 @@ RewriteRule ^(recipe|recipe-category|fusion_tb_category|element_category)-sitema
 
 # Saubere URLs: /leistungen/grundpflege/ → leistungen/grundpflege/index.php
 DirectoryIndex index.php index.html
+
+# Inhalte aus dem Admin-Bereich: jede Seite wird von cms/seite.php ausgeliefert
+# (Vorlage + veröffentlichte Änderungen). Die index.html-Dateien bleiben als Notfall-Kopie liegen.
+RewriteRule ^sitemap\.xml$ cms/sitemap.php [L]
+
+# /seite/index.html → /seite/
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?]
+RewriteRule ^(.*/)?index\.html$ /$1 [L,R=301]
+
+# fehlenden Schrägstrich ergänzen (z. B. /ratgeber/neuer-beitrag → /ratgeber/neuer-beitrag/)
+RewriteCond %{REQUEST_URI} !^/(admin|cms|inhalte|assets)(/|$)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([^.]*[^/])$ /$1/ [L,R=301]
+
+RewriteCond %{REQUEST_URI} !^/(admin|cms|inhalte|assets)(/|$)
+RewriteRule ^(.*/)?$ cms/seite.php [L,QSA]
+
+ErrorDocument 404 /cms/seite.php

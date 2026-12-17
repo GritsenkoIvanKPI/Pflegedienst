@@ -1,0 +1,782 @@
+/* Seiten-Editor: links Seiten und Bereiche, Mitte Felder, rechts Vorschau des Entwurfs.
+   Jede Änderung wird nach kurzer Pause als Entwurf gespeichert (admin/api.php) und erst mit „Veröffentlichen“ online gestellt. */
+'use strict';
+
+const API = '/admin/api.php';
+const CSRF = document.body.dataset.csrf;
+const GRUPPEN = ['Startseite', 'Leistungen', 'Einsatzgebiete', 'Über uns', 'Ratgeber', 'Karriere', 'Kontakt', 'Rechtliches'];
+const SYMBOLE = { stetho: 'Stethoskop', hands: 'Hände', clipboard: 'Klemmbrett', heart: 'Herz', home: 'Haus', users: 'Personen', bandage: 'Pflaster', pill: 'Tablette', award: 'Auszeichnung', shield: 'Schild', cap: 'Absolventenhut', handshake: 'Handschlag', swap: 'Wechsel', leg: 'Bein', route: 'Route', clock: 'Uhr', calendar: 'Kalender' };
+const KONTAKT = [
+  ['telefon', 'Telefon', 'tel', 'z. B. 05459 5869825'],
+  ['whatsapp', 'WhatsApp-Nummer', 'tel', 'Für den WhatsApp-Knopf. Muss ein Handy- oder WhatsApp-Business-Anschluss sein.'],
+  ['fax', 'Fax', 'tel', ''],
+  ['email', 'E-Mail-Adresse', 'email', ''],
+  ['strasse', 'Straße und Hausnummer', 'text', ''],
+  ['plz', 'Postleitzahl', 'text', '5 Ziffern'],
+  ['ort', 'Ort', 'text', ''],
+  ['von', 'Bürozeit von', 'time', ''],
+  ['bis', 'Bürozeit bis', 'time', ''],
+];
+const KONTAKT_PRUEF = {
+  whatsapp: /^\+?[0-9][0-9 /()-]{5,24}$/, telefon: /^\+?[0-9][0-9 /()-]{5,24}$/, fax: /^\+?[0-9][0-9 /()-]{5,24}$/, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i,
+  strasse: /^.{3,60}$/, plz: /^\d{5}$/, ort: /^.{2,40}$/, von: /^([01]\d|2[0-3]):[0-5]\d$/, bis: /^([01]\d|2[0-3]):[0-5]\d$/,
+};
+
+let F, STD, E, LIVE, SERVER;           // Feldliste, Ausgangsdaten, Entwurf (lokal), veröffentlicht, Entwurf laut Server
+const FELD = new Map();                 // Schlüssel → { feld, ort: {seite|global, abschnitt} }
+let ansicht = { art: 'seite', pfad: '/' };
+let vorschauPfad = '/';
+
+/* ---------- Hilfen ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function el(tag, attrs = {}, ...kinder) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k === 'html') n.innerHTML = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n && typeof v !== 'string') n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kinder.flat()) if (c != null && c !== false) n.append(c);
+  return n;
+}
+const klon = (x) => JSON.parse(JSON.stringify(x));
+const dekodieren = (html) => { const t = document.createElement('textarea'); t.innerHTML = html; return t.value; };
+const klartext = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
+const heute = () => new Date().toISOString().slice(0, 10);
+const zahl = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`;
+
+function toast(text, fehler = false) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.toggle('ed-toast--fehler', fehler);
+  t.classList.add('ed-toast--zeigen');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('ed-toast--zeigen'), fehler ? 6000 : 3200);
+}
+function frage(text, ja = 'OK') {
+  const d = $('#frage');
+  $('#frage-text').textContent = text;
+  $('#frage-ja').textContent = ja;
+  d.showModal();
+  return new Promise((ok) => {
+    const fertig = (e) => { const b = e.target.closest('button'); if (!b) return; d.close(); d.removeEventListener('click', fertig); ok(b.value === 'ja'); };
+    d.addEventListener('click', fertig);
+    d.addEventListener('cancel', () => ok(false), { once: true });
+  });
+}
+async function api(aktion, body, istDatei = false) {
+  const r = await fetch(`${API}?aktion=${aktion}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: istDatei ? { 'X-CSRF': CSRF } : { 'X-CSRF': CSRF, 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : istDatei ? body : JSON.stringify(body),
+    credentials: 'same-origin',
+  });
+  let d = {};
+  try { d = await r.json(); } catch { /* leer */ }
+  if (d.abgemeldet) { location.href = '/admin/'; throw new Error('abgemeldet'); }
+  if (!r.ok) throw new Error(d.fehler || 'Es ist ein Fehler aufgetreten.');
+  return d;
+}
+
+/* ---------- Speichern ---------- */
+let version = 0, gespeichert = 0, laeuft = false, neuLaden = false;
+function geaendert(vorschauNeu = false) {
+  version++;
+  if (vorschauNeu) neuLaden = true;
+  status();
+  clearTimeout(geaendert.t);
+  geaendert.t = setTimeout(speichern, 700);
+}
+async function speichern() {
+  if (laeuft) { geaendert.t = setTimeout(speichern, 400); return; }
+  laeuft = true;
+  const v = version;
+  status();
+  try {
+    const r = await api('speichern', E);
+    SERVER = r.entwurf;
+    gespeichert = v;
+    if (v === version) {
+      // vom Server vergebene Adressen (Beiträge, Stellen) übernehmen
+      if (r.entwurf.beitraege) E.beitraege = mischen(E.beitraege, r.entwurf.beitraege);
+      if (r.entwurf.stellen) E.stellen = r.entwurf.stellen.map((s, i) => ({ ...(E.stellen?.[i] || {}), ...s }));
+      if (ansicht.art === 'beitrag') {
+        const b = E.beitraege?.[ansicht.index];
+        if (b?.eigen && b.slug) { vorschau(`/ratgeber/${b.slug}/`); const a = $('#beitrag-adresse'); if (a) a.textContent = `Adresse: /ratgeber/${b.slug}/`; }
+      }
+    }
+    if (neuLaden) { neuLaden = false; vorschauNeuLaden(); }
+  } catch (e) {
+    if (e.message !== 'abgemeldet') toast(e.message, true);
+  } finally {
+    laeuft = false;
+    status();
+  }
+}
+function mischen(lokal, server) {
+  // eigene Beiträge bekommen die vom Server vergebene Adresse (folgt dem Titel, solange der Beitrag nie online war)
+  lokal.forEach((b, i) => { if (b.eigen && server[i]?.eigen) b.slug = server[i].slug; });
+  return lokal;
+}
+window.addEventListener('beforeunload', (e) => { if (version !== gespeichert) e.preventDefault(); });
+
+function aenderungen() {
+  const s = SERVER || {}, l = LIVE || {};
+  let n = 0;
+  for (const t of ['texte', 'bilder', 'meta', 'kontakt']) {
+    const a = s[t] || {}, b = l[t] || {};
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) n++;
+  }
+  for (const t of ['stellen', 'beitraege']) if (JSON.stringify(s[t] ?? null) !== JSON.stringify(l[t] ?? null)) n++;
+  if (JSON.stringify(s.leistungen_aus || []) !== JSON.stringify(l.leistungen_aus || [])) n++;
+  return n;
+}
+function status() {
+  const s = $('#status');
+  const n = aenderungen();
+  const offen = version !== gespeichert || laeuft;
+  s.className = 'ed-status' + (offen ? ' ed-status--speichert' : n ? ' ed-status--entwurf' : ' ed-status--live');
+  s.textContent = offen ? 'Wird gespeichert …' : n ? `Gespeichert · ${zahl(n, 'Änderung', 'Änderungen')} noch nicht veröffentlicht` : 'Alles ist veröffentlicht';
+  $('#veroeffentlichen').disabled = offen || !n;
+  $('#verwerfen').disabled = offen || !n;
+}
+
+/* ---------- Vorschau ---------- */
+const frame = $('#frame');
+let geraet = 'desktop';
+function vorschau(pfad) {
+  if (!pfad) return;
+  vorschauPfad = pfad;
+  $('#vorschau-pfad').textContent = pfad;
+  const url = pfad + '?vorschau=1';
+  if (frame.dataset.url !== url) { frame.dataset.url = url; frame.src = url; }
+}
+function vorschauNeuLaden() {
+  let y = 0;
+  try { y = frame.contentWindow.scrollY; } catch { /* leer */ }
+  frame.dataset.y = y;
+  frame.src = frame.dataset.url;
+}
+frame.addEventListener('load', () => {
+  const y = +frame.dataset.y || 0;
+  frame.dataset.y = 0;
+  senden({ typ: 'alle', texte: E?.texte || {}, bilder: E?.bilder || {}, y });
+});
+function senden(m) { try { frame.contentWindow.postMessage(m, location.origin); } catch { /* leer */ } }
+function groesse() {
+  const r = $('#rahmen');
+  const breite = geraet === 'handy' ? 390 : 1280;
+  const f = Math.min(1, (r.clientWidth - (geraet === 'handy' ? 24 : 0)) / breite);
+  frame.style.width = breite + 'px';
+  frame.style.height = (r.clientHeight / f) + 'px';
+  frame.style.transform = `scale(${f})`;
+  r.dataset.geraet = geraet;
+}
+new ResizeObserver(groesse).observe($('#rahmen'));
+$$('[data-geraet]').forEach((b) => b.addEventListener('click', () => {
+  geraet = b.dataset.geraet;
+  $$('[data-geraet]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  groesse();
+}));
+$('#neu-laden').addEventListener('click', vorschauNeuLaden);
+
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
+  const m = e.data || {};
+  if (m.typ === 'klick' && m.k) zuFeld(m.k);
+  if (m.typ === 'link' && m.href) {
+    const pfad = m.href.split(/[?#]/)[0];
+    if (F.seiten.some((s) => s.pfad === pfad)) zeigen({ art: 'seite', pfad });
+    else if (/^\/ratgeber\/[a-z0-9-]+\/$/.test(pfad)) zeigen({ art: 'beitrag', slug: pfad.split('/')[2] });
+  }
+});
+
+/* ---------- Navigation ---------- */
+function navBauen() {
+  const liste = $('#nav-liste');
+  liste.replaceChildren();
+  const knopf = (text, ziel, extra = '') => el('button', {
+    type: 'button', class: 'ed-nav__punkt', 'data-ziel': JSON.stringify(ziel),
+    onclick: () => { zeigen(ziel); document.body.classList.remove('nav-offen'); },
+  }, el('span', { text }), extra ? el('small', { text: extra }) : null);
+  const gruppe = (titel, offen, ...punkte) => el('details', { class: 'ed-nav__gruppe', open: offen }, el('summary', { text: titel }), ...punkte);
+
+  liste.append(gruppe('Allgemein', true,
+    knopf('Kontaktdaten', { art: 'kontakt' }, 'Telefon, E-Mail, Adresse'),
+    knopf('Auf allen Seiten', { art: 'global' }, 'Kopf, Menü, Kontakt, Fuß'),
+  ));
+  liste.append(gruppe('Verwalten', true,
+    knopf('Leistungen', { art: 'leistungen' }, 'anzeigen oder ausblenden'),
+    knopf('Ratgeber-Beiträge', { art: 'beitraege' }, 'schreiben, ändern, löschen'),
+    knopf('Stellenangebote', { art: 'stellen' }, 'Karriere-Seite'),
+    el('a', { class: 'ed-nav__punkt', href: '/admin/team.php' }, el('span', { text: 'Leitung & Team' }), el('small', { text: 'Fotos und Namen' })),
+  ));
+  const aus = new Set((E.leistungen_aus || []).map((s) => `/leistungen/${s}/`));
+  for (const g of GRUPPEN) {
+    const seiten = F.seiten.filter((s) => s.gruppe === g);
+    if (!seiten.length) continue;
+    if (seiten.length === 1 && seiten[0].name === g) { liste.append(el('div', { class: 'ed-nav__einzeln' }, knopf(g, { art: 'seite', pfad: seiten[0].pfad }))); continue; }
+    liste.append(gruppe(g, false, ...seiten.map((s) => knopf(s.name, { art: 'seite', pfad: s.pfad }, aus.has(s.pfad) ? 'ausgeblendet' : ''))));
+  }
+  navMarkieren();
+}
+function navMarkieren() {
+  const z = JSON.stringify(ansicht.art === 'beitrag' ? { art: 'beitraege' } : { art: ansicht.art, ...(ansicht.pfad ? { pfad: ansicht.pfad } : {}) });
+  $$('.ed-nav__punkt[data-ziel]').forEach((b) => {
+    const an = b.dataset.ziel === z;
+    b.classList.toggle('ist-aktiv', an);
+    if (an) { const d = b.closest('details'); if (d) d.open = true; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
+  });
+}
+
+/* ---------- Ansichten ---------- */
+function zeigen(z, ohneVerlauf = false) {
+  ansicht = z;
+  const main = $('#bearbeiten');
+  main.replaceChildren();
+  main.scrollTop = 0;
+  const art = { seite: seiteAnsicht, global: globalAnsicht, kontakt: kontaktAnsicht, leistungen: leistungenAnsicht, stellen: stellenAnsicht, beitraege: beitraegeAnsicht, beitrag: beitragAnsicht, suche: sucheAnsicht }[z.art] || seiteAnsicht;
+  art(main, z);
+  navMarkieren();
+  if (!ohneVerlauf) history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(z)));
+}
+const kopf = (titel, text, ...extra) => el('header', { class: 'ed-titel' },
+  el('button', { type: 'button', class: 'ed-titel__nav', onclick: () => document.body.classList.add('nav-offen') }, 'Seiten & Bereiche'),
+  el('h1', { text: titel }), text ? el('p', { text }) : null, ...extra);
+
+function seiteAnsicht(main, z) {
+  const s = F.seiten.find((x) => x.pfad === z.pfad) || F.seiten[0];
+  const aus = (E.leistungen_aus || []).some((x) => s.pfad === `/leistungen/${x}/`);
+  main.append(kopf(s.name, `Adresse: pflegedienst-funk.de${s.pfad} – Abschnitt aufklappen, Text anklicken und ändern. Aufbau und Gestaltung bleiben unverändert.`,
+    aus ? el('p', { class: 'ed-warnung', text: 'Diese Leistung ist ausgeblendet und für Besucher nicht sichtbar.' }) : null));
+  main.append(googleBox(s));
+  s.abschnitte.forEach((a, i) => main.append(abschnitt(a, i === 0)));
+  const hinweis = {
+    '/': 'Die Ratgeber-Karten auf der Startseite zeigen automatisch die neuesten Beiträge (unter „Ratgeber-Beiträge“).',
+    '/karriere/': 'Die offenen Stellen bearbeiten Sie unter „Stellenangebote“.',
+    '/ueber-uns/': 'Fotos und Namen der Leitung und des Teams ändern Sie unter „Leitung & Team“.',
+    '/ratgeber/': 'Die Beitragskarten ändern Sie unter „Ratgeber-Beiträge“.',
+  }[s.pfad];
+  if (hinweis) main.append(el('p', { class: 'ed-info', text: hinweis }));
+  vorschau(s.pfad);
+}
+function globalAnsicht(main) {
+  main.append(kopf('Auf allen Seiten', 'Diese Bereiche erscheinen auf jeder Seite. Eine Änderung hier gilt überall.'));
+  F.global.forEach((a, i) => main.append(abschnitt(a, i === 0)));
+  vorschau(vorschauPfad || '/');
+}
+
+function googleBox(s) {
+  const m = (E.meta ||= {})[s.pfad] || {};
+  const stdT = dekodieren(s.titel || ''), stdB = dekodieren(s.beschreibung || '');
+  const vorschauG = el('div', { class: 'ed-google' }, el('span', { class: 'ed-google__url', text: 'pflegedienst-funk.de' + s.pfad }), el('strong', {}), el('p', {}));
+  const aktual = () => {
+    const t = (E.meta[s.pfad]?.titel || stdT), b = (E.meta[s.pfad]?.beschreibung || stdB);
+    vorschauG.querySelector('strong').textContent = t.length > 62 ? t.slice(0, 60) + ' …' : t;
+    vorschauG.querySelector('p').textContent = b.length > 160 ? b.slice(0, 157) + ' …' : b;
+  };
+  const eingabe = (n, label, std, max, zeilen) => {
+    const f = el(zeilen ? 'textarea' : 'input', { value: m[n] || std, maxlength: max + 30, rows: zeilen || undefined, class: 'ed-eingabe' });
+    if (zeilen) f.value = m[n] || std;
+    const zaehler = el('small', { class: 'ed-zaehler' });
+    const z = () => { zaehler.textContent = `${f.value.length} / ${max} Zeichen`; zaehler.classList.toggle('ist-lang', f.value.length > max); };
+    f.addEventListener('input', () => {
+      const v = f.value.trim();
+      const neu = { ...(E.meta[s.pfad] || {}) };
+      if (!v || v === std) delete neu[n]; else neu[n] = v;
+      if (Object.keys(neu).length) E.meta[s.pfad] = neu; else delete E.meta[s.pfad];
+      z(); aktual(); geaendert();
+    });
+    z();
+    return el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: label }), f, zaehler);
+  };
+  const d = el('details', { class: 'ed-abschnitt ed-abschnitt--google' },
+    el('summary', {}, el('span', { text: 'Angaben für Google' }), el('small', { text: 'Titel und Beschreibung im Suchergebnis' })),
+    el('div', { class: 'ed-abschnitt__inhalt' },
+      vorschauG,
+      eingabe('titel', 'Seitentitel', stdT, 60),
+      eingabe('beschreibung', 'Beschreibung', stdB, 160, 3),
+      el('p', { class: 'ed-info', text: 'Gut sind etwa 50–60 Zeichen im Titel und 120–160 Zeichen in der Beschreibung. Änderungen wirken bei Google erst nach einigen Tagen.' })));
+  aktual();
+  return d;
+}
+
+function abschnitt(a, offen) {
+  const anzahl = a.felder.filter((f) => istGeaendert(f)).length;
+  const d = el('details', { class: 'ed-abschnitt', open: offen, 'data-abschnitt': a.id, 'data-felder': a.felder.map((f) => f.k).join(',') },
+    el('summary', {}, el('span', { text: a.name }), el('small', { text: zahl(a.felder.length, 'Feld', 'Felder') + (anzahl ? ` · ${anzahl} geändert` : '') })));
+  const inhalt = el('div', { class: 'ed-abschnitt__inhalt' });
+  // Felder erst beim Aufklappen erzeugen (lange Seiten bleiben schnell)
+  const fuellen = () => { if (!inhalt.childElementCount) a.felder.forEach((f) => inhalt.append(f.typ === 'bild' ? bildFeld(f) : textFeld(f))); };
+  if (offen) fuellen();
+  d.fuellen = fuellen;
+  d.addEventListener('toggle', () => { if (d.open) fuellen(); });
+  d.append(inhalt);
+  return d;
+}
+function istGeaendert(f) { return f.typ === 'bild' ? !!E.bilder?.[f.k] : E.texte?.[f.k] != null && E.texte[f.k] !== f.std; }
+
+const KONTAKT_MUSTER = () => [STD.kontakt.telefon, STD.kontakt.telefon.replace(' ', '&nbsp;'), STD.kontakt.email, STD.kontakt.strasse.replace(' ', '&nbsp;'), STD.kontakt.strasse];
+function textFeld(f) {
+  const wert = E.texte?.[f.k] ?? f.std;
+  const tag = f.tag;
+  const box = el('div', {
+    class: `ed-text ed-text--${/^h[1-3]$/.test(tag) ? tag : 'normal'}`, contenteditable: 'true', role: 'textbox',
+    'aria-label': f.label, spellcheck: 'true', 'data-k': f.k, html: wert,
+  });
+  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: 'Original wiederherstellen', hidden: wert === f.std });
+  const wrap = el('div', { class: 'ed-feld' + (wert !== f.std ? ' ist-geaendert' : ''), 'data-k': f.k },
+    el('div', { class: 'ed-feld__kopf' },
+      el('span', { class: 'ed-feld__label', text: f.label }),
+      f.seiten > 1 ? el('span', { class: 'ed-feld__info', text: `gilt auf ${f.seiten} Seiten` }) : null,
+      zurueck),
+    box,
+    KONTAKT_MUSTER().some((x) => f.std.includes(x)) ? el('small', { class: 'ed-feld__hinweis', text: 'Enthält Kontaktdaten. Telefon, E-Mail und Adresse ändern Sie am besten zentral unter „Kontaktdaten“.' }) : null);
+  box.addEventListener('input', () => {
+    let html = box.innerHTML.replace(/<br>$/, '');
+    if (html === f.std) delete E.texte[f.k]; else E.texte[f.k] = html;
+    wrap.classList.toggle('ist-geaendert', html !== f.std);
+    zurueck.hidden = html === f.std;
+    senden({ typ: 'text', k: f.k, html: html || f.std });
+    geaendert();
+  });
+  box.addEventListener('focus', () => { senden({ typ: 'zeige', k: f.k }); werkzeug(box, tag); });
+  box.addEventListener('blur', () => setTimeout(() => { if (!$('.ed-werkzeug')?.contains(document.activeElement)) werkzeug(null); }, 150));
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey && !/^(a|button|h\d|summary|dt|label)$/.test(tag)) document.execCommand('insertLineBreak'); }
+  });
+  box.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s*\n\s*/g, ' ')); });
+  zurueck.addEventListener('click', () => { box.innerHTML = f.std; box.dispatchEvent(new Event('input')); });
+  return wrap;
+}
+
+/* kleine Werkzeugleiste über dem aktiven Textfeld */
+const leiste = el('div', { class: 'ed-werkzeug', role: 'toolbar', 'aria-label': 'Text formatieren', hidden: true },
+  el('button', { type: 'button', 'data-befehl': 'fett', title: 'Fett', html: '<b>F</b>' }),
+  el('button', { type: 'button', 'data-befehl': 'hervor', title: 'Hervorheben (farbig/kursiv)', html: '<em>H</em>' }),
+  el('button', { type: 'button', 'data-befehl': 'link', title: 'Link setzen', text: 'Link' }),
+  el('button', { type: 'button', 'data-befehl': 'ohne', title: 'Formatierung entfernen', text: 'Ohne' }));
+document.body.append(leiste);
+let aktivBox = null;
+function werkzeug(box, tag) {
+  aktivBox = box;
+  if (!box || box.classList.contains('ed-rich')) { leiste.hidden = true; return; }
+  leiste.hidden = false;
+  leiste.querySelector('[data-befehl=link]').hidden = tag === 'a' || tag === 'button' || tag === 'summary';
+  const r = box.getBoundingClientRect();
+  leiste.style.top = `${window.scrollY + r.top - 44}px`;
+  leiste.style.left = `${r.left}px`;
+}
+leiste.addEventListener('mousedown', (e) => e.preventDefault());
+leiste.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b || !aktivBox) return;
+  formatieren(b.dataset.befehl, aktivBox);
+});
+async function formatieren(befehl, box) {
+  box.focus();
+  if (befehl === 'fett') document.execCommand('bold');
+  if (befehl === 'ohne') { document.execCommand('removeFormat'); document.execCommand('unlink'); }
+  if (befehl === 'hervor') {
+    const sel = getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) { toast('Bitte markieren Sie zuerst den Text, der hervorgehoben werden soll.'); return; }
+    const r = sel.getRangeAt(0);
+    const em = document.createElement('em');
+    em.append(r.extractContents());
+    r.insertNode(em);
+    sel.removeAllRanges();
+  }
+  if (befehl === 'link') {
+    const sel = getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) { toast('Bitte markieren Sie zuerst den Text, der verlinkt werden soll.'); return; }
+    const r = sel.getRangeAt(0).cloneRange();
+    const ziel = await linkFragen();
+    if (!ziel) return;
+    box.focus();
+    sel.removeAllRanges(); sel.addRange(r);
+    document.execCommand('createLink', false, ziel);
+  }
+  box.dispatchEvent(new Event('input'));
+}
+function linkFragen() {
+  const d = el('dialog', { class: 'ed-dialog' },
+    el('h2', { text: 'Link setzen' }),
+    el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Ziel' }),
+      el('input', { class: 'ed-eingabe', list: 'ed-seitenliste', placeholder: '/kontakt/ oder https://…' }),
+      el('small', { class: 'ed-feld__hinweis', text: 'Eine Seite dieser Website (z. B. /kontakt/), eine Internetadresse, tel:05459… oder mailto:…' })),
+    el('datalist', { id: 'ed-seitenliste' }, ...F.seiten.map((s) => el('option', { value: s.pfad, text: s.name }))),
+    el('div', { class: 'ed-dialog__knoepfe' }, el('button', { type: 'button', class: 'leise', value: '' , text: 'Abbrechen' }), el('button', { type: 'button', value: 'ok', text: 'Link setzen' })));
+  document.body.append(d);
+  d.showModal();
+  return new Promise((ok) => {
+    d.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      let v = d.querySelector('input').value.trim();
+      if (v && !/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(v)) v = /^[\w.-]+\.[a-z]{2,}/i.test(v) ? 'https://' + v : '/' + v.replace(/^\/*/, '');
+      d.close(); d.remove();
+      ok(b.value === 'ok' ? v : '');
+    });
+    d.addEventListener('cancel', () => { d.remove(); ok(''); });
+    d.querySelector('input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('[value=ok]').click(); } });
+  });
+}
+
+async function hochladen(datei) {
+  const fd = new FormData();
+  fd.append('bild', datei);
+  toast('Bild wird hochgeladen …');
+  return api('bild', fd, true);
+}
+function bildWaehlen(fertig) {
+  const i = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+  document.body.append(i);
+  i.addEventListener('change', async () => {
+    const d = i.files[0];
+    i.remove();
+    if (!d) return;
+    if (d.size > 12 * 1024 * 1024) { toast('Das Bild ist größer als 12 MB.', true); return; }
+    try { const r = await hochladen(d); toast('Bild hochgeladen.'); fertig(r); } catch (e) { toast(e.message, true); }
+  });
+  i.click();
+}
+function bildFeld(f) {
+  const b = () => E.bilder?.[f.k] || {};
+  const bild = el('img', { alt: '', src: b().src || f.std, class: 'ed-bild__vorschau' });
+  const alt = el('input', { class: 'ed-eingabe', value: b().alt ?? f.alt ?? '', maxlength: 200 });
+  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: 'Original wiederherstellen', hidden: !E.bilder?.[f.k] });
+  const wrap = el('div', { class: 'ed-feld ed-bild' + (E.bilder?.[f.k] ? ' ist-geaendert' : ''), 'data-k': f.k },
+    bild,
+    el('div', { class: 'ed-bild__text' },
+      el('div', { class: 'ed-feld__kopf' }, el('span', { class: 'ed-feld__label', text: 'Bild' }), f.seiten > 1 ? el('span', { class: 'ed-feld__info', text: `gilt auf ${f.seiten} Seiten` }) : null, zurueck),
+      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Bild ersetzen', onclick: () => bildWaehlen((r) => {
+        E.bilder[f.k] = { ...b(), src: r.src, w: r.w, h: r.h };
+        bild.src = r.src; aktual(); senden({ typ: 'bild', k: f.k, src: r.src, alt: alt.value }); geaendert();
+      }) }),
+      el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Bildbeschreibung' }), alt,
+        el('small', { class: 'ed-feld__hinweis', text: 'Was ist zu sehen? Wichtig für Google und für Menschen, die nicht gut sehen.' })),
+      el('small', { class: 'ed-feld__hinweis', text: `Empfohlen: ein Foto im gleichen Format wie das bisherige${f.w && f.h ? (f.w > f.h * 1.1 ? ' (Querformat)' : f.h > f.w * 1.1 ? ' (Hochformat)' : ' (etwa quadratisch)') : ''}, mindestens 1200 Pixel breit. Personen möglichst mittig, damit nichts abgeschnitten wird.` })));
+  const aktual = () => {
+    const n = b();
+    if (!n.src && !(n.alt && n.alt !== f.alt)) delete E.bilder[f.k];
+    wrap.classList.toggle('ist-geaendert', !!E.bilder[f.k]);
+    zurueck.hidden = !E.bilder[f.k];
+  };
+  alt.addEventListener('input', () => {
+    E.bilder[f.k] = { ...b(), alt: alt.value };
+    aktual(); senden({ typ: 'bild', k: f.k, alt: alt.value }); geaendert();
+  });
+  zurueck.addEventListener('click', () => {
+    delete E.bilder[f.k];
+    bild.src = f.std; alt.value = f.alt || '';
+    aktual(); geaendert(true);
+  });
+  bild.addEventListener('click', () => senden({ typ: 'zeige', k: f.k }));
+  return wrap;
+}
+
+/* Feld zu einem Klick in der Vorschau finden und öffnen */
+function zuFeld(k) {
+  const info = FELD.get(k);
+  if (!info) return;
+  let feld = $(`.ed-feld[data-k="${k}"]`);
+  if (!feld) {
+    const hier = ansicht.art === 'seite' && F.seiten.find((s) => s.pfad === ansicht.pfad)?.abschnitte.some((a) => a.felder.some((f) => f.k === k));
+    if (!hier) zeigen(info.global ? { art: 'global' } : { art: 'seite', pfad: info.pfad });
+    const d = $$('[data-felder]').find((x) => x.dataset.felder.split(',').includes(k));
+    if (d) { d.open = true; d.fuellen?.(); }
+    feld = $(`.ed-feld[data-k="${k}"]`);
+  } else {
+    const d = feld.closest('details');
+    if (d) d.open = true;
+  }
+  if (!feld) return;
+  document.body.dataset.zeige = 'bearbeiten';
+  feld.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  feld.classList.remove('ist-blinkend'); void feld.offsetWidth; feld.classList.add('ist-blinkend');
+  const box = feld.querySelector('[contenteditable], input');
+  if (box) setTimeout(() => box.focus({ preventScroll: true }), 300);
+}
+
+/* ---------- Kontaktdaten ---------- */
+function kontaktAnsicht(main) {
+  main.append(kopf('Kontaktdaten', 'Diese Angaben werden auf allen Seiten automatisch ersetzt: im Kopfbereich, im Kontaktbereich, im Fußbereich, auf der Kontaktseite und in den Angaben für Google.'));
+  E.kontakt ||= {};
+  const box = el('div', { class: 'ed-karte' });
+  for (const [n, label, typ, hilfe] of KONTAKT) {
+    const f = el('input', { class: 'ed-eingabe', type: typ, value: E.kontakt[n] || STD.kontakt[n], autocomplete: 'off' });
+    const fehler = el('small', { class: 'ed-feld__fehler', hidden: true, text: 'Bitte prüfen Sie diese Angabe. Sie wird erst übernommen, wenn sie gültig ist.' });
+    f.addEventListener('input', () => {
+      const v = f.value.trim();
+      const ok = KONTAKT_PRUEF[n].test(v);
+      fehler.hidden = ok || !v;
+      if (!ok || v === STD.kontakt[n]) delete E.kontakt[n]; else E.kontakt[n] = v;
+      geaendert(true);
+    });
+    box.append(el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: label }), f, hilfe ? el('small', { class: 'ed-feld__hinweis', text: hilfe }) : null, fehler));
+  }
+  main.append(box);
+  main.append(el('p', { class: 'ed-info', text: 'Hinweis: Anfragen aus dem Kontakt- und Bewerbungsformular gehen weiterhin an info@pflegedienst-funk.de. Soll sich das ändern, sagen Sie bitte Ihrer Webagentur Bescheid.' }));
+  vorschau('/kontakt/');
+}
+
+/* ---------- Leistungen anzeigen/ausblenden ---------- */
+function leistungenAnsicht(main) {
+  main.append(kopf('Leistungen', 'Blenden Sie Leistungen aus, die Sie gerade nicht anbieten. Sie verschwinden dann aus Menü, Übersichten und Verlinkungen; die Seite ist für Besucher nicht mehr erreichbar. Einblenden stellt alles wieder her. Die Texte einer Leistung bearbeiten Sie auf ihrer Seite.'));
+  E.leistungen_aus ||= [];
+  const liste = el('ul', { class: 'ed-liste' });
+  for (const l of STD.leistungen) {
+    const an = !E.leistungen_aus.includes(l.slug);
+    const schalter = el('input', { type: 'checkbox', class: 'ed-schalter', checked: an, 'aria-label': `${l.name} auf der Website zeigen` });
+    const zustand = el('small', { text: an ? 'Wird angezeigt' : 'Ausgeblendet' });
+    schalter.addEventListener('change', () => {
+      E.leistungen_aus = schalter.checked ? E.leistungen_aus.filter((s) => s !== l.slug) : [...E.leistungen_aus, l.slug];
+      zustand.textContent = schalter.checked ? 'Wird angezeigt' : 'Ausgeblendet';
+      geaendert(true); navBauen();
+    });
+    liste.append(el('li', { class: 'ed-zeile' },
+      el('label', { class: 'ed-zeile__haupt' }, schalter, el('span', {}, el('strong', { text: l.name }), zustand)),
+      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Texte bearbeiten', onclick: () => zeigen({ art: 'seite', pfad: `/leistungen/${l.slug}/` }) })));
+  }
+  main.append(liste);
+  main.append(el('p', { class: 'ed-info', text: 'Preise und Kostenangaben stehen als Text auf den Leistungsseiten (Abschnitt „Wer bezahlt …?“) und lassen sich dort ändern.' }));
+  vorschau('/leistungen/');
+}
+
+/* ---------- Stellenangebote ---------- */
+function stellenAnsicht(main) {
+  E.stellen ||= klon(STD.stellen);
+  main.append(kopf('Stellenangebote', 'Die Stellen erscheinen auf der Seite „Karriere“, im Bewerbungsformular und bei Google Jobs.',
+    el('button', { type: 'button', class: 'ed-knopf', text: 'Neue Stelle hinzufügen', onclick: () => {
+      E.stellen.push({ title: 'Neue Stelle (m/w/d)', category: 'Pflege', icon: 'heart', text: '', requirement: '', time: 'Voll- oder Teilzeit', place: 'Hörstel und Umgebung', datum: heute() });
+      geaendert(true); zeigen(ansicht); const l = $$('.ed-eintrag'); const d = l[l.length - 1]; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); }
+    } })));
+  if (!E.stellen.length) main.append(el('p', { class: 'ed-info', text: 'Zurzeit sind keine Stellen ausgeschrieben. Auf der Karriere-Seite steht dann ein Hinweis auf die Initiativbewerbung.' }));
+  E.stellen.forEach((s, i) => {
+    const feld = (n, label, max, zeilen, hilfe) => {
+      const f = el(zeilen ? 'textarea' : 'input', { class: 'ed-eingabe', maxlength: max, rows: zeilen || undefined });
+      f.value = s[n] || '';
+      f.addEventListener('input', () => { s[n] = f.value; if (n === 'title') d.querySelector('summary strong').textContent = f.value || 'Ohne Titel'; geaendert(true); });
+      return el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: label }), f, hilfe ? el('small', { class: 'ed-feld__hinweis', text: hilfe }) : null);
+    };
+    const symbol = el('select', { class: 'ed-eingabe' }, ...Object.entries(SYMBOLE).map(([k, v]) => el('option', { value: k, text: v, selected: s.icon === k })));
+    symbol.addEventListener('change', () => { s.icon = symbol.value; geaendert(true); });
+    const datum = el('input', { type: 'date', class: 'ed-eingabe', value: s.datum || heute() });
+    datum.addEventListener('change', () => { s.datum = datum.value; geaendert(true); });
+    const d = el('details', { class: 'ed-eintrag' },
+      el('summary', {}, el('strong', { text: s.title || 'Ohne Titel' }), el('small', { text: s.category || '' })),
+      el('div', { class: 'ed-eintrag__inhalt' },
+        feld('title', 'Bezeichnung der Stelle', 100, 0, 'z. B. Pflegefachfrau / Pflegefachmann (m/w/d)'),
+        el('div', { class: 'ed-reihe' }, feld('category', 'Bereich', 40), el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Symbol' }), symbol)),
+        feld('text', 'Beschreibung', 600, 4),
+        feld('requirement', 'Voraussetzung', 160, 0, 'z. B. Examen als Pflegefachfrau / Pflegefachmann'),
+        el('div', { class: 'ed-reihe' }, feld('time', 'Arbeitszeit', 80), feld('place', 'Einsatzort', 120)),
+        el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Ausgeschrieben seit' }), datum),
+        el('div', { class: 'ed-knoepfe' },
+          el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Nach oben', disabled: i === 0, onclick: () => { [E.stellen[i - 1], E.stellen[i]] = [E.stellen[i], E.stellen[i - 1]]; geaendert(true); zeigen(ansicht); } }),
+          el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Nach unten', disabled: i === E.stellen.length - 1, onclick: () => { [E.stellen[i + 1], E.stellen[i]] = [E.stellen[i], E.stellen[i + 1]]; geaendert(true); zeigen(ansicht); } }),
+          el('button', { type: 'button', class: 'ed-knopf ed-knopf--gefahr ed-knopf--klein', text: 'Stelle löschen', onclick: async () => {
+            if (!(await frage(`Die Stelle „${s.title}“ wirklich löschen?`, 'Löschen'))) return;
+            E.stellen.splice(i, 1); geaendert(true); zeigen(ansicht);
+          } }))));
+    main.append(d);
+  });
+  vorschau('/karriere/');
+}
+
+/* ---------- Ratgeber-Beiträge ---------- */
+function beitraegeAnsicht(main) {
+  E.beitraege ||= klon(STD.beitraege);
+  main.append(kopf('Ratgeber-Beiträge', 'Neue Beiträge erscheinen automatisch auf der Ratgeber-Seite und als neueste auf der Startseite.',
+    el('button', { type: 'button', class: 'ed-knopf', text: 'Neuen Beitrag schreiben', onclick: () => {
+      E.beitraege.unshift({ eigen: true, slug: '', aus: true, datum: heute(), tag: 'Ratgeber', title: '', short: '', beschreibung: '', einleitung: '', text: '<h2>Zwischenüberschrift</h2><p>Ihr Text …</p>', bild: {}, alt: '' });
+      geaendert(true);
+      zeigen({ art: 'beitrag', index: 0 });
+    } })));
+  const liste = el('ul', { class: 'ed-liste' });
+  const sichtbar = (b) => !b.aus;
+  E.beitraege.forEach((b, i) => {
+    const schalter = el('input', { type: 'checkbox', class: 'ed-schalter', checked: sichtbar(b), 'aria-label': 'Auf der Website zeigen' });
+    const zustand = el('small', { text: (b.eigen ? 'Eigener Beitrag' : 'Mitgeliefert') + ' · ' + (sichtbar(b) ? 'sichtbar' : 'ausgeblendet') });
+    schalter.addEventListener('change', () => { b.aus = !schalter.checked; if (!b.aus) delete b.aus; zustand.textContent = (b.eigen ? 'Eigener Beitrag' : 'Mitgeliefert') + ' · ' + (schalter.checked ? 'sichtbar' : 'ausgeblendet'); geaendert(true); });
+    liste.append(el('li', { class: 'ed-zeile' },
+      el('label', { class: 'ed-zeile__haupt' }, schalter, el('span', {}, el('strong', { text: klartext(b.title || '') || 'Ohne Titel' }), zustand)),
+      el('div', { class: 'ed-knoepfe' },
+        el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Bearbeiten', onclick: () => zeigen({ art: 'beitrag', index: i }) }),
+        el('button', { type: 'button', class: 'ed-knopf ed-knopf--gefahr ed-knopf--klein', text: 'Löschen', onclick: async () => {
+          if (!(await frage(`Den Beitrag „${klartext(b.title || '') || 'Ohne Titel'}“ wirklich löschen?${b.eigen ? '' : ' Mitgelieferte Beiträge lassen sich über „Gelöschte Beiträge wiederherstellen“ zurückholen.'}`, 'Löschen'))) return;
+          E.beitraege.splice(i, 1); geaendert(true); zeigen(ansicht);
+        } }))));
+  });
+  main.append(liste);
+  const fehlend = STD.beitraege.filter((s) => !E.beitraege.some((b) => b.slug === s.slug));
+  if (fehlend.length) main.append(el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise', text: 'Gelöschte Beiträge wiederherstellen', onclick: () => { E.beitraege.push(...klon(fehlend)); geaendert(true); zeigen(ansicht); } }));
+  vorschau('/ratgeber/');
+}
+
+function beitragAnsicht(main, z) {
+  E.beitraege ||= klon(STD.beitraege);
+  if (z.slug) z.index = E.beitraege.findIndex((x) => x.slug === z.slug);
+  const b = E.beitraege[z.index];
+  if (!b) { zeigen({ art: 'beitraege' }); return; }
+  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: '← Alle Beiträge', onclick: () => zeigen({ art: 'beitraege' }) });
+  const feld = (n, label, max, zeilen, hilfe, plain = true) => {
+    const f = el(zeilen ? 'textarea' : 'input', { class: 'ed-eingabe', maxlength: max, rows: zeilen || undefined });
+    f.value = plain && !b.eigen ? dekodieren(b[n] || '') : (b[n] || '');
+    f.addEventListener('input', () => { b[n] = f.value; geaendert(true); });
+    return el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: label }), f, hilfe ? el('small', { class: 'ed-feld__hinweis', text: hilfe }) : null);
+  };
+  const sichtbar = el('input', { type: 'checkbox', class: 'ed-schalter', checked: !b.aus });
+  sichtbar.addEventListener('change', () => { b.aus = !sichtbar.checked; geaendert(true); });
+  const schalter = el('label', { class: 'ed-zeile__haupt ed-karte' }, sichtbar, el('span', {}, el('strong', { text: 'Auf der Website zeigen' }), el('small', { text: 'Ausgeschaltet bleibt der Beitrag unsichtbar, z. B. solange Sie noch daran schreiben.' })));
+
+  if (!b.eigen) {
+    main.append(kopf('Beitrag: ' + klartext(b.title), 'Hier ändern Sie die Karte in den Übersichten. Den Beitrag selbst bearbeiten Sie wie jede andere Seite.', zurueck));
+    main.append(schalter,
+      el('div', { class: 'ed-karte' }, feld('tag', 'Kategorie', 60), feld('title', 'Titel', 160, 2), feld('short', 'Kurztext auf der Karte', 300, 3)),
+      el('button', { type: 'button', class: 'ed-knopf', text: 'Text des Beitrags bearbeiten', onclick: () => zeigen({ art: 'seite', pfad: `/ratgeber/${b.slug}/` }) }));
+    vorschau('/ratgeber/');
+    return;
+  }
+  main.append(kopf(klartext(b.title) || 'Neuer Beitrag', '', el('p', { id: 'beitrag-adresse', text: b.slug ? `Adresse: /ratgeber/${b.slug}/` : 'Die Adresse wird aus dem Titel erzeugt.' }), zurueck));
+  const titel = feld('title', 'Titel', 160, 2, 'Kurz und klar, z. B. „Pflegegeld beantragen: So geht es“.');
+  titel.querySelector('textarea').addEventListener('input', (e) => { $('.ed-titel h1').textContent = e.target.value || 'Neuer Beitrag'; });
+  const datum = el('input', { type: 'date', class: 'ed-eingabe', value: b.datum || heute() });
+  datum.addEventListener('change', () => { b.datum = datum.value; geaendert(true); });
+  const kategorien = [...new Set(E.beitraege.map((x) => dekodieren(x.tag || '')).filter(Boolean))];
+  const kat = feld('tag', 'Kategorie', 60);
+  kat.querySelector('input').setAttribute('list', 'ed-kategorien');
+
+  // Titelbild
+  const bildVorschau = el('img', { class: 'ed-bild__vorschau', alt: '', src: b.bild?.src || '/assets/img/og-image.jpg' });
+  const bild = el('div', { class: 'ed-feld ed-bild' }, bildVorschau,
+    el('div', { class: 'ed-bild__text' },
+      el('span', { class: 'ed-feld__label', text: 'Titelbild' }),
+      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: b.bild?.src ? 'Bild ersetzen' : 'Bild hochladen', onclick: () => bildWaehlen((r) => { b.bild = { src: r.src, w: r.w, h: r.h }; bildVorschau.src = r.src; geaendert(true); }) }),
+      feld('alt', 'Bildbeschreibung', 200, 0, 'Was ist zu sehen? Wichtig für Google und für Menschen, die nicht gut sehen.')));
+
+  // Text mit einfachen Formaten
+  const text = el('div', { class: 'ed-text ed-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Text des Beitrags', html: b.text || '<p></p>' });
+  const knopf = (label, titel2, fn) => el('button', { type: 'button', title: titel2, html: label, onmousedown: (e) => e.preventDefault(), onclick: fn });
+  const rich = el('div', { class: 'ed-rich__leiste', role: 'toolbar', 'aria-label': 'Text formatieren' },
+    knopf('Absatz', 'Normaler Absatz', () => { document.execCommand('formatBlock', false, 'p'); text.dispatchEvent(new Event('input')); }),
+    knopf('Überschrift', 'Zwischenüberschrift (erscheint im Inhaltsverzeichnis)', () => { document.execCommand('formatBlock', false, 'h2'); text.dispatchEvent(new Event('input')); }),
+    knopf('Unterüberschrift', 'Kleinere Überschrift', () => { document.execCommand('formatBlock', false, 'h3'); text.dispatchEvent(new Event('input')); }),
+    knopf('<b>F</b>', 'Fett', () => { document.execCommand('bold'); text.dispatchEvent(new Event('input')); }),
+    knopf('Liste', 'Aufzählung', () => { document.execCommand('insertUnorderedList'); text.dispatchEvent(new Event('input')); }),
+    knopf('1. Liste', 'Nummerierte Liste', () => { document.execCommand('insertOrderedList'); text.dispatchEvent(new Event('input')); }),
+    knopf('Link', 'Link setzen', () => formatieren('link', text)),
+    knopf('Ohne', 'Formatierung entfernen', () => formatieren('ohne', text)));
+  text.addEventListener('focus', () => { document.execCommand('defaultParagraphSeparator', false, 'p'); werkzeug(null); });
+  text.addEventListener('input', () => { b.text = text.innerHTML; geaendert(true); });
+  text.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const t = (e.clipboardData.getData('text/plain') || '').trim();
+    const html = t.split(/\n\s*\n/).map((p) => '<p>' + p.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>') + '</p>').join('');
+    document.execCommand('insertHTML', false, html);
+  });
+
+  main.append(schalter,
+    el('div', { class: 'ed-karte' },
+      titel,
+      el('div', { class: 'ed-reihe' }, kat, el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Datum' }), datum)),
+      el('datalist', { id: 'ed-kategorien' }, ...kategorien.map((k) => el('option', { value: k }))),
+      feld('short', 'Kurztext auf der Karte', 300, 3, 'Ein bis zwei Sätze, die neugierig machen.'),
+      feld('einleitung', 'Einleitung', 800, 4, 'Steht groß unter dem Titel.')),
+    el('div', { class: 'ed-karte' }, bild),
+    el('div', { class: 'ed-karte' }, el('span', { class: 'ed-feld__label', text: 'Text' }),
+      el('small', { class: 'ed-feld__hinweis', text: 'Mit „Überschrift“ gliedern Sie den Text. Jede Überschrift erscheint automatisch im Inhaltsverzeichnis.' }), rich, text),
+    el('div', { class: 'ed-karte' }, feld('beschreibung', 'Beschreibung für Google', 220, 3, 'Etwa 120–160 Zeichen. Leer gelassen wird der Kurztext verwendet.')));
+  vorschau(b.slug ? `/ratgeber/${b.slug}/` : '/ratgeber/');
+}
+
+/* ---------- Suche ---------- */
+function sucheAnsicht(main, z) {
+  const q = z.q.toLowerCase();
+  main.append(kopf(`Suche: „${z.q}“`, ''));
+  const treffer = [];
+  for (const [k, info] of FELD) {
+    if (info.feld.typ !== 'text') continue;
+    const t = klartext(E.texte?.[k] ?? info.feld.std);
+    if (t.toLowerCase().includes(q)) treffer.push({ k, info, t });
+    if (treffer.length >= 60) break;
+  }
+  if (!treffer.length) main.append(el('p', { class: 'ed-info', text: 'Kein Text gefunden. Versuchen Sie ein kürzeres Suchwort.' }));
+  const liste = el('ul', { class: 'ed-liste' });
+  for (const { k, info, t } of treffer) {
+    const i = t.toLowerCase().indexOf(q);
+    const stueck = (i > 40 ? '… ' : '') + t.slice(Math.max(0, i - 40), i + q.length + 60) + (t.length > i + q.length + 60 ? ' …' : '');
+    liste.append(el('li', {}, el('button', { type: 'button', class: 'ed-treffer', onclick: () => { $('#suche').value = ''; zeigen(info.global ? { art: 'global' } : { art: 'seite', pfad: info.pfad }); zuFeld(k); } },
+      el('small', { text: `${info.seite} › ${info.name}` }), el('span', { text: stueck }))));
+  }
+  main.append(liste);
+}
+$('#suche').addEventListener('input', (e) => {
+  clearTimeout(e.target.t);
+  const q = e.target.value.trim();
+  e.target.t = setTimeout(() => { if (q.length >= 3) zeigen({ art: 'suche', q }, true); }, 250);
+});
+
+/* ---------- Veröffentlichen / Verwerfen ---------- */
+$('#veroeffentlichen').addEventListener('click', async () => {
+  const n = aenderungen();
+  if (!(await frage(`${zahl(n, 'Änderung', 'Änderungen')} jetzt auf der Website veröffentlichen?`, 'Veröffentlichen'))) return;
+  try {
+    const r = await api('veroeffentlichen', {});
+    LIVE = klon(SERVER);
+    toast(r.meldung);
+    status();
+  } catch (e) { toast(e.message, true); }
+});
+$('#verwerfen').addEventListener('click', async () => {
+  if (!(await frage('Alle Änderungen seit der letzten Veröffentlichung verwerfen? Das lässt sich nicht rückgängig machen.', 'Verwerfen'))) return;
+  try {
+    const r = await api('verwerfen', {});
+    E = normal(r.entwurf); SERVER = klon(r.entwurf); LIVE = klon(r.entwurf);
+    toast('Die Änderungen wurden verworfen.');
+    navBauen(); zeigen(ansicht); vorschauNeuLaden(); status();
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ---------- Sonstiges ---------- */
+$('#passwort-oeffnen').addEventListener('click', () => { $('.ed-menue').open = false; $('#passwort-dialog').showModal(); });
+$$('[data-zeige]').forEach((b) => b.addEventListener('click', () => {
+  document.body.dataset.zeige = b.dataset.zeige;
+  $$('[data-zeige]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  groesse();
+}));
+document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-offen') && !e.target.closest('#nav, .ed-titel__nav')) document.body.classList.remove('nav-offen'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('nav-offen'); });
+window.addEventListener('scroll', () => { if (aktivBox && !leiste.hidden) werkzeug(aktivBox, FELD.get(aktivBox.dataset.k)?.feld.tag); }, true);
+
+function normal(d) {
+  d = d && !Array.isArray(d) ? klon(d) : {};
+  for (const t of ['texte', 'bilder', 'meta', 'kontakt']) if (!d[t] || Array.isArray(d[t])) d[t] = {};
+  if (!Array.isArray(d.leistungen_aus)) d.leistungen_aus = [];
+  return d;
+}
+
+(async function start() {
+  try {
+    const z = await api('zustand');
+    F = z.felder; STD = z.standard; E = normal(z.entwurf); SERVER = klon(z.entwurf || {}); LIVE = klon(z.live || {});
+    for (const s of F.seiten) for (const a of s.abschnitte) for (const f of a.felder) if (!FELD.has(f.k)) FELD.set(f.k, { feld: f, pfad: s.pfad, seite: s.name, abschnitt: a.id, name: a.name, global: false });
+    for (const a of F.global) for (const f of a.felder) FELD.set(f.k, { feld: f, pfad: null, seite: 'Auf allen Seiten', abschnitt: a.id, name: a.name, global: true });
+    navBauen();
+    let z0 = { art: 'seite', pfad: '/' };
+    try { if (location.hash.length > 1) z0 = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch { /* Standard */ }
+    if (z0.art === 'suche') z0 = { art: 'seite', pfad: '/' };
+    document.body.dataset.zeige = 'bearbeiten';
+    if (innerWidth < 860) { geraet = 'handy'; $$('[data-geraet]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.geraet === 'handy'))); }
+    zeigen(z0);
+    groesse();
+    status();
+  } catch (e) {
+    if (e.message !== 'abgemeldet') $('#status').textContent = e.message;
+  }
+})();

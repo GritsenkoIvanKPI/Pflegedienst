@@ -93,9 +93,9 @@ ${section({
       cls: 'section--tight',
       eyebrow: 'Ratgeber',
       title: 'Weitere <em>Artikel.</em>',
-      body: `<ul class="post-rows" role="list">
+      body: `<ul class="post-rows" role="list"><!--cms:beitraege-weitere-->
           ${others.map((s) => `<li data-reveal>${postCard(s, false, true)}</li>`).join('\n          ')}
-        </ul>`,
+        <!--/cms:beitraege-weitere--></ul>`,
     })}
 
 ${related(a.related)}
@@ -480,6 +480,84 @@ function callout_(title, body, ic) {
   return `<div class="callout" data-reveal>${icon(ic)}<div><strong>${title}</strong><p>${body}</p></div></div>`;
 }
 
+/* ---------- Vorlage für neue Beiträge aus dem Admin-Bereich ----------
+   Wird nicht als Seite gebaut, sondern als Vorlage gespeichert (cms/daten/). Der Server füllt die
+   Platzhalter {{…}} mit den Angaben des Beitrags (cms/lib.php). Aufbau wie die Artikel oben. */
+export const beitragsVorlage = () => {
+  const url = '/ratgeber/{{slug}}/';
+  const crumbs = [['Ratgeber', '/ratgeber/'], ['{{kurztitel}}']];
+  return {
+    path: url,
+    title: '{{seitentitel}}',
+    description: '{{beschreibung}}',
+    type: 'article',
+    ogType: 'article',
+    crumbs,
+    schema: [{
+      '@type': 'Article',
+      '@id': `${SITE}${url}#article`,
+      headline: '{{titel_text}}',
+      description: '{{beschreibung}}',
+      image: '{{bild_absolut}}',
+      datePublished: '{{datum_iso}}',
+      dateModified: '{{datum_iso}}',
+      inLanguage: 'de-DE',
+      author: ORG_REF,
+      publisher: ORG_REF,
+      mainEntityOfPage: { '@id': `${SITE}${url}#webpage` },
+    }],
+    body: `${pageHero({
+      crumbs,
+      eyebrow: 'Ratgeber · {{kategorie}}',
+      title: '{{titel}}',
+      lead: '{{einleitung}}',
+      image: 'ratgeber-pflegegrad',
+      imageAlt: '{{bild_alt}}',
+      actions: false,
+    })}
+
+    <section class="article" aria-label="Artikel">
+      <div class="container article__layout">
+        <article class="prose">
+          <ul class="article__meta" role="list">
+            <li>${icon('calendar')} <time datetime="{{datum_iso}}">{{datum}}</time></li>
+            <li>${icon('clock')} {{minuten}}&nbsp;Min. Lesezeit</li>
+            <li>${icon('users')} Redaktion Pflegedienst Funk GmbH</li>
+          </ul>
+          {{text}}
+          <div class="author-box">
+            <span class="card__icon" aria-hidden="true">${icon('heart')}</span>
+            <p><strong>Redaktion Pflegedienst Funk GmbH</strong><br>Geschrieben von unserem Team aus examinierten Pflegefachkräften in Hörstel. Dieser Ratgeber ersetzt keine persönliche Beratung&nbsp;– bei Fragen zu Ihrer Situation sind wir gern für Sie da.</p>
+          </div>
+        </article>
+        <aside class="article__aside" aria-label="Inhalt und Kontakt">
+          <!--cms:toc--><nav class="toc" aria-labelledby="toc-title">
+            <p class="toc__title" id="toc-title">Inhalt</p>
+            <ol role="list">
+              {{toc}}
+            </ol>
+          </nav><!--/cms:toc-->
+          <div class="aside-cta">
+            <strong>Sie haben Fragen?</strong>
+            <p>Wir beraten Sie kostenlos und persönlich&nbsp;– rufen Sie uns an oder schreiben Sie uns.</p>
+            ${ctaBtn('Beratung anfragen')}
+            ${callBtn()}
+          </div>
+        </aside>
+      </div>
+    </section>
+
+${section({
+      id: 'weitere-artikel',
+      cls: 'section--tight',
+      eyebrow: 'Ratgeber',
+      title: 'Weitere <em>Artikel.</em>',
+      body: `<ul class="post-rows" role="list"><!--cms:beitraege-weitere--><!--/cms:beitraege-weitere--></ul>`,
+    })}
+`,
+  };
+};
+
 /* ---------- Übersicht /ratgeber/ ---------- */
 const index = {
   path: '/ratgeber/',
@@ -511,12 +589,12 @@ ${section({
     id: 'artikel',
     eyebrow: 'Alle Beiträge',
     title: 'Wissen, das im <em>Alltag hilft.</em>',
-    body: `<div class="post-feature">
+    body: `<div class="post-feature"><!--cms:beitraege-liste-->
           <div class="post-feature__main" data-reveal>${postCard(ARTICLES[0].slug, true)}</div>
           <ul class="post-rows" role="list">
             ${ARTICLES.slice(1).map((a) => `<li data-reveal>${postCard(a.slug, false, true)}</li>`).join('\n            ')}
           </ul>
-        </div>`,
+        <!--/cms:beitraege-liste--></div>`,
   })}
 
 ${section({

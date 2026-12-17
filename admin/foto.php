@@ -1,14 +1,15 @@
 <?php
 /* Hochgeladenes Foto prüfen, drehen, verkleinern und neu speichern.
    Durch das Neuspeichern werden GPS-Daten und alle anderen Zusatzinfos entfernt. */
-function foto_speichern(array $datei): string {
+function foto_speichern(array $datei, string $ordner = '', string $url = '/inhalte/team', int $max = 1200): string {
   $fehler = $datei['error'] ?? UPLOAD_ERR_NO_FILE;
   if ($fehler === UPLOAD_ERR_INI_SIZE || $fehler === UPLOAD_ERR_FORM_SIZE) throw new RuntimeException('Das Foto ist zu groß.');
   if ($fehler !== UPLOAD_ERR_OK || !is_uploaded_file($datei['tmp_name'])) throw new RuntimeException('Das Foto konnte nicht hochgeladen werden.');
-  return foto_verarbeiten($datei['tmp_name'], (int) $datei['size']);
+  return foto_verarbeiten($datei['tmp_name'], (int) $datei['size'], $ordner, $url, $max);
 }
 
-function foto_verarbeiten(string $pfad, int $groesse): string {
+function foto_verarbeiten(string $pfad, int $groesse, string $ordner = '', string $url = '/inhalte/team', int $max = 1200): string {
+  $ordner = $ordner !== '' ? $ordner : TEAM_BILDER;
   if ($groesse > 12 * 1024 * 1024) throw new RuntimeException('Das Foto ist größer als 12 MB.');
   $info = @getimagesize($pfad);
   $lesen = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp'];
@@ -19,7 +20,7 @@ function foto_verarbeiten(string $pfad, int $groesse): string {
   @ini_set('memory_limit', '384M');
   $quelle = @$lesen[$info[2]]($pfad);
   if (!$quelle) throw new RuntimeException('Das Foto konnte nicht gelesen werden.');
-  $f = min(1, 1200 / max($b, $h));
+  $f = min(1, $max / max($b, $h));
   $nb = max(1, (int) round($b * $f));
   $nh = max(1, (int) round($h * $f));
   $ziel = imagecreatetruecolor($nb, $nh);
@@ -31,12 +32,12 @@ function foto_verarbeiten(string $pfad, int $groesse): string {
     $winkel = [3 => 180, 6 => -90, 8 => 90][$lage] ?? 0;
     if ($winkel) $ziel = imagerotate($ziel, $winkel, 0);
   }
-  if (!is_dir(TEAM_BILDER) && !@mkdir(TEAM_BILDER, 0755, true)) throw new RuntimeException('Der Ordner „inhalte“ ist nicht beschreibbar.');
+  if (!is_dir($ordner) && !@mkdir($ordner, 0755, true)) throw new RuntimeException('Der Ordner „inhalte“ ist nicht beschreibbar.');
   $webp = function_exists('imagewebp');
   $name = bin2hex(random_bytes(10)) . ($webp ? '.webp' : '.jpg');
-  $ok = $webp ? imagewebp($ziel, TEAM_BILDER . "/$name", 84) : imagejpeg($ziel, TEAM_BILDER . "/$name", 86);
+  $ok = $webp ? imagewebp($ziel, $ordner . "/$name", 84) : imagejpeg($ziel, $ordner . "/$name", 86);
   if (!$ok) throw new RuntimeException('Das Foto konnte nicht gespeichert werden.');
-  return "/inhalte/team/$name";
+  return "$url/$name";
 }
 
 /** Nicht mehr verwendete hochgeladene Fotos löschen */

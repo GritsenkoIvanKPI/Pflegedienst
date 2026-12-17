@@ -1,0 +1,139 @@
+{
+ "stellen": [
+  {
+   "title": "Pflegefachfrau / Pflegefachmann (m/w/d)",
+   "slug": "pflegefachfrau-pflegefachmann",
+   "category": "Fachkraft",
+   "icon": "stetho",
+   "text": "Sie übernehmen Behandlungspflege und Pflegeplanung, arbeiten in der Bezugspflege und sind feste Ansprechperson für Ihre Kundinnen, Kunden und deren Angehörige.",
+   "requirement": "Examen als Pflegefachfrau / Pflegefachmann",
+   "time": "Voll- oder Teilzeit",
+   "place": "Hörstel und Umgebung",
+   "datum": "2026-11-18"
+  },
+  {
+   "title": "Gesundheits- und Krankenpfleger/in / Altenpfleger/in (m/w/d)",
+   "slug": "krankenpfleger-altenpfleger",
+   "category": "Fachkraft",
+   "icon": "hands",
+   "text": "Sie versorgen pflegebedürftige Menschen zu Hause, übernehmen Grund- und Behandlungspflege wie Wundversorgung und Medikamentengabe und begleiten Angehörige mit Ihrer Erfahrung.",
+   "requirement": "Examen in der Kranken- oder Altenpflege",
+   "time": "Voll- oder Teilzeit",
+   "place": "Hörstel und Umgebung",
+   "datum": "2026-11-18"
+  },
+  {
+   "title": "Pflegefachassistent/in (m/w/d)",
+   "slug": "pflegefachassistenz",
+   "category": "Pflegefachassistenz",
+   "icon": "clipboard",
+   "text": "Sie unterstützen unsere Pflegefachkräfte bei der Grundpflege und bei ausgewählten Aufgaben der Behandlungspflege, achten auf das Wohlbefinden Ihrer Kundinnen und Kunden und dokumentieren Ihre Einsätze.",
+   "requirement": "Ausbildung in der Pflegefachassistenz",
+   "time": "Voll- oder Teilzeit",
+   "place": "Hörstel und Umgebung",
+   "datum": "2026-11-18"
+  },
+  {
+   "title": "Krankenpflegehelfer/in (m/w/d)",
+   "slug": "krankenpflegehelfer",
+   "category": "Pflegehilfe",
+   "icon": "heart",
+   "text": "Sie helfen bei der Körperpflege, beim An- und Auskleiden, bei der Mobilisation und im Alltag – in einem festen Tourenteam und mit vertrauten Kundinnen und Kunden.",
+   "requirement": "Ausbildung in der Krankenpflegehilfe",
+   "time": "Voll- oder Teilzeit",
+   "place": "Hörstel und Umgebung",
+   "datum": "2026-11-18"
+  },
+  {
+   "title": "Hauswirtschafts- und Betreuungskraft (m/w/d)",
+   "slug": "hauswirtschaft-betreuung",
+   "category": "Hauswirtschaft & Betreuung",
+   "icon": "home",
+   "text": "Sie unterstützen im Haushalt – Einkaufen, Kochen, Wäsche – und schenken Zeit für Gespräche, Spaziergänge und Begleitung im Alltag.",
+   "requirement": "Keine Pflegeausbildung nötig",
+   "time": "Voll- oder Teilzeit",
+   "place": "Hörstel und Umgebung",
+   "datum": "2026-11-18"
+  }
+ ],
+ "beitraege": [
+  {
+   "slug": "pflegegrad-pflegeleistungen",
+   "tag": "Pflegegrad &amp; Leistungen",
+   "title": "Pflegegrad und Pflegeleistungen&nbsp;– welche Unterstützung gibt es zu Hause?",
+   "short": "Was Ihnen mit Pflegegrad zusteht und welche Leistungen ein ambulanter Pflegedienst übernehmen kann.",
+   "img": "ratgeber-pflegegrad",
+   "alt": "Älteres Ehepaar liest gemeinsam einen Brief der Pflegekasse",
+   "eigen": false,
+   "bild": "<img src=\"/assets/img/ratgeber-pflegegrad-1200.webp\" srcset=\"/assets/img/ratgeber-pflegegrad-640.webp 640w, /assets/img/ratgeber-pflegegrad-1200.webp 1200w\" sizes=\"(min-width: 1024px) 30vw, 100vw\" width=\"1200\" height=\"896\" loading=\"lazy\" alt=\"Älteres Ehepaar liest gemeinsam einen Brief der Pflegekasse\">",
+   "bildSrc": "/assets/img/ratgeber-pflegegrad-640.webp"
+  },
+  {
+   "slug": "beratungseinsatz-37-3-sgb-xi",
+   "tag": "Beratung",
+   "title": "Beratungseinsatz nach §&nbsp;37.3&nbsp;SGB&nbsp;XI&nbsp;– was Pflegebedürftige wissen sollten",
+   "short": "Wer den Beratungsbesuch braucht, wie oft er stattfindet und warum er sich für Sie lohnt.",
+   "img": "ratgeber-beratung",
+   "alt": "Pflegekraft notiert im Gespräch mit einem Senior dessen Anliegen",
+   "eigen": false,
+   "bild": "<img src=\"/assets/img/ratgeber-beratung-1200.webp\" srcset=\"/assets/img/ratgeber-beratung-640.webp 640w, /assets/img/ratgeber-beratung-1200.webp 1200w\" sizes=\"(min-width: 1024px) 30vw, 100vw\" width=\"1200\" height=\"896\" loading=\"lazy\" alt=\"Pflegekraft notiert im Gespräch mit einem Senior dessen Anliegen\">",
+   "bildSrc": "/assets/img/ratgeber-beratung-640.webp"
+  },
+  {
+   "slug": "professionelle-wundversorgung-zu-hause",
+   "tag": "Wundversorgung",
+   "title": "Professionelle Wundversorgung zu Hause&nbsp;– wann ist ein Wundexperte sinnvoll?",
+   "short": "Warum chronische Wunden fachkundige Hilfe brauchen und wie Wundmanagement zu Hause funktioniert.",
+   "img": "ratgeber-wunde",
+   "alt": "Wundexperte bereitet sterile Verbandsmaterialien vor",
+   "eigen": false,
+   "bild": "<img src=\"/assets/img/ratgeber-wunde-1200.webp\" srcset=\"/assets/img/ratgeber-wunde-640.webp 640w, /assets/img/ratgeber-wunde-1200.webp 1200w\" sizes=\"(min-width: 1024px) 30vw, 100vw\" width=\"1200\" height=\"896\" loading=\"lazy\" alt=\"Wundexperte bereitet sterile Verbandsmaterialien vor\">",
+   "bildSrc": "/assets/img/ratgeber-wunde-640.webp"
+  }
+ ],
+ "leistungen": [
+  {
+   "slug": "grundpflege",
+   "name": "Grundpflege"
+  },
+  {
+   "slug": "behandlungspflege",
+   "name": "Behandlungspflege"
+  },
+  {
+   "slug": "wundversorgung",
+   "name": "Wundversorgung"
+  },
+  {
+   "slug": "hauswirtschaft",
+   "name": "Hauswirtschaft"
+  },
+  {
+   "slug": "pflegeberatung-37-3",
+   "name": "Pflegeberatung § 37.3"
+  },
+  {
+   "slug": "verhinderungspflege",
+   "name": "Verhinderungspflege"
+  },
+  {
+   "slug": "medikamentengabe",
+   "name": "Medikamentengabe"
+  },
+  {
+   "slug": "kompressionsversorgung",
+   "name": "Kompressionsversorgung"
+  }
+ ],
+ "kontakt": {
+  "telefon": "05459 5869825",
+  "whatsapp": "05459 5869825",
+  "fax": "05459 5869826",
+  "email": "info@pflegedienst-funk.de",
+  "strasse": "Bahnhofstraße 33",
+  "plz": "48477",
+  "ort": "Hörstel",
+  "von": "09:00",
+  "bis": "14:00"
+ }
+}

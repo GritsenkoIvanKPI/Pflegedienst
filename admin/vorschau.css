@@ -1,0 +1,5 @@
+/* Nur in der Vorschau des Admin-Bereichs */
+[data-cms] { cursor: text; }
+[data-cms-bild] { cursor: pointer; }
+[data-cms]:hover, img[data-cms-bild]:hover { outline: 2px dashed rgba(253, 102, 21, 0.75); outline-offset: 3px; }
+.cms-aktiv { outline: 3px solid #FD6615 !important; outline-offset: 4px; }

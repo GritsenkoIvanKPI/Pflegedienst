@@ -9,6 +9,7 @@
     "build": "node build/build.mjs"
   },
   "devDependencies": {
+    "htmlparser2": "^12.0.0",
     "puppeteer": "^25.2.1"
   }
 }
