@@ -227,3 +227,19 @@ label.ed-karte.ed-zeile__haupt { display: flex; }
 @media (prefers-reduced-motion: reduce) { .ed * { transition: none !important; animation: none !important; } }
 .ed main.ed-bearbeiten { max-width: none; margin: 0; }
 @media (max-width: 859px) { .ed.nav-offen::after { content: ""; position: fixed; inset: 0; z-index: 45; background: rgba(8, 36, 63, 0.4); } }
+
+/* Startseite des Editors und Kurzlinks */
+.ed-nav__zwischen { margin: 1rem 0.75rem 0.25rem; padding-top: 0.9rem; border-top: 1px solid var(--linie); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--leise); }
+.ed-plitki { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.ed-plitka { justify-self: stretch; width: 100%; display: grid; align-content: start; gap: 0.35rem; min-height: 7rem; padding: 1.1rem 1.2rem; border: 1.5px solid var(--linie); border-radius: 16px; background: var(--karte); color: var(--navy-tief); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color 0.2s ease, transform 0.3s var(--feder); }
+.ed-plitka strong { font-size: 1.1rem; }
+.ed-plitka span { font-size: 0.95rem; color: var(--leise); line-height: 1.5; }
+.ed-plitka:hover { border-color: var(--orange); }
+.ed-plitka:hover strong { color: var(--orange); }
+.ed-plitka:active { transform: scale(0.98); }
+.ed-plitka:first-child, .ed-plitka:nth-child(2) { border-color: var(--orange); background: var(--orange-hell); }
+.ed-sprung { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 0.9rem; padding: 1rem 1.1rem; border: 1.5px solid var(--orange); border-radius: 16px; background: var(--orange-hell); }
+.ed-sprung > div { flex: 1 1 16rem; }
+.ed-sprung strong { color: var(--navy-tief); }
+.ed-sprung p { margin: 0.2rem 0 0; font-size: 0.95rem; color: var(--navy-tief); line-height: 1.5; }
+.ed-sprung .ed-knopf { text-decoration: none; }

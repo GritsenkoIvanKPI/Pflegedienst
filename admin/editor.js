@@ -219,17 +219,21 @@ function navBauen() {
   }, el('span', { text }), extra ? el('small', { text: extra }) : null);
   const gruppe = (titel, offen, ...punkte) => el('details', { class: 'ed-nav__gruppe', open: offen }, el('summary', { text: titel }), ...punkte);
 
+  liste.append(el('div', { class: 'ed-nav__einzeln' }, knopf('Огляд: що можна зробити', { art: 'start' })));
+  liste.append(gruppe('Блог і вакансії', true,
+    knopf('Блог: статті', { art: 'beitraege' }, 'написати нову, змінити, видалити'),
+    knopf('Вакансії', { art: 'stellen' }, 'додати, змінити, видалити'),
+  ));
   liste.append(gruppe('Загальне', true,
     knopf('Контактні дані', { art: 'kontakt' }, 'Телефон, e-mail, адреса'),
     knopf('На всіх сторінках', { art: 'global' }, 'Шапка, меню, контакти, підвал'),
   ));
   liste.append(gruppe('Керування', true,
     knopf('Послуги', { art: 'leistungen' }, 'показати або приховати'),
-    knopf('Статті блогу', { art: 'beitraege' }, 'написати, змінити, видалити'),
-    knopf('Вакансії', { art: 'stellen' }, 'сторінка «Karriere»'),
     el('a', { class: 'ed-nav__punkt', href: '/admin/team.php', onclick: DEMO ? (e) => { e.preventDefault(); toast('«Керівництво і команда» (завантаження фото) у демо недоступне.'); } : null }, el('span', { text: 'Керівництво і команда' }), el('small', { text: 'Фото та імена' })),
   ));
   const aus = new Set((E.leistungen_aus || []).map((s) => `/leistungen/${s}/`));
+  liste.append(el('p', { class: 'ed-nav__zwischen', text: 'Тексти й фото сторінок' }));
   for (const g of GRUPPEN) {
     const seiten = F.seiten.filter((s) => s.gruppe === g);
     if (!seiten.length) continue;
@@ -253,7 +257,7 @@ function zeigen(z, ohneVerlauf = false) {
   const main = $('#bearbeiten');
   main.replaceChildren();
   main.scrollTop = 0;
-  const art = { seite: seiteAnsicht, global: globalAnsicht, kontakt: kontaktAnsicht, leistungen: leistungenAnsicht, stellen: stellenAnsicht, beitraege: beitraegeAnsicht, beitrag: beitragAnsicht, suche: sucheAnsicht }[z.art] || seiteAnsicht;
+  const art = { start: startAnsicht, seite: seiteAnsicht, global: globalAnsicht, kontakt: kontaktAnsicht, leistungen: leistungenAnsicht, stellen: stellenAnsicht, beitraege: beitraegeAnsicht, beitrag: beitragAnsicht, suche: sucheAnsicht }[z.art] || seiteAnsicht;
   art(main, z);
   navMarkieren();
   if (!ohneVerlauf) history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(z)));
@@ -267,17 +271,41 @@ function seiteAnsicht(main, z) {
   const aus = (E.leistungen_aus || []).some((x) => s.pfad === `/leistungen/${x}/`);
   main.append(kopf(s.name === s.gruppe && GRUPPE_UK[s.name] ? GRUPPE_UK[s.name] : s.name, `Адреса: pflegedienst-funk.de${s.pfad} — розгорніть розділ, клацніть по тексту й змініть його. Структура й дизайн не змінюються.`,
     aus ? el('p', { class: 'ed-warnung', text: 'Цю послугу приховано, відвідувачі її не бачать.' }) : null));
+  // Kurzlink oben: списки статей/вакансій редагуються не тут, а в окремих розділах
+  const blog = s.pfad === '/' || s.pfad.startsWith('/ratgeber/');
+  const jobs = s.pfad.startsWith('/karriere/');
+  if (blog) main.append(sprung('Статті блогу', s.pfad === '/' ? 'Картки блогу на головній автоматично показують найновіші статті.' : 'Нову статтю, зміну чи видалення статті робите в розділі «Блог: статті». Тут — лише тексти цієї сторінки.', 'Відкрити статті блогу', { art: 'beitraege' }));
+  if (jobs) main.append(sprung('Вакансії', 'Додати, змінити чи видалити вакансію можна в розділі «Вакансії». Тут — лише тексти цієї сторінки.', 'Відкрити вакансії', { art: 'stellen' }));
+  if (s.pfad === '/ueber-uns/') main.append(sprung('Керівництво і команда', 'Фото та імена людей змінюються на окремій сторінці.', 'Відкрити', null, '/admin/team.php'));
   main.append(googleBox(s));
   s.abschnitte.forEach((a, i) => main.append(abschnitt(a, i === 0)));
-  const hinweis = {
-    '/': 'Картки блогу на головній автоматично показують найновіші статті (розділ «Статті блогу»).',
-    '/karriere/': 'Відкриті вакансії редагуються в розділі «Вакансії».',
-    '/ueber-uns/': 'Фото та імена керівництва й команди змінюються в розділі «Керівництво і команда».',
-    '/ratgeber/': 'Картки статей змінюються в розділі «Статті блогу».',
-  }[s.pfad];
-  if (hinweis) main.append(el('p', { class: 'ed-info', text: hinweis }));
   vorschau(s.pfad);
 }
+function sprung(titel, text, knopfText, ziel, href) {
+  const k = href
+    ? el('a', { class: 'ed-knopf', href, text: knopfText, onclick: DEMO ? (e) => { e.preventDefault(); toast('«Керівництво і команда» (завантаження фото) у демо недоступне.'); } : null })
+    : el('button', { type: 'button', class: 'ed-knopf', text: knopfText, onclick: () => zeigen(ziel) });
+  return el('div', { class: 'ed-sprung' }, el('div', {}, el('strong', { text: titel }), el('p', { text })), k);
+}
+
+/* Стартовий екран: великі кнопки для найчастіших дій */
+function startAnsicht(main) {
+  main.append(kopf('Що бажаєте зробити?', 'Оберіть дію. Усі зміни спершу зберігаються як чернетка — у перегляді видно, як це виглядатиме. Відвідувачі побачать зміни після кнопки «Опублікувати» вгорі.'));
+  const plitka = (titel, text, ziel, href) => el(href ? 'a' : 'button', {
+    type: href ? null : 'button', href: href || null, class: 'ed-plitka',
+    onclick: href ? (DEMO ? (e) => { e.preventDefault(); toast('«Керівництво і команда» (завантаження фото) у демо недоступне.'); } : null) : () => zeigen(ziel),
+  }, el('strong', { text: titel }), el('span', { text }));
+  main.append(el('div', { class: 'ed-plitki' },
+    plitka('Написати статтю в блог', 'Нова стаття, зміна чи видалення статей', { art: 'beitraege' }),
+    plitka('Вакансії', 'Додати, змінити або видалити вакансію', { art: 'stellen' }),
+    plitka('Тексти й фото сторінок', 'Будь-який текст чи зображення на сайті', { art: 'seite', pfad: '/' }),
+    plitka('Контактні дані', 'Телефон, WhatsApp, e-mail, адреса, години', { art: 'kontakt' }),
+    plitka('Послуги', 'Показати або приховати послугу', { art: 'leistungen' }),
+    plitka('Керівництво і команда', 'Фото та імена співробітників', null, '/admin/team.php')));
+  main.append(el('p', { class: 'ed-info', text: 'Порада: у перегляді праворуч можна просто клацнути на будь-який текст або фото — відповідне поле відкриється ліворуч. Шукати текст можна в полі пошуку в меню.' }));
+  vorschau('/');
+}
+
 function globalAnsicht(main) {
   main.append(kopf('На всіх сторінках', 'Ці блоки є на кожній сторінці. Зміна тут діє всюди.'));
   F.global.forEach((a, i) => main.append(abschnitt(a, i === 0)));
@@ -786,9 +814,9 @@ function normal(d) {
     for (const s of F.seiten) for (const a of s.abschnitte) for (const f of a.felder) if (!FELD.has(f.k)) FELD.set(f.k, { feld: f, pfad: s.pfad, seite: s.name, abschnitt: a.id, name: a.name, global: false });
     for (const a of F.global) for (const f of a.felder) FELD.set(f.k, { feld: f, pfad: null, seite: 'На всіх сторінках', abschnitt: a.id, name: a.name, global: true });
     navBauen();
-    let z0 = { art: 'seite', pfad: '/' };
+    let z0 = { art: 'start' };
     try { if (location.hash.length > 1) z0 = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch { /* Standard */ }
-    if (z0.art === 'suche') z0 = { art: 'seite', pfad: '/' };
+    if (z0.art === 'suche') z0 = { art: 'start' };
     document.body.dataset.zeige = 'bearbeiten';
     if (innerWidth < 860) { geraet = 'handy'; $$('[data-geraet]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.geraet === 'handy'))); }
     zeigen(z0);
