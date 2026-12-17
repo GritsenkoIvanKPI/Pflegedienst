@@ -2,7 +2,8 @@
    Änderungen aus dem Editor erscheinen sofort, Formulare und Links sind ohne Wirkung. */
 (() => {
   if (window.parent === window) return;
-  const post = (m) => window.parent.postMessage(m, location.origin);
+  const ORIGIN = self.origin; // auch in der Demo (Vorschau als srcdoc) gleich der Admin-Seite
+  const post = (m) => window.parent.postMessage(m, ORIGIN);
   const alle = (k, attr) => document.querySelectorAll(`[${attr}="${k}"]`);
 
   const ziel = (e) => {
@@ -25,8 +26,8 @@
     }
     if (a) {
       const href = a.getAttribute('href');
-      if (href.startsWith('#')) return;
       e.preventDefault();
+      if (href.startsWith('#')) { document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' }); return; }
       if (href.startsWith('/') && !href.startsWith('//')) post({ typ: 'link', href });
     }
   }, true);
@@ -43,7 +44,7 @@
   });
 
   window.addEventListener('message', (e) => {
-    if (e.origin !== location.origin || e.source !== window.parent) return;
+    if (e.origin !== ORIGIN || e.source !== window.parent) return;
     const m = e.data || {};
     if (m.typ === 'text') alle(m.k, 'data-cms').forEach((n) => { n.innerHTML = m.html; });
     if (m.typ === 'bild') bild(m.k, m.src, m.alt);

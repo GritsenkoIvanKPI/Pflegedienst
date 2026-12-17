@@ -51,7 +51,7 @@
 .ed-hinweis--fehler { background: #FBE4E2; color: #8C1D17; }
 
 /* Drei Spalten */
-.ed-ansicht { display: grid; grid-template-columns: 17rem minmax(22rem, 1fr) minmax(0, 1.25fr); min-height: 0; }
+.ed-ansicht { grid-row: 3; display: grid; grid-template-columns: 17rem minmax(22rem, 1fr) minmax(0, 1.25fr); min-height: 0; }
 .ed-nav, .ed-bearbeiten { overflow-y: auto; overscroll-behavior: contain; }
 .ed-nav { padding: 1rem 0.75rem 3rem; background: var(--karte); border-right: 1px solid var(--linie); }
 .ed-bearbeiten { padding: 1.5rem clamp(1rem, 2.5vw, 2rem) 6rem; outline: none; }

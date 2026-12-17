@@ -26,3 +26,13 @@ const copy = (dir) => {
 copy(ROOT);
 const count = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(path.join(d, e.name)) : 1), 0);
 console.log(`public/ erstellt: ${count(OUT)} Dateien.`);
+
+// Demo des Admin-Bereichs (ohne PHP): /admin/ zeigt den Editor, Daten nur im Browser (build/demo/demo.js)
+const ADMIN = path.join(OUT, 'admin');
+fs.mkdirSync(path.join(ADMIN, 'demo', 'vorlagen'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'build/demo/index.html'), path.join(ADMIN, 'index.html'));
+fs.copyFileSync(path.join(ROOT, 'build/demo/demo.js'), path.join(ADMIN, 'demo.js'));
+for (const f of ['admin.css', 'editor.css', 'editor.js', 'vorschau.css', 'vorschau.js']) fs.copyFileSync(path.join(ROOT, 'admin', f), path.join(ADMIN, f));
+for (const f of ['felder.json', 'standard.json', 'bausteine.json']) fs.copyFileSync(path.join(ROOT, 'cms/daten', f), path.join(ADMIN, 'demo', f));
+for (const f of fs.readdirSync(path.join(ROOT, 'cms/vorlagen'))) if (f.endsWith('.html')) fs.copyFileSync(path.join(ROOT, 'cms/vorlagen', f), path.join(ADMIN, 'demo', 'vorlagen', f));
+console.log('Admin-Demo: /admin/');

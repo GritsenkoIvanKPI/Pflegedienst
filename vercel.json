@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "echo 'keine Abhängigkeiten nötig'",
-  "buildCommand": "node build/build.mjs && node build/export.mjs",
+  "buildCommand": "node build/export.mjs",
   "outputDirectory": "public",
   "trailingSlash": true,
   "redirects": [

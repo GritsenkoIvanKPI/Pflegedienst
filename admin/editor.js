@@ -4,6 +4,7 @@
 
 const API = '/admin/api.php';
 const CSRF = document.body.dataset.csrf;
+const DEMO = window.FunkDemo || null; // Vercel-Demo ohne PHP (build/demo/demo.js)
 const GRUPPEN = ['Startseite', 'Leistungen', 'Einsatzgebiete', 'Über uns', 'Ratgeber', 'Karriere', 'Kontakt', 'Rechtliches'];
 const SYMBOLE = { stetho: 'Stethoskop', hands: 'Hände', clipboard: 'Klemmbrett', heart: 'Herz', home: 'Haus', users: 'Personen', bandage: 'Pflaster', pill: 'Tablette', award: 'Auszeichnung', shield: 'Schild', cap: 'Absolventenhut', handshake: 'Handschlag', swap: 'Wechsel', leg: 'Bein', route: 'Route', clock: 'Uhr', calendar: 'Kalender' };
 const KONTAKT = [
@@ -70,6 +71,7 @@ function frage(text, ja = 'OK') {
   });
 }
 async function api(aktion, body, istDatei = false) {
+  if (DEMO) return DEMO.api(aktion, body);
   const r = await fetch(`${API}?aktion=${aktion}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: istDatei ? { 'X-CSRF': CSRF } : { 'X-CSRF': CSRF, 'Content-Type': 'application/json' },
@@ -154,13 +156,17 @@ function vorschau(pfad) {
   vorschauPfad = pfad;
   $('#vorschau-pfad').textContent = pfad;
   const url = pfad + '?vorschau=1';
-  if (frame.dataset.url !== url) { frame.dataset.url = url; frame.src = url; }
+  if (frame.dataset.url !== url) { frame.dataset.url = url; laden(); }
+}
+function laden() {
+  if (DEMO) DEMO.html(vorschauPfad).then((html) => { frame.srcdoc = html; }).catch((e) => toast(e.message, true));
+  else frame.src = frame.dataset.url;
 }
 function vorschauNeuLaden() {
   let y = 0;
   try { y = frame.contentWindow.scrollY; } catch { /* leer */ }
   frame.dataset.y = y;
-  frame.src = frame.dataset.url;
+  laden();
 }
 frame.addEventListener('load', () => {
   const y = +frame.dataset.y || 0;
@@ -214,7 +220,7 @@ function navBauen() {
     knopf('Leistungen', { art: 'leistungen' }, 'anzeigen oder ausblenden'),
     knopf('Ratgeber-Beiträge', { art: 'beitraege' }, 'schreiben, ändern, löschen'),
     knopf('Stellenangebote', { art: 'stellen' }, 'Karriere-Seite'),
-    el('a', { class: 'ed-nav__punkt', href: '/admin/team.php' }, el('span', { text: 'Leitung & Team' }), el('small', { text: 'Fotos und Namen' })),
+    el('a', { class: 'ed-nav__punkt', href: '/admin/team.php', onclick: DEMO ? (e) => { e.preventDefault(); toast('Leitung & Team (Fotos hochladen) ist in der Demo nicht verfügbar.'); } : null }, el('span', { text: 'Leitung & Team' }), el('small', { text: 'Fotos und Namen' })),
   ));
   const aus = new Set((E.leistungen_aus || []).map((s) => `/leistungen/${s}/`));
   for (const g of GRUPPEN) {
@@ -744,7 +750,12 @@ $('#verwerfen').addEventListener('click', async () => {
 });
 
 /* ---------- Sonstiges ---------- */
-$('#passwort-oeffnen').addEventListener('click', () => { $('.ed-menue').open = false; $('#passwort-dialog').showModal(); });
+$('#passwort-oeffnen')?.addEventListener('click', () => { $('.ed-menue').open = false; $('#passwort-dialog').showModal(); });
+$('#demo-zuruecksetzen')?.addEventListener('click', async () => {
+  $('.ed-menue').open = false;
+  if (!(await frage('Alle Änderungen der Demo in diesem Browser löschen und mit der Originalseite neu beginnen?', 'Zurücksetzen'))) return;
+  DEMO.zuruecksetzen(); version = gespeichert; location.reload();
+});
 $$('[data-zeige]').forEach((b) => b.addEventListener('click', () => {
   document.body.dataset.zeige = b.dataset.zeige;
   $$('[data-zeige]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
