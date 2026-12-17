@@ -25,7 +25,7 @@ $weiter = function (string $meldung = '') {
 };
 
 if ($post && !csrf_ok()) {
-  $fehler = 'Die Sitzung ist abgelaufen. Bitte versuchen Sie es noch einmal.';
+  $fehler = 'Сесія завершилася. Спробуйте ще раз.';
 } elseif ($post) {
   $aktion = $_POST['aktion'] ?? '';
   try {
@@ -39,19 +39,19 @@ if ($post && !csrf_ok()) {
       $weiter();
     } elseif ($aktion === 'passwort' && $angemeldet) {
       $neu = (string) ($_POST['neu'] ?? '');
-      if (!password_verify((string) ($_POST['alt'] ?? ''), $config['hash'])) throw new RuntimeException('Das bisherige Passwort ist nicht richtig.');
-      if (mb_strlen($neu) < 12) throw new RuntimeException('Das neue Passwort muss mindestens 12 Zeichen haben.');
-      if ($neu !== (string) ($_POST['neu2'] ?? '')) throw new RuntimeException('Die beiden neuen Passwörter stimmen nicht überein.');
-      if (strlen($neu) > 72) throw new RuntimeException('Das neue Passwort ist zu lang.');
+      if (!password_verify((string) ($_POST['alt'] ?? ''), $config['hash'])) throw new RuntimeException('Поточний пароль неправильний.');
+      if (mb_strlen($neu) < 12) throw new RuntimeException('Новий пароль має містити щонайменше 12 символів.');
+      if ($neu !== (string) ($_POST['neu2'] ?? '')) throw new RuntimeException('Нові паролі не збігаються.');
+      if (strlen($neu) > 72) throw new RuntimeException('Новий пароль задовгий.');
       php_schreiben(CONFIG_DATEI, ['hash' => password_hash($neu, PASSWORD_DEFAULT), 'start' => false]);
       session_regenerate_id(true);
-      $weiter('Das Passwort wurde geändert.');
+      $weiter('Пароль змінено.');
     }
   } catch (RuntimeException $x) {
     $fehler = $x->getMessage();
   } catch (Throwable $x) {
     error_log('Admin: ' . $x->getMessage());
-    $fehler = 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es noch einmal.';
+    $fehler = 'Сталася помилка. Спробуйте ще раз.';
   }
 }
 
@@ -60,14 +60,14 @@ unset($_SESSION['meldung']);
 $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $csrf = '<input type="hidden" name="csrf" value="' . $e($_SESSION['csrf']) . '">';
 $editor = $angemeldet && empty($config['start']);
-$passwortFormular = '<form method="post" action="/admin/" class="schmal">' . $csrf . '<input type="hidden" name="aktion" value="passwort"><label class="feld"><span>Bisheriges Passwort</span><input type="password" name="alt" autocomplete="current-password" required></label><label class="feld"><span>Neues Passwort (mindestens 12 Zeichen)</span><input type="password" name="neu" minlength="12" maxlength="72" autocomplete="new-password" required></label><label class="feld"><span>Neues Passwort wiederholen</span><input type="password" name="neu2" minlength="12" maxlength="72" autocomplete="new-password" required></label><button>Passwort ändern</button></form>';
+$passwortFormular = '<form method="post" action="/admin/" class="schmal">' . $csrf . '<input type="hidden" name="aktion" value="passwort"><label class="feld"><span>Поточний пароль</span><input type="password" name="alt" autocomplete="current-password" required></label><label class="feld"><span>Новий пароль (щонайменше 12 символів)</span><input type="password" name="neu" minlength="12" maxlength="72" autocomplete="new-password" required></label><label class="feld"><span>Повторіть новий пароль</span><input type="password" name="neu2" minlength="12" maxlength="72" autocomplete="new-password" required></label><button>Змінити пароль</button></form>';
 ?><!doctype html>
-<html lang="de">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Website bearbeiten – Pflegedienst Funk</title>
+<title>Редагування сайту – Pflegedienst Funk</title>
 <link rel="icon" href="/assets/img/favicon-72.png">
 <link rel="stylesheet" href="/admin/admin.css">
 <?php if ($editor): ?>
@@ -80,67 +80,67 @@ $passwortFormular = '<form method="post" action="/admin/" class="schmal">' . $cs
 <?php if ($editor): ?>
 <body class="ed" data-csrf="<?= $e($_SESSION['csrf']) ?>">
 <header class="ed-kopf">
-  <a class="ed-logo" href="/admin/"><img src="/assets/img/logo-funk.png" alt="Pflegedienst Funk" width="132"><span>Website bearbeiten</span></a>
-  <p class="ed-status" id="status" role="status" aria-live="polite">Wird geladen …</p>
+  <a class="ed-logo" href="/admin/"><img src="/assets/img/logo-funk.png" alt="Pflegedienst Funk" width="132"><span>Редагування сайту</span></a>
+  <p class="ed-status" id="status" role="status" aria-live="polite">Завантаження …</p>
   <div class="ed-aktionen">
-    <button type="button" class="ed-knopf ed-knopf--leise" id="verwerfen" disabled>Änderungen verwerfen</button>
-    <button type="button" class="ed-knopf" id="veroeffentlichen" disabled>Veröffentlichen</button>
+    <button type="button" class="ed-knopf ed-knopf--leise" id="verwerfen" disabled>Скасувати зміни</button>
+    <button type="button" class="ed-knopf" id="veroeffentlichen" disabled>Опублікувати</button>
     <details class="ed-menue">
-      <summary aria-label="Weitere Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></summary>
+      <summary aria-label="Інші налаштування"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></summary>
       <div class="ed-menue__liste">
-        <a href="/" target="_blank" rel="noopener">Website in neuem Tab öffnen</a>
-        <button type="button" id="passwort-oeffnen">Passwort ändern</button>
-        <form method="post" action="/admin/"><?= $csrf ?><button name="aktion" value="abmelden">Abmelden</button></form>
+        <a href="/" target="_blank" rel="noopener">Відкрити сайт у новій вкладці</a>
+        <button type="button" id="passwort-oeffnen">Змінити пароль</button>
+        <form method="post" action="/admin/"><?= $csrf ?><button name="aktion" value="abmelden">Вийти</button></form>
       </div>
     </details>
   </div>
 </header>
 <?php if ($meldung || $fehler): ?><p class="ed-hinweis<?= $fehler ? ' ed-hinweis--fehler' : '' ?>" role="status"><?= $e($fehler ?: $meldung) ?></p><?php endif ?>
 <div class="ed-ansicht" id="ansicht">
-  <nav class="ed-nav" id="nav" aria-label="Seiten und Bereiche">
-    <label class="ed-suche"><span class="sr">Texte suchen</span><input type="search" id="suche" placeholder="Text auf der Website suchen …" autocomplete="off"></label>
+  <nav class="ed-nav" id="nav" aria-label="Сторінки й розділи">
+    <label class="ed-suche"><span class="sr">Пошук текстів</span><input type="search" id="suche" placeholder="Пошук тексту на сайті …" autocomplete="off"></label>
     <div id="nav-liste"></div>
   </nav>
   <main class="ed-bearbeiten" id="bearbeiten" tabindex="-1"></main>
-  <section class="ed-vorschau" id="vorschau" aria-label="Vorschau">
+  <section class="ed-vorschau" id="vorschau" aria-label="Попередній перегляд">
     <div class="ed-vorschau__leiste">
-      <p class="ed-vorschau__titel"><strong>Vorschau</strong> <span id="vorschau-pfad"></span></p>
-      <div class="ed-geraete" role="group" aria-label="Ansicht">
-        <button type="button" data-geraet="desktop" aria-pressed="true">Computer</button>
-        <button type="button" data-geraet="handy" aria-pressed="false">Handy</button>
+      <p class="ed-vorschau__titel"><strong>Перегляд</strong> <span id="vorschau-pfad"></span></p>
+      <div class="ed-geraete" role="group" aria-label="Вигляд">
+        <button type="button" data-geraet="desktop" aria-pressed="true">Комп’ютер</button>
+        <button type="button" data-geraet="handy" aria-pressed="false">Телефон</button>
       </div>
-      <button type="button" class="ed-symbol" id="neu-laden" title="Vorschau neu laden" aria-label="Vorschau neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button>
+      <button type="button" class="ed-symbol" id="neu-laden" title="Оновити перегляд" aria-label="Оновити перегляд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button>
     </div>
-    <div class="ed-rahmen" id="rahmen"><iframe id="frame" title="Vorschau der Website"></iframe></div>
-    <p class="ed-vorschau__fuss">Die Vorschau zeigt den Entwurf. Besucher sehen die Änderungen erst nach „Veröffentlichen“. Klicken Sie in der Vorschau auf einen Text oder ein Bild, um ihn links zu bearbeiten.</p>
+    <div class="ed-rahmen" id="rahmen"><iframe id="frame" title="Перегляд сайту"></iframe></div>
+    <p class="ed-vorschau__fuss">Тут видно чернетку. Відвідувачі побачать зміни лише після кнопки «Опублікувати». Клацніть у перегляді на текст або зображення, щоб відредагувати його ліворуч.</p>
   </section>
 </div>
-<div class="ed-umschalter" role="group" aria-label="Ansicht wechseln">
-  <button type="button" data-zeige="bearbeiten" aria-pressed="true">Bearbeiten</button>
-  <button type="button" data-zeige="vorschau" aria-pressed="false">Vorschau</button>
+<div class="ed-umschalter" role="group" aria-label="Перемкнути вигляд">
+  <button type="button" data-zeige="bearbeiten" aria-pressed="true">Редагування</button>
+  <button type="button" data-zeige="vorschau" aria-pressed="false">Перегляд</button>
 </div>
 <dialog class="ed-dialog" id="passwort-dialog">
-  <h2>Passwort ändern</h2>
+  <h2>Зміна пароля</h2>
   <?= $passwortFormular ?>
-  <form method="dialog"><button class="leise">Schließen</button></form>
+  <form method="dialog"><button class="leise">Закрити</button></form>
 </dialog>
-<dialog class="ed-dialog" id="frage"><p id="frage-text"></p><div class="ed-dialog__knoepfe"><button type="button" class="leise" value="nein">Abbrechen</button><button type="button" value="ja" id="frage-ja">OK</button></div></dialog>
+<dialog class="ed-dialog" id="frage"><p id="frage-text"></p><div class="ed-dialog__knoepfe"><button type="button" class="leise" value="nein">Скасувати</button><button type="button" value="ja" id="frage-ja">OK</button></div></dialog>
 <div class="ed-toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 <?php else: ?>
 <body>
-<header class="kopf"><img src="/assets/img/logo-funk.png" alt="Pflegedienst Funk GmbH" width="170"><?php if ($angemeldet): ?><nav><form method="post" action="/admin/"><?= $csrf ?><button class="leise" name="aktion" value="abmelden">Abmelden</button></form></nav><?php endif ?></header>
+<header class="kopf"><img src="/assets/img/logo-funk.png" alt="Pflegedienst Funk GmbH" width="170"><?php if ($angemeldet): ?><nav><form method="post" action="/admin/"><?= $csrf ?><button class="leise" name="aktion" value="abmelden">Вийти</button></form></nav><?php endif ?></header>
 <main>
 <?php if ($meldung): ?><p class="meldung" role="status"><?= $e($meldung) ?></p><?php endif ?>
 <?php if ($fehler): ?><p class="meldung meldung--fehler" role="alert"><?= $e($fehler) ?></p><?php endif ?>
 <?php if (!$config): ?>
-<h1>Admin-Bereich</h1><p>Der Zugang ist noch nicht eingerichtet. Es fehlt die Datei admin/config.php.</p>
+<h1>Адмін-панель</h1><p>Доступ ще не налаштовано: бракує файлу admin/config.php.</p>
 <?php elseif (!$angemeldet): ?>
-<h1>Anmelden</h1>
-<form method="post" action="/admin/" class="schmal"><?= $csrf ?><input type="hidden" name="aktion" value="anmelden"><label class="feld"><span>Passwort</span><input type="password" name="passwort" autocomplete="current-password" required autofocus></label><button>Anmelden</button></form>
+<h1>Вхід</h1>
+<form method="post" action="/admin/" class="schmal"><?= $csrf ?><input type="hidden" name="aktion" value="anmelden"><label class="feld"><span>Пароль</span><input type="password" name="passwort" autocomplete="current-password" required autofocus></label><button>Увійти</button></form>
 <?php else: ?>
-<h1>Willkommen</h1><p class="einleitung">Bitte legen Sie zuerst Ihr eigenes Passwort fest.</p>
-<h2>Passwort festlegen</h2>
+<h1>Ласкаво просимо</h1><p class="einleitung">Спочатку встановіть власний пароль.</p>
+<h2>Встановлення пароля</h2>
 <?= $passwortFormular ?>
 <?php endif ?>
 </main>

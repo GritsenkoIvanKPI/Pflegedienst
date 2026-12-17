@@ -6,17 +6,23 @@ const API = '/admin/api.php';
 const CSRF = document.body.dataset.csrf;
 const DEMO = window.FunkDemo || null; // Vercel-Demo ohne PHP (build/demo/demo.js)
 const GRUPPEN = ['Startseite', 'Leistungen', 'Einsatzgebiete', 'Über uns', 'Ratgeber', 'Karriere', 'Kontakt', 'Rechtliches'];
-const SYMBOLE = { stetho: 'Stethoskop', hands: 'Hände', clipboard: 'Klemmbrett', heart: 'Herz', home: 'Haus', users: 'Personen', bandage: 'Pflaster', pill: 'Tablette', award: 'Auszeichnung', shield: 'Schild', cap: 'Absolventenhut', handshake: 'Handschlag', swap: 'Wechsel', leg: 'Bein', route: 'Route', clock: 'Uhr', calendar: 'Kalender' };
+const SYMBOLE = { stetho: 'Стетоскоп', hands: 'Руки', clipboard: 'Планшет', heart: 'Серце', home: 'Будинок', users: 'Люди', bandage: 'Пластир', pill: 'Таблетка', award: 'Нагорода', shield: 'Щит', cap: 'Академічна шапка', handshake: 'Рукостискання', swap: 'Заміна', leg: 'Нога', route: 'Маршрут', clock: 'Годинник', calendar: 'Календар' };
+/* Інтерфейс українською; тексти сайту лишаються німецькими */
+const GRUPPE_UK = { Startseite: 'Головна', Leistungen: 'Послуги', Einsatzgebiete: 'Міста', 'Über uns': 'Про нас', Ratgeber: 'Блог (Ratgeber)', Karriere: 'Кар’єра', Kontakt: 'Контакти', Rechtliches: 'Юридичні сторінки' };
+const LABEL_UK = { Hauptüberschrift: 'Головний заголовок', Überschrift: 'Заголовок', Zwischenüberschrift: 'Підзаголовок', Text: 'Текст', Listenpunkt: 'Пункт списку', Bezeichnung: 'Назва', Angabe: 'Значення', Bildunterschrift: 'Підпис до фото', Zitat: 'Цитата', Tabellenzelle: 'Клітинка таблиці', Tabellenkopf: 'Заголовок таблиці', Feldbeschriftung: 'Підпис поля форми', Gruppenüberschrift: 'Заголовок групи', Frage: 'Питання', 'Link / Button': 'Посилання / кнопка', Button: 'Кнопка', 'Hervorgehobener Text': 'Виділений текст', 'Kleiner Text': 'Дрібний текст', Kurztext: 'Короткий текст', Datum: 'Дата', Tabellentitel: 'Назва таблиці', Bild: 'Зображення' };
+const label = (l) => (l.endsWith(' (Teil)') ? `${LABEL_UK[l.slice(0, -7)] || l.slice(0, -7)} (частина)` : LABEL_UK[l] || l);
+const ABSCHNITT_UK = { 'Seitenanfang: Titel und Einleitung': 'Початок сторінки: заголовок і вступ', 'Kopfbereich und Menü (auf allen Seiten)': 'Шапка і меню (на всіх сторінках)', 'Menü auf dem Handy (auf allen Seiten)': 'Меню на телефоні (на всіх сторінках)', 'Fußbereich (auf allen Seiten)': 'Підвал сайту (на всіх сторінках)', 'Weitere Elemente (auf allen Seiten)': 'Інші елементи (на всіх сторінках)', 'Weitere Inhalte': 'Інший вміст' };
+const abschnittName = (n) => ABSCHNITT_UK[n] || (n.startsWith('Kontaktbereich: ') ? 'Блок контактів: ' + n.slice(16) : n);
 const KONTAKT = [
-  ['telefon', 'Telefon', 'tel', 'z. B. 05459 5869825'],
-  ['whatsapp', 'WhatsApp-Nummer', 'tel', 'Für den WhatsApp-Knopf. Muss ein Handy- oder WhatsApp-Business-Anschluss sein.'],
-  ['fax', 'Fax', 'tel', ''],
-  ['email', 'E-Mail-Adresse', 'email', ''],
-  ['strasse', 'Straße und Hausnummer', 'text', ''],
-  ['plz', 'Postleitzahl', 'text', '5 Ziffern'],
-  ['ort', 'Ort', 'text', ''],
-  ['von', 'Bürozeit von', 'time', ''],
-  ['bis', 'Bürozeit bis', 'time', ''],
+  ['telefon', 'Телефон', 'tel', 'напр. 05459 5869825'],
+  ['whatsapp', 'Номер WhatsApp', 'tel', 'Для кнопки WhatsApp. Має бути мобільний номер або номер WhatsApp Business.'],
+  ['fax', 'Факс', 'tel', ''],
+  ['email', 'Електронна пошта', 'email', ''],
+  ['strasse', 'Вулиця і номер будинку', 'text', ''],
+  ['plz', 'Поштовий індекс', 'text', '5 цифр'],
+  ['ort', 'Місто', 'text', ''],
+  ['von', 'Офіс працює з', 'time', ''],
+  ['bis', 'Офіс працює до', 'time', ''],
 ];
 const KONTAKT_PRUEF = {
   whatsapp: /^\+?[0-9][0-9 /()-]{5,24}$/, telefon: /^\+?[0-9][0-9 /()-]{5,24}$/, fax: /^\+?[0-9][0-9 /()-]{5,24}$/, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i,
@@ -49,7 +55,8 @@ const klon = (x) => JSON.parse(JSON.stringify(x));
 const dekodieren = (html) => { const t = document.createElement('textarea'); t.innerHTML = html; return t.value; };
 const klartext = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
 const heute = () => new Date().toISOString().slice(0, 10);
-const zahl = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`;
+// українські форми множини: [1 зміна, 2 зміни, 5 змін]
+const zahl = (n, [eins, wenige, viele]) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? eins : a >= 2 && a <= 4 && (b < 12 || b > 14) ? wenige : viele}`; };
 
 function toast(text, fehler = false) {
   const t = $('#toast');
@@ -81,7 +88,7 @@ async function api(aktion, body, istDatei = false) {
   let d = {};
   try { d = await r.json(); } catch { /* leer */ }
   if (d.abgemeldet) { location.href = '/admin/'; throw new Error('abgemeldet'); }
-  if (!r.ok) throw new Error(d.fehler || 'Es ist ein Fehler aufgetreten.');
+  if (!r.ok) throw new Error(d.fehler || 'Сталася помилка.');
   return d;
 }
 
@@ -109,7 +116,7 @@ async function speichern() {
       if (r.entwurf.stellen) E.stellen = r.entwurf.stellen.map((s, i) => ({ ...(E.stellen?.[i] || {}), ...s }));
       if (ansicht.art === 'beitrag') {
         const b = E.beitraege?.[ansicht.index];
-        if (b?.eigen && b.slug) { vorschau(`/ratgeber/${b.slug}/`); const a = $('#beitrag-adresse'); if (a) a.textContent = `Adresse: /ratgeber/${b.slug}/`; }
+        if (b?.eigen && b.slug) { vorschau(`/ratgeber/${b.slug}/`); const a = $('#beitrag-adresse'); if (a) a.textContent = `Адреса: /ratgeber/${b.slug}/`; }
       }
     }
     if (neuLaden) { neuLaden = false; vorschauNeuLaden(); }
@@ -143,7 +150,7 @@ function status() {
   const n = aenderungen();
   const offen = version !== gespeichert || laeuft;
   s.className = 'ed-status' + (offen ? ' ed-status--speichert' : n ? ' ed-status--entwurf' : ' ed-status--live');
-  s.textContent = offen ? 'Wird gespeichert …' : n ? `Gespeichert · ${zahl(n, 'Änderung', 'Änderungen')} noch nicht veröffentlicht` : 'Alles ist veröffentlicht';
+  s.textContent = offen ? 'Зберігається …' : n ? `Збережено · неопублікованих змін: ${n}` : 'Усе опубліковано';
   $('#veroeffentlichen').disabled = offen || !n;
   $('#verwerfen').disabled = offen || !n;
 }
@@ -212,22 +219,22 @@ function navBauen() {
   }, el('span', { text }), extra ? el('small', { text: extra }) : null);
   const gruppe = (titel, offen, ...punkte) => el('details', { class: 'ed-nav__gruppe', open: offen }, el('summary', { text: titel }), ...punkte);
 
-  liste.append(gruppe('Allgemein', true,
-    knopf('Kontaktdaten', { art: 'kontakt' }, 'Telefon, E-Mail, Adresse'),
-    knopf('Auf allen Seiten', { art: 'global' }, 'Kopf, Menü, Kontakt, Fuß'),
+  liste.append(gruppe('Загальне', true,
+    knopf('Контактні дані', { art: 'kontakt' }, 'Телефон, e-mail, адреса'),
+    knopf('На всіх сторінках', { art: 'global' }, 'Шапка, меню, контакти, підвал'),
   ));
-  liste.append(gruppe('Verwalten', true,
-    knopf('Leistungen', { art: 'leistungen' }, 'anzeigen oder ausblenden'),
-    knopf('Ratgeber-Beiträge', { art: 'beitraege' }, 'schreiben, ändern, löschen'),
-    knopf('Stellenangebote', { art: 'stellen' }, 'Karriere-Seite'),
-    el('a', { class: 'ed-nav__punkt', href: '/admin/team.php', onclick: DEMO ? (e) => { e.preventDefault(); toast('Leitung & Team (Fotos hochladen) ist in der Demo nicht verfügbar.'); } : null }, el('span', { text: 'Leitung & Team' }), el('small', { text: 'Fotos und Namen' })),
+  liste.append(gruppe('Керування', true,
+    knopf('Послуги', { art: 'leistungen' }, 'показати або приховати'),
+    knopf('Статті блогу', { art: 'beitraege' }, 'написати, змінити, видалити'),
+    knopf('Вакансії', { art: 'stellen' }, 'сторінка «Karriere»'),
+    el('a', { class: 'ed-nav__punkt', href: '/admin/team.php', onclick: DEMO ? (e) => { e.preventDefault(); toast('«Керівництво і команда» (завантаження фото) у демо недоступне.'); } : null }, el('span', { text: 'Керівництво і команда' }), el('small', { text: 'Фото та імена' })),
   ));
   const aus = new Set((E.leistungen_aus || []).map((s) => `/leistungen/${s}/`));
   for (const g of GRUPPEN) {
     const seiten = F.seiten.filter((s) => s.gruppe === g);
     if (!seiten.length) continue;
-    if (seiten.length === 1 && seiten[0].name === g) { liste.append(el('div', { class: 'ed-nav__einzeln' }, knopf(g, { art: 'seite', pfad: seiten[0].pfad }))); continue; }
-    liste.append(gruppe(g, false, ...seiten.map((s) => knopf(s.name, { art: 'seite', pfad: s.pfad }, aus.has(s.pfad) ? 'ausgeblendet' : ''))));
+    if (seiten.length === 1 && seiten[0].name === g) { liste.append(el('div', { class: 'ed-nav__einzeln' }, knopf(GRUPPE_UK[g] || g, { art: 'seite', pfad: seiten[0].pfad }))); continue; }
+    liste.append(gruppe(GRUPPE_UK[g] || g, false, ...seiten.map((s) => knopf(s.name, { art: 'seite', pfad: s.pfad }, aus.has(s.pfad) ? 'приховано' : ''))));
   }
   navMarkieren();
 }
@@ -252,27 +259,27 @@ function zeigen(z, ohneVerlauf = false) {
   if (!ohneVerlauf) history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(z)));
 }
 const kopf = (titel, text, ...extra) => el('header', { class: 'ed-titel' },
-  el('button', { type: 'button', class: 'ed-titel__nav', onclick: () => document.body.classList.add('nav-offen') }, 'Seiten & Bereiche'),
+  el('button', { type: 'button', class: 'ed-titel__nav', onclick: () => document.body.classList.add('nav-offen') }, 'Сторінки й розділи'),
   el('h1', { text: titel }), text ? el('p', { text }) : null, ...extra);
 
 function seiteAnsicht(main, z) {
   const s = F.seiten.find((x) => x.pfad === z.pfad) || F.seiten[0];
   const aus = (E.leistungen_aus || []).some((x) => s.pfad === `/leistungen/${x}/`);
-  main.append(kopf(s.name, `Adresse: pflegedienst-funk.de${s.pfad} – Abschnitt aufklappen, Text anklicken und ändern. Aufbau und Gestaltung bleiben unverändert.`,
-    aus ? el('p', { class: 'ed-warnung', text: 'Diese Leistung ist ausgeblendet und für Besucher nicht sichtbar.' }) : null));
+  main.append(kopf(s.name === s.gruppe && GRUPPE_UK[s.name] ? GRUPPE_UK[s.name] : s.name, `Адреса: pflegedienst-funk.de${s.pfad} — розгорніть розділ, клацніть по тексту й змініть його. Структура й дизайн не змінюються.`,
+    aus ? el('p', { class: 'ed-warnung', text: 'Цю послугу приховано, відвідувачі її не бачать.' }) : null));
   main.append(googleBox(s));
   s.abschnitte.forEach((a, i) => main.append(abschnitt(a, i === 0)));
   const hinweis = {
-    '/': 'Die Ratgeber-Karten auf der Startseite zeigen automatisch die neuesten Beiträge (unter „Ratgeber-Beiträge“).',
-    '/karriere/': 'Die offenen Stellen bearbeiten Sie unter „Stellenangebote“.',
-    '/ueber-uns/': 'Fotos und Namen der Leitung und des Teams ändern Sie unter „Leitung & Team“.',
-    '/ratgeber/': 'Die Beitragskarten ändern Sie unter „Ratgeber-Beiträge“.',
+    '/': 'Картки блогу на головній автоматично показують найновіші статті (розділ «Статті блогу»).',
+    '/karriere/': 'Відкриті вакансії редагуються в розділі «Вакансії».',
+    '/ueber-uns/': 'Фото та імена керівництва й команди змінюються в розділі «Керівництво і команда».',
+    '/ratgeber/': 'Картки статей змінюються в розділі «Статті блогу».',
   }[s.pfad];
   if (hinweis) main.append(el('p', { class: 'ed-info', text: hinweis }));
   vorschau(s.pfad);
 }
 function globalAnsicht(main) {
-  main.append(kopf('Auf allen Seiten', 'Diese Bereiche erscheinen auf jeder Seite. Eine Änderung hier gilt überall.'));
+  main.append(kopf('На всіх сторінках', 'Ці блоки є на кожній сторінці. Зміна тут діє всюди.'));
   F.global.forEach((a, i) => main.append(abschnitt(a, i === 0)));
   vorschau(vorschauPfad || '/');
 }
@@ -290,7 +297,7 @@ function googleBox(s) {
     const f = el(zeilen ? 'textarea' : 'input', { value: m[n] || std, maxlength: max + 30, rows: zeilen || undefined, class: 'ed-eingabe' });
     if (zeilen) f.value = m[n] || std;
     const zaehler = el('small', { class: 'ed-zaehler' });
-    const z = () => { zaehler.textContent = `${f.value.length} / ${max} Zeichen`; zaehler.classList.toggle('ist-lang', f.value.length > max); };
+    const z = () => { zaehler.textContent = `${f.value.length} / ${max} символів`; zaehler.classList.toggle('ist-lang', f.value.length > max); };
     f.addEventListener('input', () => {
       const v = f.value.trim();
       const neu = { ...(E.meta[s.pfad] || {}) };
@@ -302,12 +309,12 @@ function googleBox(s) {
     return el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: label }), f, zaehler);
   };
   const d = el('details', { class: 'ed-abschnitt ed-abschnitt--google' },
-    el('summary', {}, el('span', { text: 'Angaben für Google' }), el('small', { text: 'Titel und Beschreibung im Suchergebnis' })),
+    el('summary', {}, el('span', { text: 'Дані для Google' }), el('small', { text: 'Заголовок і опис у пошуку' })),
     el('div', { class: 'ed-abschnitt__inhalt' },
       vorschauG,
-      eingabe('titel', 'Seitentitel', stdT, 60),
-      eingabe('beschreibung', 'Beschreibung', stdB, 160, 3),
-      el('p', { class: 'ed-info', text: 'Gut sind etwa 50–60 Zeichen im Titel und 120–160 Zeichen in der Beschreibung. Änderungen wirken bei Google erst nach einigen Tagen.' })));
+      eingabe('titel', 'Заголовок сторінки', stdT, 60),
+      eingabe('beschreibung', 'Опис', stdB, 160, 3),
+      el('p', { class: 'ed-info', text: 'Оптимально: 50–60 символів у заголовку і 120–160 в описі. Пишіть німецькою. У Google зміни з’являються через кілька днів.' })));
   aktual();
   return d;
 }
@@ -315,7 +322,7 @@ function googleBox(s) {
 function abschnitt(a, offen) {
   const anzahl = a.felder.filter((f) => istGeaendert(f)).length;
   const d = el('details', { class: 'ed-abschnitt', open: offen, 'data-abschnitt': a.id, 'data-felder': a.felder.map((f) => f.k).join(',') },
-    el('summary', {}, el('span', { text: a.name }), el('small', { text: zahl(a.felder.length, 'Feld', 'Felder') + (anzahl ? ` · ${anzahl} geändert` : '') })));
+    el('summary', {}, el('span', { text: abschnittName(a.name) }), el('small', { text: zahl(a.felder.length, ['поле', 'поля', 'полів']) + (anzahl ? ` · змінено: ${anzahl}` : '') })));
   const inhalt = el('div', { class: 'ed-abschnitt__inhalt' });
   // Felder erst beim Aufklappen erzeugen (lange Seiten bleiben schnell)
   const fuellen = () => { if (!inhalt.childElementCount) a.felder.forEach((f) => inhalt.append(f.typ === 'bild' ? bildFeld(f) : textFeld(f))); };
@@ -333,16 +340,16 @@ function textFeld(f) {
   const tag = f.tag;
   const box = el('div', {
     class: `ed-text ed-text--${/^h[1-3]$/.test(tag) ? tag : 'normal'}`, contenteditable: 'true', role: 'textbox',
-    'aria-label': f.label, spellcheck: 'true', 'data-k': f.k, html: wert,
+    'aria-label': label(f.label), spellcheck: 'true', lang: 'de', 'data-k': f.k, html: wert,
   });
-  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: 'Original wiederherstellen', hidden: wert === f.std });
+  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: 'Повернути оригінал', hidden: wert === f.std });
   const wrap = el('div', { class: 'ed-feld' + (wert !== f.std ? ' ist-geaendert' : ''), 'data-k': f.k },
     el('div', { class: 'ed-feld__kopf' },
-      el('span', { class: 'ed-feld__label', text: f.label }),
-      f.seiten > 1 ? el('span', { class: 'ed-feld__info', text: `gilt auf ${f.seiten} Seiten` }) : null,
+      el('span', { class: 'ed-feld__label', text: label(f.label) }),
+      f.seiten > 1 ? el('span', { class: 'ed-feld__info', text: `діє на ${zahl(f.seiten, ['сторінці', 'сторінках', 'сторінках'])}` }) : null,
       zurueck),
     box,
-    KONTAKT_MUSTER().some((x) => f.std.includes(x)) ? el('small', { class: 'ed-feld__hinweis', text: 'Enthält Kontaktdaten. Telefon, E-Mail und Adresse ändern Sie am besten zentral unter „Kontaktdaten“.' }) : null);
+    KONTAKT_MUSTER().some((x) => f.std.includes(x)) ? el('small', { class: 'ed-feld__hinweis', text: 'Містить контактні дані. Телефон, e-mail і адресу краще змінювати в одному місці — у розділі «Контактні дані».' }) : null);
   box.addEventListener('input', () => {
     let html = box.innerHTML.replace(/<br>$/, '');
     if (html === f.std) delete E.texte[f.k]; else E.texte[f.k] = html;
@@ -362,11 +369,11 @@ function textFeld(f) {
 }
 
 /* kleine Werkzeugleiste über dem aktiven Textfeld */
-const leiste = el('div', { class: 'ed-werkzeug', role: 'toolbar', 'aria-label': 'Text formatieren', hidden: true },
-  el('button', { type: 'button', 'data-befehl': 'fett', title: 'Fett', html: '<b>F</b>' }),
-  el('button', { type: 'button', 'data-befehl': 'hervor', title: 'Hervorheben (farbig/kursiv)', html: '<em>H</em>' }),
-  el('button', { type: 'button', 'data-befehl': 'link', title: 'Link setzen', text: 'Link' }),
-  el('button', { type: 'button', 'data-befehl': 'ohne', title: 'Formatierung entfernen', text: 'Ohne' }));
+const leiste = el('div', { class: 'ed-werkzeug', role: 'toolbar', 'aria-label': 'Форматування тексту', hidden: true },
+  el('button', { type: 'button', 'data-befehl': 'fett', title: 'Жирний', html: '<b>Ж</b>' }),
+  el('button', { type: 'button', 'data-befehl': 'hervor', title: 'Виділити (кольором/курсивом)', html: '<em>Виділити</em>' }),
+  el('button', { type: 'button', 'data-befehl': 'link', title: 'Додати посилання', text: 'Посилання' }),
+  el('button', { type: 'button', 'data-befehl': 'ohne', title: 'Прибрати форматування', text: 'Очистити' }));
 document.body.append(leiste);
 let aktivBox = null;
 function werkzeug(box, tag) {
@@ -390,7 +397,7 @@ async function formatieren(befehl, box) {
   if (befehl === 'ohne') { document.execCommand('removeFormat'); document.execCommand('unlink'); }
   if (befehl === 'hervor') {
     const sel = getSelection();
-    if (!sel.rangeCount || sel.isCollapsed) { toast('Bitte markieren Sie zuerst den Text, der hervorgehoben werden soll.'); return; }
+    if (!sel.rangeCount || sel.isCollapsed) { toast('Спочатку виділіть текст, який треба підсвітити.'); return; }
     const r = sel.getRangeAt(0);
     const em = document.createElement('em');
     em.append(r.extractContents());
@@ -399,7 +406,7 @@ async function formatieren(befehl, box) {
   }
   if (befehl === 'link') {
     const sel = getSelection();
-    if (!sel.rangeCount || sel.isCollapsed) { toast('Bitte markieren Sie zuerst den Text, der verlinkt werden soll.'); return; }
+    if (!sel.rangeCount || sel.isCollapsed) { toast('Спочатку виділіть текст, який має стати посиланням.'); return; }
     const r = sel.getRangeAt(0).cloneRange();
     const ziel = await linkFragen();
     if (!ziel) return;
@@ -411,12 +418,12 @@ async function formatieren(befehl, box) {
 }
 function linkFragen() {
   const d = el('dialog', { class: 'ed-dialog' },
-    el('h2', { text: 'Link setzen' }),
-    el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Ziel' }),
-      el('input', { class: 'ed-eingabe', list: 'ed-seitenliste', placeholder: '/kontakt/ oder https://…' }),
-      el('small', { class: 'ed-feld__hinweis', text: 'Eine Seite dieser Website (z. B. /kontakt/), eine Internetadresse, tel:05459… oder mailto:…' })),
+    el('h2', { text: 'Додати посилання' }),
+    el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Куди веде' }),
+      el('input', { class: 'ed-eingabe', list: 'ed-seitenliste', placeholder: '/kontakt/ або https://…' }),
+      el('small', { class: 'ed-feld__hinweis', text: 'Сторінка цього сайту (напр. /kontakt/), інтернет-адреса, tel:05459… або mailto:…' })),
     el('datalist', { id: 'ed-seitenliste' }, ...F.seiten.map((s) => el('option', { value: s.pfad, text: s.name }))),
-    el('div', { class: 'ed-dialog__knoepfe' }, el('button', { type: 'button', class: 'leise', value: '' , text: 'Abbrechen' }), el('button', { type: 'button', value: 'ok', text: 'Link setzen' })));
+    el('div', { class: 'ed-dialog__knoepfe' }, el('button', { type: 'button', class: 'leise', value: '', text: 'Скасувати' }), el('button', { type: 'button', value: 'ok', text: 'Додати посилання' })));
   document.body.append(d);
   d.showModal();
   return new Promise((ok) => {
@@ -436,7 +443,7 @@ function linkFragen() {
 async function hochladen(datei) {
   const fd = new FormData();
   fd.append('bild', datei);
-  toast('Bild wird hochgeladen …');
+  toast('Зображення завантажується …');
   return api('bild', fd, true);
 }
 function bildWaehlen(fertig) {
@@ -446,8 +453,8 @@ function bildWaehlen(fertig) {
     const d = i.files[0];
     i.remove();
     if (!d) return;
-    if (d.size > 12 * 1024 * 1024) { toast('Das Bild ist größer als 12 MB.', true); return; }
-    try { const r = await hochladen(d); toast('Bild hochgeladen.'); fertig(r); } catch (e) { toast(e.message, true); }
+    if (d.size > 12 * 1024 * 1024) { toast('Зображення більше за 12 МБ.', true); return; }
+    try { const r = await hochladen(d); toast('Зображення завантажено.'); fertig(r); } catch (e) { toast(e.message, true); }
   });
   i.click();
 }
@@ -455,18 +462,18 @@ function bildFeld(f) {
   const b = () => E.bilder?.[f.k] || {};
   const bild = el('img', { alt: '', src: b().src || f.std, class: 'ed-bild__vorschau' });
   const alt = el('input', { class: 'ed-eingabe', value: b().alt ?? f.alt ?? '', maxlength: 200 });
-  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: 'Original wiederherstellen', hidden: !E.bilder?.[f.k] });
+  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: 'Повернути оригінал', hidden: !E.bilder?.[f.k] });
   const wrap = el('div', { class: 'ed-feld ed-bild' + (E.bilder?.[f.k] ? ' ist-geaendert' : ''), 'data-k': f.k },
     bild,
     el('div', { class: 'ed-bild__text' },
-      el('div', { class: 'ed-feld__kopf' }, el('span', { class: 'ed-feld__label', text: 'Bild' }), f.seiten > 1 ? el('span', { class: 'ed-feld__info', text: `gilt auf ${f.seiten} Seiten` }) : null, zurueck),
-      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Bild ersetzen', onclick: () => bildWaehlen((r) => {
+      el('div', { class: 'ed-feld__kopf' }, el('span', { class: 'ed-feld__label', text: 'Зображення' }), f.seiten > 1 ? el('span', { class: 'ed-feld__info', text: `діє на ${zahl(f.seiten, ['сторінці', 'сторінках', 'сторінках'])}` }) : null, zurueck),
+      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Замінити зображення', onclick: () => bildWaehlen((r) => {
         E.bilder[f.k] = { ...b(), src: r.src, w: r.w, h: r.h };
         bild.src = r.src; aktual(); senden({ typ: 'bild', k: f.k, src: r.src, alt: alt.value }); geaendert();
       }) }),
-      el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Bildbeschreibung' }), alt,
-        el('small', { class: 'ed-feld__hinweis', text: 'Was ist zu sehen? Wichtig für Google und für Menschen, die nicht gut sehen.' })),
-      el('small', { class: 'ed-feld__hinweis', text: `Empfohlen: ein Foto im gleichen Format wie das bisherige${f.w && f.h ? (f.w > f.h * 1.1 ? ' (Querformat)' : f.h > f.w * 1.1 ? ' (Hochformat)' : ' (etwa quadratisch)') : ''}, mindestens 1200 Pixel breit. Personen möglichst mittig, damit nichts abgeschnitten wird.` })));
+      el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Опис зображення (німецькою)' }), alt,
+        el('small', { class: 'ed-feld__hinweis', text: 'Що зображено? Важливо для Google і для людей з поганим зором.' })),
+      el('small', { class: 'ed-feld__hinweis', text: `Рекомендовано: фото того ж формату, що й нинішнє${f.w && f.h ? (f.w > f.h * 1.1 ? ' (горизонтальне)' : f.h > f.w * 1.1 ? ' (вертикальне)' : ' (приблизно квадратне)') : ''}, щонайменше 1200 пікселів завширшки. Людей — ближче до центру, щоб нічого не обрізалося.` })));
   const aktual = () => {
     const n = b();
     if (!n.src && !(n.alt && n.alt !== f.alt)) delete E.bilder[f.k];
@@ -511,12 +518,12 @@ function zuFeld(k) {
 
 /* ---------- Kontaktdaten ---------- */
 function kontaktAnsicht(main) {
-  main.append(kopf('Kontaktdaten', 'Diese Angaben werden auf allen Seiten automatisch ersetzt: im Kopfbereich, im Kontaktbereich, im Fußbereich, auf der Kontaktseite und in den Angaben für Google.'));
+  main.append(kopf('Контактні дані', 'Ці дані автоматично змінюються на всіх сторінках: у шапці, блоці контактів, підвалі, на сторінці «Kontakt» і в даних для Google.'));
   E.kontakt ||= {};
   const box = el('div', { class: 'ed-karte' });
   for (const [n, label, typ, hilfe] of KONTAKT) {
     const f = el('input', { class: 'ed-eingabe', type: typ, value: E.kontakt[n] || STD.kontakt[n], autocomplete: 'off' });
-    const fehler = el('small', { class: 'ed-feld__fehler', hidden: true, text: 'Bitte prüfen Sie diese Angabe. Sie wird erst übernommen, wenn sie gültig ist.' });
+    const fehler = el('small', { class: 'ed-feld__fehler', hidden: true, text: 'Перевірте це значення. Його буде застосовано, лише коли воно правильне.' });
     f.addEventListener('input', () => {
       const v = f.value.trim();
       const ok = KONTAKT_PRUEF[n].test(v);
@@ -527,47 +534,47 @@ function kontaktAnsicht(main) {
     box.append(el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: label }), f, hilfe ? el('small', { class: 'ed-feld__hinweis', text: hilfe }) : null, fehler));
   }
   main.append(box);
-  main.append(el('p', { class: 'ed-info', text: 'Hinweis: Anfragen aus dem Kontakt- und Bewerbungsformular gehen weiterhin an info@pflegedienst-funk.de. Soll sich das ändern, sagen Sie bitte Ihrer Webagentur Bescheid.' }));
+  main.append(el('p', { class: 'ed-info', text: 'Примітка: заявки з контактної форми та форми резюме й надалі надходять на info@pflegedienst-funk.de. Якщо це треба змінити — повідомте веб-агенцію.' }));
   vorschau('/kontakt/');
 }
 
 /* ---------- Leistungen anzeigen/ausblenden ---------- */
 function leistungenAnsicht(main) {
-  main.append(kopf('Leistungen', 'Blenden Sie Leistungen aus, die Sie gerade nicht anbieten. Sie verschwinden dann aus Menü, Übersichten und Verlinkungen; die Seite ist für Besucher nicht mehr erreichbar. Einblenden stellt alles wieder her. Die Texte einer Leistung bearbeiten Sie auf ihrer Seite.'));
+  main.append(kopf('Послуги', 'Приховайте послуги, яких зараз немає. Вони зникнуть з меню, оглядів і посилань, а сторінка стане недоступною для відвідувачів. Увімкнення все повертає. Тексти послуги редагуються на її сторінці.'));
   E.leistungen_aus ||= [];
   const liste = el('ul', { class: 'ed-liste' });
   for (const l of STD.leistungen) {
     const an = !E.leistungen_aus.includes(l.slug);
-    const schalter = el('input', { type: 'checkbox', class: 'ed-schalter', checked: an, 'aria-label': `${l.name} auf der Website zeigen` });
-    const zustand = el('small', { text: an ? 'Wird angezeigt' : 'Ausgeblendet' });
+    const schalter = el('input', { type: 'checkbox', class: 'ed-schalter', checked: an, 'aria-label': `Показувати «${l.name}» на сайті` });
+    const zustand = el('small', { text: an ? 'Показується' : 'Приховано' });
     schalter.addEventListener('change', () => {
       E.leistungen_aus = schalter.checked ? E.leistungen_aus.filter((s) => s !== l.slug) : [...E.leistungen_aus, l.slug];
-      zustand.textContent = schalter.checked ? 'Wird angezeigt' : 'Ausgeblendet';
+      zustand.textContent = schalter.checked ? 'Показується' : 'Приховано';
       geaendert(true); navBauen();
     });
     liste.append(el('li', { class: 'ed-zeile' },
       el('label', { class: 'ed-zeile__haupt' }, schalter, el('span', {}, el('strong', { text: l.name }), zustand)),
-      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Texte bearbeiten', onclick: () => zeigen({ art: 'seite', pfad: `/leistungen/${l.slug}/` }) })));
+      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Редагувати тексти', onclick: () => zeigen({ art: 'seite', pfad: `/leistungen/${l.slug}/` }) })));
   }
   main.append(liste);
-  main.append(el('p', { class: 'ed-info', text: 'Preise und Kostenangaben stehen als Text auf den Leistungsseiten (Abschnitt „Wer bezahlt …?“) und lassen sich dort ändern.' }));
+  main.append(el('p', { class: 'ed-info', text: 'Ціни та вартість вказані текстом на сторінках послуг (розділ «Wer bezahlt …?») і змінюються там.' }));
   vorschau('/leistungen/');
 }
 
 /* ---------- Stellenangebote ---------- */
 function stellenAnsicht(main) {
   E.stellen ||= klon(STD.stellen);
-  main.append(kopf('Stellenangebote', 'Die Stellen erscheinen auf der Seite „Karriere“, im Bewerbungsformular und bei Google Jobs.',
-    el('button', { type: 'button', class: 'ed-knopf', text: 'Neue Stelle hinzufügen', onclick: () => {
+  main.append(kopf('Вакансії', 'Вакансії показуються на сторінці «Karriere», у формі резюме та в Google Jobs. Тексти вакансій пишіть німецькою.',
+    el('button', { type: 'button', class: 'ed-knopf', text: 'Додати вакансію', onclick: () => {
       E.stellen.push({ title: 'Neue Stelle (m/w/d)', category: 'Pflege', icon: 'heart', text: '', requirement: '', time: 'Voll- oder Teilzeit', place: 'Hörstel und Umgebung', datum: heute() });
       geaendert(true); zeigen(ansicht); const l = $$('.ed-eintrag'); const d = l[l.length - 1]; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); }
     } })));
-  if (!E.stellen.length) main.append(el('p', { class: 'ed-info', text: 'Zurzeit sind keine Stellen ausgeschrieben. Auf der Karriere-Seite steht dann ein Hinweis auf die Initiativbewerbung.' }));
+  if (!E.stellen.length) main.append(el('p', { class: 'ed-info', text: 'Зараз відкритих вакансій немає. На сторінці «Karriere» тоді показується пропозиція надіслати ініціативне резюме.' }));
   E.stellen.forEach((s, i) => {
     const feld = (n, label, max, zeilen, hilfe) => {
       const f = el(zeilen ? 'textarea' : 'input', { class: 'ed-eingabe', maxlength: max, rows: zeilen || undefined });
       f.value = s[n] || '';
-      f.addEventListener('input', () => { s[n] = f.value; if (n === 'title') d.querySelector('summary strong').textContent = f.value || 'Ohne Titel'; geaendert(true); });
+      f.addEventListener('input', () => { s[n] = f.value; if (n === 'title') d.querySelector('summary strong').textContent = f.value || 'Без назви'; geaendert(true); });
       return el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: label }), f, hilfe ? el('small', { class: 'ed-feld__hinweis', text: hilfe }) : null);
     };
     const symbol = el('select', { class: 'ed-eingabe' }, ...Object.entries(SYMBOLE).map(([k, v]) => el('option', { value: k, text: v, selected: s.icon === k })));
@@ -575,19 +582,19 @@ function stellenAnsicht(main) {
     const datum = el('input', { type: 'date', class: 'ed-eingabe', value: s.datum || heute() });
     datum.addEventListener('change', () => { s.datum = datum.value; geaendert(true); });
     const d = el('details', { class: 'ed-eintrag' },
-      el('summary', {}, el('strong', { text: s.title || 'Ohne Titel' }), el('small', { text: s.category || '' })),
+      el('summary', {}, el('strong', { text: s.title || 'Без назви' }), el('small', { text: s.category || '' })),
       el('div', { class: 'ed-eintrag__inhalt' },
-        feld('title', 'Bezeichnung der Stelle', 100, 0, 'z. B. Pflegefachfrau / Pflegefachmann (m/w/d)'),
-        el('div', { class: 'ed-reihe' }, feld('category', 'Bereich', 40), el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Symbol' }), symbol)),
-        feld('text', 'Beschreibung', 600, 4),
-        feld('requirement', 'Voraussetzung', 160, 0, 'z. B. Examen als Pflegefachfrau / Pflegefachmann'),
-        el('div', { class: 'ed-reihe' }, feld('time', 'Arbeitszeit', 80), feld('place', 'Einsatzort', 120)),
-        el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Ausgeschrieben seit' }), datum),
+        feld('title', 'Назва посади', 100, 0, 'напр. Pflegefachfrau / Pflegefachmann (m/w/d)'),
+        el('div', { class: 'ed-reihe' }, feld('category', 'Напрям', 40), el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Значок' }), symbol)),
+        feld('text', 'Опис', 600, 4),
+        feld('requirement', 'Вимоги', 160, 0, 'напр. Examen als Pflegefachfrau / Pflegefachmann'),
+        el('div', { class: 'ed-reihe' }, feld('time', 'Графік роботи', 80), feld('place', 'Місце роботи', 120)),
+        el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Опубліковано з' }), datum),
         el('div', { class: 'ed-knoepfe' },
-          el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Nach oben', disabled: i === 0, onclick: () => { [E.stellen[i - 1], E.stellen[i]] = [E.stellen[i], E.stellen[i - 1]]; geaendert(true); zeigen(ansicht); } }),
-          el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Nach unten', disabled: i === E.stellen.length - 1, onclick: () => { [E.stellen[i + 1], E.stellen[i]] = [E.stellen[i], E.stellen[i + 1]]; geaendert(true); zeigen(ansicht); } }),
-          el('button', { type: 'button', class: 'ed-knopf ed-knopf--gefahr ed-knopf--klein', text: 'Stelle löschen', onclick: async () => {
-            if (!(await frage(`Die Stelle „${s.title}“ wirklich löschen?`, 'Löschen'))) return;
+          el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Вище', disabled: i === 0, onclick: () => { [E.stellen[i - 1], E.stellen[i]] = [E.stellen[i], E.stellen[i - 1]]; geaendert(true); zeigen(ansicht); } }),
+          el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Нижче', disabled: i === E.stellen.length - 1, onclick: () => { [E.stellen[i + 1], E.stellen[i]] = [E.stellen[i], E.stellen[i + 1]]; geaendert(true); zeigen(ansicht); } }),
+          el('button', { type: 'button', class: 'ed-knopf ed-knopf--gefahr ed-knopf--klein', text: 'Видалити вакансію', onclick: async () => {
+            if (!(await frage(`Справді видалити вакансію «${s.title}»?`, 'Видалити'))) return;
             E.stellen.splice(i, 1); geaendert(true); zeigen(ansicht);
           } }))));
     main.append(d);
@@ -598,8 +605,8 @@ function stellenAnsicht(main) {
 /* ---------- Ratgeber-Beiträge ---------- */
 function beitraegeAnsicht(main) {
   E.beitraege ||= klon(STD.beitraege);
-  main.append(kopf('Ratgeber-Beiträge', 'Neue Beiträge erscheinen automatisch auf der Ratgeber-Seite und als neueste auf der Startseite.',
-    el('button', { type: 'button', class: 'ed-knopf', text: 'Neuen Beitrag schreiben', onclick: () => {
+  main.append(kopf('Статті блогу', 'Нові статті автоматично з’являються на сторінці «Ratgeber» і як найновіші на головній. Статті пишіть німецькою.',
+    el('button', { type: 'button', class: 'ed-knopf', text: 'Написати нову статтю', onclick: () => {
       E.beitraege.unshift({ eigen: true, slug: '', aus: true, datum: heute(), tag: 'Ratgeber', title: '', short: '', beschreibung: '', einleitung: '', text: '<h2>Zwischenüberschrift</h2><p>Ihr Text …</p>', bild: {}, alt: '' });
       geaendert(true);
       zeigen({ art: 'beitrag', index: 0 });
@@ -607,21 +614,21 @@ function beitraegeAnsicht(main) {
   const liste = el('ul', { class: 'ed-liste' });
   const sichtbar = (b) => !b.aus;
   E.beitraege.forEach((b, i) => {
-    const schalter = el('input', { type: 'checkbox', class: 'ed-schalter', checked: sichtbar(b), 'aria-label': 'Auf der Website zeigen' });
-    const zustand = el('small', { text: (b.eigen ? 'Eigener Beitrag' : 'Mitgeliefert') + ' · ' + (sichtbar(b) ? 'sichtbar' : 'ausgeblendet') });
-    schalter.addEventListener('change', () => { b.aus = !schalter.checked; if (!b.aus) delete b.aus; zustand.textContent = (b.eigen ? 'Eigener Beitrag' : 'Mitgeliefert') + ' · ' + (schalter.checked ? 'sichtbar' : 'ausgeblendet'); geaendert(true); });
+    const schalter = el('input', { type: 'checkbox', class: 'ed-schalter', checked: sichtbar(b), 'aria-label': 'Показувати на сайті' });
+    const zustand = el('small', { text: (b.eigen ? 'Власна стаття' : 'Стаття з комплекту сайту') + ' · ' + (sichtbar(b) ? 'показується' : 'приховано') });
+    schalter.addEventListener('change', () => { b.aus = !schalter.checked; if (!b.aus) delete b.aus; zustand.textContent = (b.eigen ? 'Власна стаття' : 'Стаття з комплекту сайту') + ' · ' + (schalter.checked ? 'показується' : 'приховано'); geaendert(true); });
     liste.append(el('li', { class: 'ed-zeile' },
-      el('label', { class: 'ed-zeile__haupt' }, schalter, el('span', {}, el('strong', { text: klartext(b.title || '') || 'Ohne Titel' }), zustand)),
+      el('label', { class: 'ed-zeile__haupt' }, schalter, el('span', {}, el('strong', { text: klartext(b.title || '') || 'Без назви' }), zustand)),
       el('div', { class: 'ed-knoepfe' },
-        el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Bearbeiten', onclick: () => zeigen({ art: 'beitrag', index: i }) }),
-        el('button', { type: 'button', class: 'ed-knopf ed-knopf--gefahr ed-knopf--klein', text: 'Löschen', onclick: async () => {
-          if (!(await frage(`Den Beitrag „${klartext(b.title || '') || 'Ohne Titel'}“ wirklich löschen?${b.eigen ? '' : ' Mitgelieferte Beiträge lassen sich über „Gelöschte Beiträge wiederherstellen“ zurückholen.'}`, 'Löschen'))) return;
+        el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: 'Редагувати', onclick: () => zeigen({ art: 'beitrag', index: i }) }),
+        el('button', { type: 'button', class: 'ed-knopf ed-knopf--gefahr ed-knopf--klein', text: 'Видалити', onclick: async () => {
+          if (!(await frage(`Справді видалити статтю «${klartext(b.title || '') || 'Без назви'}»?${b.eigen ? '' : ' Статті з комплекту сайту можна повернути кнопкою «Відновити видалені статті».'}`, 'Видалити'))) return;
           E.beitraege.splice(i, 1); geaendert(true); zeigen(ansicht);
         } }))));
   });
   main.append(liste);
   const fehlend = STD.beitraege.filter((s) => !E.beitraege.some((b) => b.slug === s.slug));
-  if (fehlend.length) main.append(el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise', text: 'Gelöschte Beiträge wiederherstellen', onclick: () => { E.beitraege.push(...klon(fehlend)); geaendert(true); zeigen(ansicht); } }));
+  if (fehlend.length) main.append(el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise', text: 'Відновити видалені статті', onclick: () => { E.beitraege.push(...klon(fehlend)); geaendert(true); zeigen(ansicht); } }));
   vorschau('/ratgeber/');
 }
 
@@ -630,7 +637,7 @@ function beitragAnsicht(main, z) {
   if (z.slug) z.index = E.beitraege.findIndex((x) => x.slug === z.slug);
   const b = E.beitraege[z.index];
   if (!b) { zeigen({ art: 'beitraege' }); return; }
-  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: '← Alle Beiträge', onclick: () => zeigen({ art: 'beitraege' }) });
+  const zurueck = el('button', { type: 'button', class: 'ed-klein', text: '← Усі статті', onclick: () => zeigen({ art: 'beitraege' }) });
   const feld = (n, label, max, zeilen, hilfe, plain = true) => {
     const f = el(zeilen ? 'textarea' : 'input', { class: 'ed-eingabe', maxlength: max, rows: zeilen || undefined });
     f.value = plain && !b.eigen ? dekodieren(b[n] || '') : (b[n] || '');
@@ -639,45 +646,45 @@ function beitragAnsicht(main, z) {
   };
   const sichtbar = el('input', { type: 'checkbox', class: 'ed-schalter', checked: !b.aus });
   sichtbar.addEventListener('change', () => { b.aus = !sichtbar.checked; geaendert(true); });
-  const schalter = el('label', { class: 'ed-zeile__haupt ed-karte' }, sichtbar, el('span', {}, el('strong', { text: 'Auf der Website zeigen' }), el('small', { text: 'Ausgeschaltet bleibt der Beitrag unsichtbar, z. B. solange Sie noch daran schreiben.' })));
+  const schalter = el('label', { class: 'ed-zeile__haupt ed-karte' }, sichtbar, el('span', {}, el('strong', { text: 'Показувати на сайті' }), el('small', { text: 'Якщо вимкнено, стаття невидима — наприклад, поки ви ще її пишете.' })));
 
   if (!b.eigen) {
-    main.append(kopf('Beitrag: ' + klartext(b.title), 'Hier ändern Sie die Karte in den Übersichten. Den Beitrag selbst bearbeiten Sie wie jede andere Seite.', zurueck));
+    main.append(kopf('Стаття: ' + klartext(b.title), 'Тут змінюється картка статті в оглядах. Сам текст статті редагується як будь-яка інша сторінка.', zurueck));
     main.append(schalter,
-      el('div', { class: 'ed-karte' }, feld('tag', 'Kategorie', 60), feld('title', 'Titel', 160, 2), feld('short', 'Kurztext auf der Karte', 300, 3)),
-      el('button', { type: 'button', class: 'ed-knopf', text: 'Text des Beitrags bearbeiten', onclick: () => zeigen({ art: 'seite', pfad: `/ratgeber/${b.slug}/` }) }));
+      el('div', { class: 'ed-karte' }, feld('tag', 'Категорія', 60), feld('title', 'Заголовок', 160, 2), feld('short', 'Короткий текст на картці', 300, 3)),
+      el('button', { type: 'button', class: 'ed-knopf', text: 'Редагувати текст статті', onclick: () => zeigen({ art: 'seite', pfad: `/ratgeber/${b.slug}/` }) }));
     vorschau('/ratgeber/');
     return;
   }
-  main.append(kopf(klartext(b.title) || 'Neuer Beitrag', '', el('p', { id: 'beitrag-adresse', text: b.slug ? `Adresse: /ratgeber/${b.slug}/` : 'Die Adresse wird aus dem Titel erzeugt.' }), zurueck));
-  const titel = feld('title', 'Titel', 160, 2, 'Kurz und klar, z. B. „Pflegegeld beantragen: So geht es“.');
-  titel.querySelector('textarea').addEventListener('input', (e) => { $('.ed-titel h1').textContent = e.target.value || 'Neuer Beitrag'; });
+  main.append(kopf(klartext(b.title) || 'Нова стаття', '', el('p', { id: 'beitrag-adresse', text: b.slug ? `Адреса: /ratgeber/${b.slug}/` : 'Адреса створюється із заголовка.' }), zurueck));
+  const titel = feld('title', 'Заголовок', 160, 2, 'Коротко і зрозуміло, напр. «Pflegegeld beantragen: So geht es».');
+  titel.querySelector('textarea').addEventListener('input', (e) => { $('.ed-titel h1').textContent = e.target.value || 'Нова стаття'; });
   const datum = el('input', { type: 'date', class: 'ed-eingabe', value: b.datum || heute() });
   datum.addEventListener('change', () => { b.datum = datum.value; geaendert(true); });
   const kategorien = [...new Set(E.beitraege.map((x) => dekodieren(x.tag || '')).filter(Boolean))];
-  const kat = feld('tag', 'Kategorie', 60);
+  const kat = feld('tag', 'Категорія', 60);
   kat.querySelector('input').setAttribute('list', 'ed-kategorien');
 
   // Titelbild
   const bildVorschau = el('img', { class: 'ed-bild__vorschau', alt: '', src: b.bild?.src || '/assets/img/og-image.jpg' });
   const bild = el('div', { class: 'ed-feld ed-bild' }, bildVorschau,
     el('div', { class: 'ed-bild__text' },
-      el('span', { class: 'ed-feld__label', text: 'Titelbild' }),
-      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: b.bild?.src ? 'Bild ersetzen' : 'Bild hochladen', onclick: () => bildWaehlen((r) => { b.bild = { src: r.src, w: r.w, h: r.h }; bildVorschau.src = r.src; geaendert(true); }) }),
-      feld('alt', 'Bildbeschreibung', 200, 0, 'Was ist zu sehen? Wichtig für Google und für Menschen, die nicht gut sehen.')));
+      el('span', { class: 'ed-feld__label', text: 'Головне фото' }),
+      el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: b.bild?.src ? 'Замінити зображення' : 'Завантажити зображення', onclick: () => bildWaehlen((r) => { b.bild = { src: r.src, w: r.w, h: r.h }; bildVorschau.src = r.src; geaendert(true); }) }),
+      feld('alt', 'Опис зображення (німецькою)', 200, 0, 'Що зображено? Важливо для Google і для людей з поганим зором.')));
 
   // Text mit einfachen Formaten
-  const text = el('div', { class: 'ed-text ed-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Text des Beitrags', html: b.text || '<p></p>' });
+  const text = el('div', { class: 'ed-text ed-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Текст статті', lang: 'de', html: b.text || '<p></p>' });
   const knopf = (label, titel2, fn) => el('button', { type: 'button', title: titel2, html: label, onmousedown: (e) => e.preventDefault(), onclick: fn });
-  const rich = el('div', { class: 'ed-rich__leiste', role: 'toolbar', 'aria-label': 'Text formatieren' },
-    knopf('Absatz', 'Normaler Absatz', () => { document.execCommand('formatBlock', false, 'p'); text.dispatchEvent(new Event('input')); }),
-    knopf('Überschrift', 'Zwischenüberschrift (erscheint im Inhaltsverzeichnis)', () => { document.execCommand('formatBlock', false, 'h2'); text.dispatchEvent(new Event('input')); }),
-    knopf('Unterüberschrift', 'Kleinere Überschrift', () => { document.execCommand('formatBlock', false, 'h3'); text.dispatchEvent(new Event('input')); }),
-    knopf('<b>F</b>', 'Fett', () => { document.execCommand('bold'); text.dispatchEvent(new Event('input')); }),
-    knopf('Liste', 'Aufzählung', () => { document.execCommand('insertUnorderedList'); text.dispatchEvent(new Event('input')); }),
-    knopf('1. Liste', 'Nummerierte Liste', () => { document.execCommand('insertOrderedList'); text.dispatchEvent(new Event('input')); }),
-    knopf('Link', 'Link setzen', () => formatieren('link', text)),
-    knopf('Ohne', 'Formatierung entfernen', () => formatieren('ohne', text)));
+  const rich = el('div', { class: 'ed-rich__leiste', role: 'toolbar', 'aria-label': 'Форматування тексту' },
+    knopf('Абзац', 'Звичайний абзац', () => { document.execCommand('formatBlock', false, 'p'); text.dispatchEvent(new Event('input')); }),
+    knopf('Заголовок', 'Підзаголовок (потрапляє до змісту)', () => { document.execCommand('formatBlock', false, 'h2'); text.dispatchEvent(new Event('input')); }),
+    knopf('Малий заголовок', 'Менший заголовок', () => { document.execCommand('formatBlock', false, 'h3'); text.dispatchEvent(new Event('input')); }),
+    knopf('<b>Ж</b>', 'Жирний', () => { document.execCommand('bold'); text.dispatchEvent(new Event('input')); }),
+    knopf('Список', 'Маркований список', () => { document.execCommand('insertUnorderedList'); text.dispatchEvent(new Event('input')); }),
+    knopf('1. Список', 'Нумерований список', () => { document.execCommand('insertOrderedList'); text.dispatchEvent(new Event('input')); }),
+    knopf('Посилання', 'Додати посилання', () => formatieren('link', text)),
+    knopf('Очистити', 'Прибрати форматування', () => formatieren('ohne', text)));
   text.addEventListener('focus', () => { document.execCommand('defaultParagraphSeparator', false, 'p'); werkzeug(null); });
   text.addEventListener('input', () => { b.text = text.innerHTML; geaendert(true); });
   text.addEventListener('paste', (e) => {
@@ -690,21 +697,21 @@ function beitragAnsicht(main, z) {
   main.append(schalter,
     el('div', { class: 'ed-karte' },
       titel,
-      el('div', { class: 'ed-reihe' }, kat, el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Datum' }), datum)),
+      el('div', { class: 'ed-reihe' }, kat, el('label', { class: 'ed-feld' }, el('span', { class: 'ed-feld__label', text: 'Дата' }), datum)),
       el('datalist', { id: 'ed-kategorien' }, ...kategorien.map((k) => el('option', { value: k }))),
-      feld('short', 'Kurztext auf der Karte', 300, 3, 'Ein bis zwei Sätze, die neugierig machen.'),
-      feld('einleitung', 'Einleitung', 800, 4, 'Steht groß unter dem Titel.')),
+      feld('short', 'Короткий текст на картці', 300, 3, 'Одне-два речення, що зацікавлюють.'),
+      feld('einleitung', 'Вступ', 800, 4, 'Великим шрифтом під заголовком.')),
     el('div', { class: 'ed-karte' }, bild),
-    el('div', { class: 'ed-karte' }, el('span', { class: 'ed-feld__label', text: 'Text' }),
-      el('small', { class: 'ed-feld__hinweis', text: 'Mit „Überschrift“ gliedern Sie den Text. Jede Überschrift erscheint automatisch im Inhaltsverzeichnis.' }), rich, text),
-    el('div', { class: 'ed-karte' }, feld('beschreibung', 'Beschreibung für Google', 220, 3, 'Etwa 120–160 Zeichen. Leer gelassen wird der Kurztext verwendet.')));
+    el('div', { class: 'ed-karte' }, el('span', { class: 'ed-feld__label', text: 'Текст' }),
+      el('small', { class: 'ed-feld__hinweis', text: 'Кнопкою «Заголовок» ділите текст на частини. Кожен заголовок автоматично потрапляє до змісту.' }), rich, text),
+    el('div', { class: 'ed-karte' }, feld('beschreibung', 'Опис для Google', 220, 3, 'Приблизно 120–160 символів. Якщо порожньо — береться короткий текст.')));
   vorschau(b.slug ? `/ratgeber/${b.slug}/` : '/ratgeber/');
 }
 
 /* ---------- Suche ---------- */
 function sucheAnsicht(main, z) {
   const q = z.q.toLowerCase();
-  main.append(kopf(`Suche: „${z.q}“`, ''));
+  main.append(kopf(`Пошук: «${z.q}»`, ''));
   const treffer = [];
   for (const [k, info] of FELD) {
     if (info.feld.typ !== 'text') continue;
@@ -712,13 +719,13 @@ function sucheAnsicht(main, z) {
     if (t.toLowerCase().includes(q)) treffer.push({ k, info, t });
     if (treffer.length >= 60) break;
   }
-  if (!treffer.length) main.append(el('p', { class: 'ed-info', text: 'Kein Text gefunden. Versuchen Sie ein kürzeres Suchwort.' }));
+  if (!treffer.length) main.append(el('p', { class: 'ed-info', text: 'Нічого не знайдено. Спробуйте коротше слово (тексти сайту — німецькою).' }));
   const liste = el('ul', { class: 'ed-liste' });
   for (const { k, info, t } of treffer) {
     const i = t.toLowerCase().indexOf(q);
     const stueck = (i > 40 ? '… ' : '') + t.slice(Math.max(0, i - 40), i + q.length + 60) + (t.length > i + q.length + 60 ? ' …' : '');
     liste.append(el('li', {}, el('button', { type: 'button', class: 'ed-treffer', onclick: () => { $('#suche').value = ''; zeigen(info.global ? { art: 'global' } : { art: 'seite', pfad: info.pfad }); zuFeld(k); } },
-      el('small', { text: `${info.seite} › ${info.name}` }), el('span', { text: stueck }))));
+      el('small', { text: `${info.seite} › ${abschnittName(info.name)}` }), el('span', { text: stueck }))));
   }
   main.append(liste);
 }
@@ -731,7 +738,7 @@ $('#suche').addEventListener('input', (e) => {
 /* ---------- Veröffentlichen / Verwerfen ---------- */
 $('#veroeffentlichen').addEventListener('click', async () => {
   const n = aenderungen();
-  if (!(await frage(`${zahl(n, 'Änderung', 'Änderungen')} jetzt auf der Website veröffentlichen?`, 'Veröffentlichen'))) return;
+  if (!(await frage(`Опублікувати на сайті зараз (${zahl(n, ['зміна', 'зміни', 'змін'])})?`, 'Опублікувати'))) return;
   try {
     const r = await api('veroeffentlichen', {});
     LIVE = klon(SERVER);
@@ -740,11 +747,11 @@ $('#veroeffentlichen').addEventListener('click', async () => {
   } catch (e) { toast(e.message, true); }
 });
 $('#verwerfen').addEventListener('click', async () => {
-  if (!(await frage('Alle Änderungen seit der letzten Veröffentlichung verwerfen? Das lässt sich nicht rückgängig machen.', 'Verwerfen'))) return;
+  if (!(await frage('Скасувати всі зміни з моменту останньої публікації? Цю дію не можна відмінити.', 'Скасувати зміни'))) return;
   try {
     const r = await api('verwerfen', {});
     E = normal(r.entwurf); SERVER = klon(r.entwurf); LIVE = klon(r.entwurf);
-    toast('Die Änderungen wurden verworfen.');
+    toast('Зміни скасовано.');
     navBauen(); zeigen(ansicht); vorschauNeuLaden(); status();
   } catch (e) { toast(e.message, true); }
 });
@@ -753,7 +760,7 @@ $('#verwerfen').addEventListener('click', async () => {
 $('#passwort-oeffnen')?.addEventListener('click', () => { $('.ed-menue').open = false; $('#passwort-dialog').showModal(); });
 $('#demo-zuruecksetzen')?.addEventListener('click', async () => {
   $('.ed-menue').open = false;
-  if (!(await frage('Alle Änderungen der Demo in diesem Browser löschen und mit der Originalseite neu beginnen?', 'Zurücksetzen'))) return;
+  if (!(await frage('Видалити всі зміни демо в цьому браузері й почати з оригінального сайту?', 'Скинути'))) return;
   DEMO.zuruecksetzen(); version = gespeichert; location.reload();
 });
 $$('[data-zeige]').forEach((b) => b.addEventListener('click', () => {
@@ -777,7 +784,7 @@ function normal(d) {
     const z = await api('zustand');
     F = z.felder; STD = z.standard; E = normal(z.entwurf); SERVER = klon(z.entwurf || {}); LIVE = klon(z.live || {});
     for (const s of F.seiten) for (const a of s.abschnitte) for (const f of a.felder) if (!FELD.has(f.k)) FELD.set(f.k, { feld: f, pfad: s.pfad, seite: s.name, abschnitt: a.id, name: a.name, global: false });
-    for (const a of F.global) for (const f of a.felder) FELD.set(f.k, { feld: f, pfad: null, seite: 'Auf allen Seiten', abschnitt: a.id, name: a.name, global: true });
+    for (const a of F.global) for (const f of a.felder) FELD.set(f.k, { feld: f, pfad: null, seite: 'На всіх сторінках', abschnitt: a.id, name: a.name, global: true });
     navBauen();
     let z0 = { art: 'seite', pfad: '/' };
     try { if (location.hash.length > 1) z0 = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch { /* Standard */ }

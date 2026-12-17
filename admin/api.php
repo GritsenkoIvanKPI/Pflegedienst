@@ -20,10 +20,10 @@ function antwort(array $d, int $status = 200): never {
   exit;
 }
 function json_schreiben(string $datei, array $d): void {
-  if (!is_dir(dirname($datei)) && !@mkdir(dirname($datei), 0755, true)) throw new RuntimeException('Der Ordner „inhalte“ ist nicht beschreibbar.');
+  if (!is_dir(dirname($datei)) && !@mkdir(dirname($datei), 0755, true)) throw new RuntimeException('Немає права запису в папку «inhalte».');
   $tmp = $datei . '.' . bin2hex(random_bytes(4)) . '.tmp';
   $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-  if ($json === false || file_put_contents($tmp, $json, LOCK_EX) === false || !rename($tmp, $datei)) throw new RuntimeException('Die Änderungen konnten nicht gespeichert werden.');
+  if ($json === false || file_put_contents($tmp, $json, LOCK_EX) === false || !rename($tmp, $datei)) throw new RuntimeException('Не вдалося зберегти зміни.');
 }
 function cache_leeren(): void {
   foreach (glob(CMS_CACHE . '/*.html') ?: [] as $f) @unlink($f);
@@ -175,7 +175,7 @@ function entwurf_bereinigen(array $e): array {
 
 /* ---------- Anfragen ---------- */
 $config = config();
-if (!$config || empty($_SESSION['ok'])) antwort(['fehler' => 'Bitte melden Sie sich erneut an.', 'abgemeldet' => true], 401);
+if (!$config || empty($_SESSION['ok'])) antwort(['fehler' => 'Увійдіть, будь ласка, знову.', 'abgemeldet' => true], 401);
 $aktion = (string) ($_GET['aktion'] ?? '');
 
 try {
@@ -193,25 +193,25 @@ try {
       'team'     => is_file(TEAM_DATEI),
     ]);
   }
-  if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_ok()) antwort(['fehler' => 'Die Sitzung ist abgelaufen. Bitte laden Sie die Seite neu.'], 403);
+  if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_ok()) antwort(['fehler' => 'Сесія завершилася. Оновіть сторінку.'], 403);
 
   if ($aktion === 'speichern') {
     $e = json_decode((string) file_get_contents('php://input'), true);
-    if (!is_array($e)) throw new RuntimeException('Ungültige Daten.');
+    if (!is_array($e)) throw new RuntimeException('Некоректні дані.');
     $r = entwurf_bereinigen($e);
     $r['_stand'] = bin2hex(random_bytes(6));
     json_schreiben(CMS_ENTWURF, $r);
     antwort(['ok' => true, 'entwurf' => $r]);
   }
   if ($aktion === 'bild') {
-    if (empty($_FILES['bild'])) throw new RuntimeException(empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0 ? 'Das Bild ist zu groß.' : 'Bitte wählen Sie ein Bild aus.');
+    if (empty($_FILES['bild'])) throw new RuntimeException(empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0 ? 'Зображення завелике.' : 'Виберіть зображення.');
     $src = foto_speichern($_FILES['bild'], CMS_BILDER, '/inhalte/bilder', 2000);
     [$w, $hh] = @getimagesize(CMS_INHALTE . substr($src, 8)) ?: [0, 0];
     antwort(['ok' => true, 'src' => $src, 'w' => $w, 'h' => $hh]);
   }
   if ($aktion === 'veroeffentlichen') {
     $e = cms_lesen(CMS_ENTWURF);
-    if (!is_array($e)) antwort(['ok' => true, 'meldung' => 'Es gibt keine neuen Änderungen.']);
+    if (!is_array($e)) antwort(['ok' => true, 'meldung' => 'Нових змін немає.']);
     if (is_file(CMS_LIVE)) {
       if (!is_dir(CMS_VERSIONEN)) @mkdir(CMS_VERSIONEN, 0755, true);
       @copy(CMS_LIVE, CMS_VERSIONEN . '/' . date('Y-m-d-His') . '.json');
@@ -222,19 +222,19 @@ try {
     json_schreiben(CMS_LIVE, $e);
     cache_leeren();
     bilder_aufraeumen();
-    antwort(['ok' => true, 'meldung' => 'Veröffentlicht. Die Änderungen sind jetzt auf der Website sichtbar.']);
+    antwort(['ok' => true, 'meldung' => 'Опубліковано. Зміни вже видно на сайті.']);
   }
   if ($aktion === 'verwerfen') {
     $live = cms_lesen(CMS_LIVE, []);
     json_schreiben(CMS_ENTWURF, $live ?: ['_stand' => '']);
     antwort(['ok' => true, 'entwurf' => $live]);
   }
-  antwort(['fehler' => 'Unbekannte Aktion.'], 400);
+  antwort(['fehler' => 'Невідома дія.'], 400);
 } catch (RuntimeException $x) {
   antwort(['fehler' => $x->getMessage()], 422);
 } catch (Throwable $x) {
   error_log('Admin-API: ' . $x->getMessage());
-  antwort(['fehler' => 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es noch einmal.'], 500);
+  antwort(['fehler' => 'Сталася помилка. Спробуйте ще раз.'], 500);
 }
 
 /** Hochgeladene Bilder löschen, die weder im Entwurf, live noch in den letzten Ständen vorkommen (frühestens nach 1 Tag) */

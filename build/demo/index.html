@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Demo: Website bearbeiten – Pflegedienst Funk</title>
+<title>Демо: редагування сайту – Pflegedienst Funk</title>
 <link rel="icon" href="/assets/img/favicon-72.png">
 <link rel="stylesheet" href="/admin/admin.css">
 <link rel="stylesheet" href="/admin/editor.css">
@@ -14,45 +14,45 @@
 <!-- Demo des Admin-Bereichs für die Vercel-Vorschau. Die echte Version (admin/index.php) braucht PHP. -->
 <body class="ed" data-csrf="demo">
 <header class="ed-kopf">
-  <a class="ed-logo" href="/admin/"><img src="/assets/img/logo-funk.png" alt="Pflegedienst Funk" width="132"><span>Website bearbeiten</span></a>
-  <p class="ed-status" id="status" role="status" aria-live="polite">Wird geladen …</p>
+  <a class="ed-logo" href="/admin/"><img src="/assets/img/logo-funk.png" alt="Pflegedienst Funk" width="132"><span>Редагування сайту</span></a>
+  <p class="ed-status" id="status" role="status" aria-live="polite">Завантаження …</p>
   <div class="ed-aktionen">
-    <button type="button" class="ed-knopf ed-knopf--leise" id="verwerfen" disabled>Änderungen verwerfen</button>
-    <button type="button" class="ed-knopf" id="veroeffentlichen" disabled>Veröffentlichen</button>
+    <button type="button" class="ed-knopf ed-knopf--leise" id="verwerfen" disabled>Скасувати зміни</button>
+    <button type="button" class="ed-knopf" id="veroeffentlichen" disabled>Опублікувати</button>
     <details class="ed-menue">
-      <summary aria-label="Weitere Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></summary>
+      <summary aria-label="Інші налаштування"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></summary>
       <div class="ed-menue__liste">
-        <a href="/" target="_blank" rel="noopener">Website in neuem Tab öffnen</a>
-        <button type="button" id="demo-zuruecksetzen">Demo zurücksetzen</button>
+        <a href="/" target="_blank" rel="noopener">Відкрити сайт у новій вкладці</a>
+        <button type="button" id="demo-zuruecksetzen">Скинути демо</button>
       </div>
     </details>
   </div>
 </header>
-<p class="ed-hinweis ed-hinweis--demo" role="note"><strong>Demo:</strong> Alle Funktionen lassen sich ausprobieren. Änderungen werden nur in diesem Browser gespeichert – die echte Website bleibt unverändert.</p>
+<p class="ed-hinweis ed-hinweis--demo" role="note"><strong>Демо:</strong> усі функції можна випробувати. Зміни зберігаються лише в цьому браузері — справжній сайт не змінюється.</p>
 <div class="ed-ansicht" id="ansicht">
-  <nav class="ed-nav" id="nav" aria-label="Seiten und Bereiche">
-    <label class="ed-suche"><span class="sr">Texte suchen</span><input type="search" id="suche" placeholder="Text auf der Website suchen …" autocomplete="off"></label>
+  <nav class="ed-nav" id="nav" aria-label="Сторінки й розділи">
+    <label class="ed-suche"><span class="sr">Пошук текстів</span><input type="search" id="suche" placeholder="Пошук тексту на сайті …" autocomplete="off"></label>
     <div id="nav-liste"></div>
   </nav>
   <main class="ed-bearbeiten" id="bearbeiten" tabindex="-1"></main>
-  <section class="ed-vorschau" id="vorschau" aria-label="Vorschau">
+  <section class="ed-vorschau" id="vorschau" aria-label="Попередній перегляд">
     <div class="ed-vorschau__leiste">
-      <p class="ed-vorschau__titel"><strong>Vorschau</strong> <span id="vorschau-pfad"></span></p>
-      <div class="ed-geraete" role="group" aria-label="Ansicht">
-        <button type="button" data-geraet="desktop" aria-pressed="true">Computer</button>
-        <button type="button" data-geraet="handy" aria-pressed="false">Handy</button>
+      <p class="ed-vorschau__titel"><strong>Перегляд</strong> <span id="vorschau-pfad"></span></p>
+      <div class="ed-geraete" role="group" aria-label="Вигляд">
+        <button type="button" data-geraet="desktop" aria-pressed="true">Комп’ютер</button>
+        <button type="button" data-geraet="handy" aria-pressed="false">Телефон</button>
       </div>
-      <button type="button" class="ed-symbol" id="neu-laden" title="Vorschau neu laden" aria-label="Vorschau neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button>
+      <button type="button" class="ed-symbol" id="neu-laden" title="Оновити перегляд" aria-label="Оновити перегляд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button>
     </div>
-    <div class="ed-rahmen" id="rahmen"><iframe id="frame" title="Vorschau der Website"></iframe></div>
-    <p class="ed-vorschau__fuss">Die Vorschau zeigt den Entwurf. Besucher sehen die Änderungen erst nach „Veröffentlichen“. Klicken Sie in der Vorschau auf einen Text oder ein Bild, um ihn links zu bearbeiten.</p>
+    <div class="ed-rahmen" id="rahmen"><iframe id="frame" title="Перегляд сайту"></iframe></div>
+    <p class="ed-vorschau__fuss">Тут видно чернетку. Відвідувачі побачать зміни лише після кнопки «Опублікувати». Клацніть у перегляді на текст або зображення, щоб відредагувати його ліворуч.</p>
   </section>
 </div>
-<div class="ed-umschalter" role="group" aria-label="Ansicht wechseln">
-  <button type="button" data-zeige="bearbeiten" aria-pressed="true">Bearbeiten</button>
-  <button type="button" data-zeige="vorschau" aria-pressed="false">Vorschau</button>
+<div class="ed-umschalter" role="group" aria-label="Перемкнути вигляд">
+  <button type="button" data-zeige="bearbeiten" aria-pressed="true">Редагування</button>
+  <button type="button" data-zeige="vorschau" aria-pressed="false">Перегляд</button>
 </div>
-<dialog class="ed-dialog" id="frage"><p id="frage-text"></p><div class="ed-dialog__knoepfe"><button type="button" class="leise" value="nein">Abbrechen</button><button type="button" value="ja" id="frage-ja">OK</button></div></dialog>
+<dialog class="ed-dialog" id="frage"><p id="frage-text"></p><div class="ed-dialog__knoepfe"><button type="button" class="leise" value="nein">Скасувати</button><button type="button" value="ja" id="frage-ja">OK</button></div></dialog>
 <div class="ed-toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

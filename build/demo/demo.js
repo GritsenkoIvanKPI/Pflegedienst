@@ -12,9 +12,9 @@ window.FunkDemo = (() => {
   const lesen = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const schreiben = (k, v) => {
     try { localStorage.setItem(k, JSON.stringify(v)); }
-    catch { throw new Error('Der Speicher der Demo ist voll (zu viele Bilder). Über das Menü „Demo zurücksetzen“ leeren.'); }
+    catch { throw new Error('Пам’ять демо заповнена (забагато зображень). Очистіть її через меню «Скинути демо».'); }
   };
-  const holen = (u) => fetch(BASIS + u).then((r) => { if (!r.ok) throw new Error('Demo-Daten fehlen: ' + u); return r; });
+  const holen = (u) => fetch(BASIS + u).then((r) => { if (!r.ok) throw new Error('Бракує даних демо: ' + u); return r; });
   async function laden() {
     if (F) return;
     [F, STD, BS] = await Promise.all(['felder.json', 'standard.json', 'bausteine.json'].map((u) => holen(u).then((r) => r.json())));
@@ -76,7 +76,7 @@ window.FunkDemo = (() => {
         URL.revokeObjectURL(img.src);
         ok({ ok: true, src: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height });
       };
-      img.onerror = () => fehler(new Error('Das Bild konnte nicht gelesen werden.'));
+      img.onerror = () => fehler(new Error('Не вдалося прочитати зображення.'));
       img.src = URL.createObjectURL(datei);
     });
   }
@@ -95,14 +95,14 @@ window.FunkDemo = (() => {
     if (aktion === 'bild') return bildLesen(body.get('bild'));
     if (aktion === 'veroeffentlichen') {
       schreiben(K_LIVE, lesen(K_ENTWURF) || {});
-      return { ok: true, meldung: 'Veröffentlicht – in der Demo nur in diesem Browser, die echte Website bleibt unverändert.' };
+      return { ok: true, meldung: 'Опубліковано — у демо лише в цьому браузері, справжній сайт не змінюється.' };
     }
     if (aktion === 'verwerfen') {
       const live = lesen(K_LIVE) || {};
       schreiben(K_ENTWURF, live);
       return { ok: true, entwurf: live };
     }
-    throw new Error('Unbekannte Aktion.');
+    throw new Error('Невідома дія.');
   }
   function zuruecksetzen() { localStorage.removeItem(K_ENTWURF); localStorage.removeItem(K_LIVE); }
 

@@ -24,7 +24,7 @@ function config(): ?array {
 
 function php_schreiben(string $datei, array $werte): void {
   $tmp = $datei . '.' . bin2hex(random_bytes(4)) . '.tmp.php';
-  if (file_put_contents($tmp, "<?php\nreturn " . var_export($werte, true) . ";\n", LOCK_EX) === false || !rename($tmp, $datei)) throw new RuntimeException('Der Ordner „admin“ ist nicht beschreibbar.');
+  if (file_put_contents($tmp, "<?php\nreturn " . var_export($werte, true) . ";\n", LOCK_EX) === false || !rename($tmp, $datei)) throw new RuntimeException('Немає права запису в папку «admin».');
   if (function_exists('opcache_invalidate')) @opcache_invalidate($datei, true);
 }
 
@@ -38,7 +38,7 @@ function sperren(): array {
 function anmelden(string $passwort): bool|string {
   $ip = substr(hash('sha256', 'funk' . ($_SERVER['REMOTE_ADDR'] ?? '')), 0, 20);
   $s = sperren();
-  if (($s[$ip]['n'] ?? 0) >= 5) return 'Zu viele Fehlversuche. Bitte warten Sie 15 Minuten.';
+  if (($s[$ip]['n'] ?? 0) >= 5) return 'Забагато невдалих спроб. Зачекайте 15 хвилин.';
   $c = config();
   if ($c && password_verify($passwort, $c['hash'])) {
     unset($s[$ip]);
@@ -50,7 +50,7 @@ function anmelden(string $passwort): bool|string {
   }
   $s[$ip] = ['n' => ($s[$ip]['n'] ?? 0) + 1, 'zeit' => time()];
   php_schreiben(SPERRE_DATEI, $s);
-  return 'Das Passwort ist nicht richtig.';
+  return 'Неправильний пароль.';
 }
 
 function csrf_ok(): bool {
