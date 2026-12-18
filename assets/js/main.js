@@ -1,9 +1,7 @@
-/* Ambulanter Pflegedienst Funk – Interaktionen */
 (() => {
   const doc = document.documentElement;
   doc.classList.add('js');
 
-  /* ---------- Schrift vergrößern (wird gemerkt) ---------- */
   const sizeBtn = document.querySelector('[data-textsize]');
   const applySize = (on) => {
     doc.classList.toggle('is-large', on);
@@ -12,15 +10,14 @@
       sizeBtn.querySelector('span').textContent = on ? 'Normale Schrift' : 'Schrift vergrößern';
     }
   };
-  try { applySize(localStorage.getItem('funk-textsize') === 'large'); } catch (e) { /* Speicher nicht verfügbar */ }
+  try { applySize(localStorage.getItem('funk-textsize') === 'large'); } catch (e) { }
   sizeBtn?.addEventListener('click', () => {
     const on = !doc.classList.contains('is-large');
     applySize(on);
-    try { localStorage.setItem('funk-textsize', on ? 'large' : 'normal'); } catch (e) { /* ignorieren */ }
+    try { localStorage.setItem('funk-textsize', on ? 'large' : 'normal'); } catch (e) { }
     window.dispatchEvent(new Event('funk:textsize'));
   });
 
-  /* ---------- Header-Schatten beim Scrollen + mobile Schnellleiste ---------- */
   const header = document.querySelector('[data-header]');
   const quickbar = document.querySelector('[data-quickbar]');
   const onScroll = () => {
@@ -31,7 +28,6 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  /* ---------- Desktop-Dropdowns (Klick, Tastatur, Hover) ---------- */
   const toggles = [...document.querySelectorAll('[data-panel-toggle]')];
   const closeAll = (except) => toggles.forEach((t) => {
     if (t === except) return;
@@ -47,7 +43,6 @@
     let timer;
     let hoverOpenedAt = 0;
     btn.addEventListener('click', () => {
-      // Klick direkt nach dem Öffnen per Maus-Hover soll das Menü nicht wieder schließen
       const isOpen = btn.getAttribute('aria-expanded') === 'true';
       const justHovered = Date.now() - hoverOpenedAt < 600;
       closeAll(btn);
@@ -71,7 +66,6 @@
     if (menu && !menu.hidden) closeMenu();
   });
 
-  /* ---------- Mobiles Menü ---------- */
   const menu = document.querySelector('[data-mobile-menu]');
   const menuBtn = document.querySelector('[data-menu-toggle]');
   const openMenu = () => {
@@ -91,16 +85,12 @@
   menuBtn?.addEventListener('click', openMenu);
   menu?.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', closeMenu));
 
-  /* ---------- Zeilenumbrüche: keine Einzelwörter, keine kurzen Wörter am Zeilenende ----------
-     Verbindet Wörter mit geschütztem Leerzeichen – nur dort, wo das Ergebnis in die Zeile passt.
-     Läuft nach dem Laden der Schriften und erneut bei geänderter Fensterbreite. */
   const SHORT = new Set(('in im am an zu zum zur und die der das den dem des ein eine einen einer eines mit für bei '
     + 'beim von vor aus auf um ob so wie wir sie ihr ihre es er ist bis per pro nur oft ab da wo je oder nach über '
     + 'ohne auch sich wenn dass seit & + §').split(' '));
   const NBSP = ' ';
   let glued = [];
 
-  // Inline-Elemente gehören zur Zeile ihres Blocks; Blöcke (auch Flex-Kinder, Buttons) sind eigene Textflächen
   const isInline = (e) => { const d = getComputedStyle(e).display; return d === 'inline' || d === 'contents'; };
   const wordsOf = (el) => {
     const words = [];
@@ -134,11 +124,9 @@
     });
     return lines;
   };
-  // Leerzeichen direkt nach Wort `w` schützen; rückgängig machen, wenn es nicht mehr passt
   const glueAfter = (el, w) => {
     const { node, end } = w;
     if (node.data[end] !== ' ') return false;
-    // Breite VOR der Änderung messen – sonst könnte ein Grid-Spalte mitwachsen
     const box = el.getBoundingClientRect();
     const pageW = document.documentElement.scrollWidth;
     node.data = node.data.slice(0, end) + NBSP + node.data.slice(end + 1);
@@ -155,7 +143,6 @@
     return true;
   };
   const typeset = () => {
-    // vorherige Anpassungen zurücksetzen (neue Breite → neue Umbrüche)
     glued.forEach(({ node, index }) => {
       if (node.data[index] === NBSP) node.data = node.data.slice(0, index) + ' ' + node.data.slice(index + 1);
     });
@@ -173,13 +160,11 @@
       const lines = linesOf(wordsOf(el));
       if (lines.length < 2) return;
       let changed = false;
-      // 1) kurzes Wort am Zeilenende → an das nächste Wort binden
       for (const line of lines.slice(0, -1)) {
         const last = line.words[line.words.length - 1];
         const bare = last.text.toLowerCase().replace(/^[„"(]+/, '');
         if ((SHORT.has(bare) || (bare.length <= 2 && /^\p{L}/u.test(bare))) && glueAfter(el, last)) { changed = true; break; }
       }
-      // 2) einzelnes Wort in der letzten Zeile → mit dem vorherigen Wort verbinden
       if (!changed) {
         const lastLine = lines[lines.length - 1];
         if (lastLine.words.length === 1) {
@@ -199,15 +184,11 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(runTypeset);
   let typesetTimer;
   window.addEventListener('resize', () => { clearTimeout(typesetTimer); typesetTimer = setTimeout(runTypeset, 200); });
-  // andere Schriftgröße → Zeilenumbrüche neu berechnen
   window.addEventListener('funk:textsize', () => { typesetWidth = 0; runTypeset(); });
-  // FAQ-Antworten werden erst beim Öffnen sichtbar
   document.addEventListener('toggle', (e) => { if (e.target.open) fixAll(e.target); }, true);
 
-  /* ---------- Einblenden beim Scrollen ---------- */
   const revealEls = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
-    // Elemente in derselben Gruppe leicht versetzt einblenden
     const groups = new Map();
     revealEls.forEach((el) => {
       const parent = el.parentElement;
@@ -227,7 +208,6 @@
     revealEls.forEach((el) => el.classList.add('is-visible'));
   }
 
-  /* ---------- Kontaktformular ---------- */
   const form = document.querySelector('[data-form]');
   if (form) {
     const ts = form.querySelector('[data-ts]');
@@ -260,9 +240,7 @@
       consentErr.classList.toggle('is-visible', !consentOk);
       if (!consentOk && !firstBad) firstBad = consent;
       if (firstBad) { firstBad.focus(); return; }
-      // Honeypot gefüllt → still verwerfen
       if (form.querySelector('#f-website').value) return;
-      // Versand an /kontakt/senden.php (PHP) – Erfolg nur bei bestätigter Zustellung anzeigen
       const btn = form.querySelector('[data-form-submit]');
       const err = form.querySelector('[data-form-error]');
       const page = form.querySelector('[data-page]');
@@ -284,7 +262,6 @@
     });
   }
 
-  /* FAQ: immer nur eine Frage offen (Fallback für Browser ohne <details name>) */
   const faqItems = document.querySelectorAll('.faq__item, .qa__item');
   faqItems.forEach((item) => {
     item.addEventListener('toggle', () => {
@@ -293,7 +270,6 @@
     });
   });
 
-  /* ---------- Google Maps erst nach Klick laden (DSGVO), Wahl wird gemerkt ---------- */
   const gmap = document.querySelector('[data-gmap]');
   const loadMap = () => {
     if (!gmap) return;
@@ -305,13 +281,12 @@
     frame.allowFullscreen = true;
     gmap.replaceChildren(frame);
   };
-  try { if (localStorage.getItem('funk-gmaps') === 'yes') loadMap(); } catch (e) { /* Speicher nicht verfügbar */ }
+  try { if (localStorage.getItem('funk-gmaps') === 'yes') loadMap(); } catch (e) { }
   gmap?.querySelector('[data-gmap-load]')?.addEventListener('click', () => {
-    try { localStorage.setItem('funk-gmaps', 'yes'); } catch (e) { /* ignorieren */ }
+    try { localStorage.setItem('funk-gmaps', 'yes'); } catch (e) { }
     loadMap();
   });
 
-  /* ---------- Online-Bewerbung: Prüfung, Dateiauswahl, Versand per PHP ---------- */
   const apply = document.querySelector('[data-apply]');
   if (apply) {
     const MAX = 5 * 1024 * 1024;
@@ -319,7 +294,6 @@
     const ts = apply.querySelector('[data-ts]');
     if (ts) ts.value = String(Date.now());
 
-    // Stelle aus dem Link vorauswählen (?stelle=pflegefachkraft)
     const wanted = new URLSearchParams(location.search).get('stelle');
     const jobSel = apply.querySelector('[data-job]');
     if (wanted && jobSel) {
@@ -327,7 +301,6 @@
       if (opt) jobSel.value = opt.value;
     }
 
-    // Dateinamen anzeigen
     apply.querySelectorAll('[data-upload] input[type="file"]').forEach((inp) => {
       const name = inp.closest('[data-upload]').querySelector('[data-upload-name]');
       const empty = name.textContent;
@@ -378,7 +351,7 @@
       consentErr.classList.toggle('is-visible', !consent.checked);
       if (!consent.checked && !firstBad) firstBad = consent;
       if (firstBad) { firstBad.focus(); return; }
-      if (apply.querySelector('#a-website').value) return; // Honeypot
+      if (apply.querySelector('#a-website').value) return;
 
       btn.disabled = true;
       btn.querySelector('span').textContent = 'Wird gesendet …';
@@ -400,7 +373,6 @@
     });
   }
 
-  /* ---------- Bildfolgen im Kopfbereich: sanfte Überblendung, nur solange sichtbar ---------- */
   document.querySelectorAll('[data-slideshow]').forEach((box) => {
     const imgs = [...box.querySelectorAll(':scope > img')];
     if (imgs.length < 2) return;
@@ -419,10 +391,6 @@
     run();
   });
 
-  /* ---------- Fotoansicht: Leitung, Team (Über uns) und Ansprechpartner (Kontakt) ----------
-     Antippen öffnet über dem Eintrag eine große Fotokarte: Foto, kleine Bildunterschrift (Name, Funktion),
-     orangefarbene Pfeile und Punkte. Mehrere Personen einer Gruppe (data-profile-group) bzw. mehrere Fotos
-     eines Bereichs lassen sich mit Pfeilen, Pfeiltasten oder Wischen durchblättern. */
   const profiles = [...document.querySelectorAll('[data-profile]')];
   if (profiles.length) {
     const svg = (n) => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -470,10 +438,8 @@
       slides.forEach((sl, n) => sl.classList.toggle('is-active', n === index));
       [...dots.children].forEach((d, n) => d.classList.toggle('is-active', n === index));
       setCaption(slides[index], animate);
-      // Nachbarfotos schon laden, damit das Blättern ohne Wartezeit überblendet
       [index, index + 1, index - 1].forEach((n) => { const im = slides[(n + slides.length) % slides.length].querySelector('img'); if (im) im.loading = 'eager'; });
     };
-    // Karte über dem angetippten Eintrag platzieren – innerhalb der Liste und des sichtbaren Bereichs
     const place = (p) => {
       const host = p.closest('li') || p;
       const list = host.parentElement;
@@ -482,7 +448,6 @@
       const vw = document.documentElement.clientWidth;
       const w = box.offsetWidth;
       const h = box.offsetHeight;
-      // innerhalb der Liste, wenn sie breit genug ist – sonst mittig im Fenster
       const minL = l.width >= w ? Math.max(l.left, 8) : 8;
       const maxL = l.width >= w ? Math.min(l.right, vw - 8) - w : vw - 8 - w;
       const left = Math.min(Math.max(r.left + r.width / 2 - w / 2, minL), Math.max(minL, maxL));
@@ -555,7 +520,6 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) close(); });
-    // Antippen außerhalb schließt (der Eintrag selbst schaltet über seinen Knopf um)
     document.addEventListener('pointerdown', (e) => {
       if (current && !box.contains(e.target) && !current.querySelector('.profile-btn').contains(e.target)) close(false);
     });
@@ -564,7 +528,6 @@
     });
     let lastW = window.innerWidth;
     window.addEventListener('resize', () => { if (current && window.innerWidth !== lastW) close(false); lastW = window.innerWidth; });
-    // Wischen (Handy/Tablet)
     let sx = 0;
     let sy = 0;
     let swiping = false;

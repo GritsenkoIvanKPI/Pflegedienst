@@ -2,9 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import { pageHero, ROOT } from '../lib.mjs';
 
-/* Rechtstexte – Firmendaten vom Kunden bestätigt (21.11.2026): GmbH, Geschäftsführer Sergej Petrenko,
-   AG Steinfurt HRB 16206, IK 462556040, keine USt-IdNr. (nicht erforderlich). */
-
 const DS = fs.readFileSync(path.join(ROOT, 'build/content/datenschutz.html'), 'utf8');
 
 const impressum = {

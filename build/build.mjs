@@ -1,4 +1,3 @@
-/* Baut alle Unterseiten: node build/build.mjs  (oder npm run build) */
 import fs from 'fs';
 import path from 'path';
 import { ROOT, SITE, renderPage, write, SERVICES, ARTICLES, postCardFor, img } from './lib.mjs';
@@ -24,7 +23,6 @@ for (const p of pages) {
   built.push({ path: p.path, html, name: p.crumbs[p.crumbs.length - 1][0].replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&') });
 }
 
-// Sitemap aus Startseite + allen gebauten Seiten (Rechtliches mit niedriger Priorität)
 const today = new Date().toISOString().slice(0, 10);
 const urls = ['/', ...pages.filter((p) => !p.robots?.includes('noindex')).map((p) => p.path)];
 const prio = (u) => (u === '/' ? '1.0' : /^\/(impressum|datenschutz)\//.test(u) ? '0.3' : u.split('/').length > 3 ? '0.7' : '0.8');
@@ -35,7 +33,6 @@ ${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><prio
 `);
 console.log(`${pages.length} Seiten gebaut, Sitemap mit ${urls.length} URLs.`);
 
-// Admin-Bereich: Vorlagen, Feldliste, Ausgangsdaten und Bausteine mit Platzhaltern
 const T = (k) => `{{${k}}}`;
 const tokJob = { icon: T('icon'), category: T('category'), title: T('title'), text: T('text'), time: T('time'), place: T('place'), requirement: T('requirement'), slug: T('slug'), datePosted: T('datum') };
 const tokPost = { slug: T('slug'), tag: T('tag'), title: T('title'), short: T('short') };

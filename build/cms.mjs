@@ -1,18 +1,3 @@
-/* Admin-Bereich (Inhalte bearbeiten): Vorlagen und Feldliste für den Server.
-
-   Für jede gebaute Seite entsteht in cms/vorlagen/ eine Kopie, in der alle bearbeitbaren Texte und Bilder
-   markiert sind:
-     <h2 data-cms="k1a2b3c4">Überschrift<!--/k1a2b3c4--></h2>   Text (Schlüssel = Prüfsumme des Originaltexts)
-     <img data-cms-bild="b5d6e7f8" …>                            Bild (Schlüssel = Bildname)
-     <!--weg:/leistungen/x/-->…<!--/weg:/leistungen/x/-->       entfällt, wenn die Seite ausgeblendet ist
-   Gleicher Text = gleicher Schlüssel: Eine Änderung gilt überall, wo genau dieser Text steht
-   (z. B. Menü und Fußzeile). Bereiche <!--cms:name-->…<!--/cms:name--> füllt der Server selbst
-   (Stellen, Ratgeber-Karten) – darin wird nichts markiert.
-
-   cms/daten/felder.json  Seiten → Abschnitte → Felder (für die Bearbeitungsmaske)
-   cms/daten/standard.json Ausgangsdaten: Stellen, Ratgeber-Beiträge, Leistungen, Kontaktdaten
-   cms/daten/bausteine.json HTML-Bausteine mit Platzhaltern {{…}} (Stellen-Karte, Beitrags-Karte …)
-   Der Server (cms/lib.php) setzt daraus die Seiten mit den Änderungen aus dem Admin-Bereich zusammen. */
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -27,7 +12,6 @@ const hash = (s, p) => p + crypto.createHash('sha1').update(s).digest('hex').sli
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const plain = (s) => norm(s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&shy;/g, ''));
 
-// Ende des Start-Tags (Anführungszeichen beachten)
 const tagEnd = (html, start) => {
   let q = '';
   for (let i = start; i < html.length; i += 1) {
@@ -43,7 +27,6 @@ const innerRange = (html, el) => {
 };
 const isText = (n) => n.type === 'text';
 const hasText = (n) => (isText(n) ? n.data.replace(/&nbsp;|&#160;/g, ' ').trim() !== '' : (n.children || []).some(hasText));
-// nur Text und Inline-Auszeichnungen (keine Symbole, Bilder, Blöcke)
 const inlineOnly = (n) => {
   if (isText(n)) return true;
   if (n.type === 'comment') return !/^\/?cms:/.test(n.data);
@@ -52,8 +35,6 @@ const inlineOnly = (n) => {
   if (n.attribs?.class && n.attribs.class !== 'nowrap') return false;
   return (n.children || []).every(inlineOnly);
 };
-// Besteht der Inhalt nur aus einem einzigen Element (z. B. <li><a href>Text</a></li>), wird dieses markiert:
-// dann ist nur der Text bearbeitbar, Ziel und Gestaltung bleiben geschützt
 const innermost = (el) => {
   for (;;) {
     const kids = el.children.filter((c) => !(isText(c) && !hasText(c)) && c.type !== 'comment');
@@ -65,7 +46,7 @@ const qualifies = (el) => el.children.length > 0 && el.children.every(inlineOnly
 
 export const annotate = (html, { pagePath }) => {
   const doc = parseDocument(html, { withStartIndices: true, withEndIndices: true, lowerCaseAttributeNames: false, decodeEntities: false });
-  const ins = []; // [Position, Text, Reihenfolge]
+  const ins = [];
   const fields = [];
   const images = [];
   const links = [];
@@ -73,7 +54,6 @@ export const annotate = (html, { pagePath }) => {
   let order = 0;
 
   const ctx = (el) => {
-    // Abschnitt: nächstes section/header/footer/aside/nav; global = außerhalb <main> oder Kontaktbereich
     let s = el.parent;
     let inMain = false;
     let sec = null;
@@ -105,7 +85,6 @@ export const annotate = (html, { pagePath }) => {
     return secInfo.get(sec);
   };
 
-  // Teile einer Überschrift/eines Absatzes heißen wie das umgebende Element („Hauptüberschrift (Teil)“)
   const TEIL = new Set(['span', 'strong', 'small', 'time', 'em', 'b', 'i', 'q', 'cite', 'u', 'mark', 'sub', 'sup']);
   const umgebend = (n) => {
     for (let p = n; p && p.type === 'tag'; p = p.parent) if ((BLOCK_EDIT.has(p.name) && p.name !== 'div') || p.name === 'a') return p.name;
@@ -127,7 +106,6 @@ export const annotate = (html, { pagePath }) => {
     const a = nodes[0].startIndex;
     const last = nodes[nodes.length - 1];
     const b = last.endIndex + 1;
-    // führende/folgende Leerzeichen bleiben außerhalb
     let inner = html.slice(a, b);
     const lead = inner.length - inner.trimStart().length;
     const trail = inner.length - inner.trimEnd().length;
@@ -159,7 +137,6 @@ export const annotate = (html, { pagePath }) => {
         return;
       }
     }
-    // Kinder: zusammenhängende Inline-Läufe mit Text einpacken, alles andere weiter durchsuchen
     let run = [];
     const flush = () => {
       if (!inRegion && run.length && run.some(hasText)) {
@@ -185,7 +162,6 @@ export const annotate = (html, { pagePath }) => {
   const body = findFirst(doc, (n) => n.type === 'tag' && n.name === 'body');
   visit(body);
 
-  // Links auf Leistungs- und Ratgeberseiten: ganze Karte / Listeneintrag entfernbar machen
   const editableOf = (a) => { let p = a.parent; while (p && p.type === 'tag') { if (fields.some((f) => f.pos === p.startIndex)) return p; p = p.parent; } return null; };
   const units = new Map();
   for (const a of links) {
@@ -193,7 +169,6 @@ export const annotate = (html, { pagePath }) => {
     const m = href.match(/^\/(leistungen\/[a-z0-9-]+|ratgeber\/[a-z0-9-]+)\/(#.*)?$/);
     if (!m) continue;
     const ed = editableOf(a);
-    // Link mitten im Fließtext: der Server entfernt dann nur den Link, nicht den Text
     if (ed && plain(html.slice(...innerRange(html, ed))) !== plain(html.slice(...innerRange(html, a)))) continue;
     let u = a;
     for (let p = a.parent; p && p.type === 'tag'; p = p.parent) {
@@ -209,7 +184,6 @@ export const annotate = (html, { pagePath }) => {
     ins.push([u.endIndex + 1, `<!--/weg:${url}-->`, order += 1]);
   }
 
-  // Einfügen von hinten nach vorn
   ins.sort((x, y) => y[0] - x[0] || y[2] - x[2]);
   let out = html;
   for (const [pos, text] of ins) out = out.slice(0, pos) + text + out.slice(pos);
@@ -243,7 +217,6 @@ function findAll(node, test, out = []) {
   return out;
 }
 
-/* ---------- Seiten einordnen ---------- */
 const GROUPS = [
   [/^\/$/, 'Startseite'],
   [/^\/leistungen\//, 'Leistungen'],
@@ -276,7 +249,6 @@ export const writeCms = (ROOT, pages, extra) => {
     result.push({ p, r, name });
   }
 
-  // Feldliste: Seiten → Abschnitte → Felder; Globales (Kopf, Fuß, Kontaktbereich) einmal gesammelt
   const global = new Map();
   const seiten = result.map(({ p, r, name }) => {
     const secs = new Map();

@@ -8,7 +8,6 @@ const FAQ = [
   ['In welchen Orten sind Sie im Einsatz?', 'Wir versorgen Menschen in Hörstel mit Bevergern, Riesenbeck und Dreierwalde sowie in Mettingen, Recke, Ibbenbüren und Rheine mit ihren Ortsteilen. Fragen Sie gern nach, wenn Sie in der Nähe wohnen.'],
 ];
 
-/* Leistungskatalog – nach Bereichen gruppiert, mit Kostenträger (eigenes Layout, nicht die Kacheln der Startseite) */
 const GROUPS = [
   ['Pflege &amp; Medizin', 'Körperpflege und medizinische Versorgung durch unsere Pflegefachkräfte.', [
     ['grundpflege', 'Körperpflege, Hilfe beim An- und Auskleiden, Mobilisation und Unterstützung beim Essen.', 'Pflegekasse'],

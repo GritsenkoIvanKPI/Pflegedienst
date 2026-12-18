@@ -1,6 +1,3 @@
-/* Demo des Admin-Bereichs für die Vercel-Vorschau (ohne PHP).
-   Ersetzt admin/api.php und cms/seite.php im Browser: Entwurf und „veröffentlichte“ Daten liegen nur im
-   localStorage dieses Browsers. Die echte Website bleibt unverändert. Logik entspricht cms/lib.php. */
 'use strict';
 window.FunkDemo = (() => {
   const BASIS = '/admin/demo/';
@@ -32,7 +29,6 @@ window.FunkDemo = (() => {
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const heute = () => new Date().toISOString().slice(0, 10);
 
-  /* ---------- „Server“ ---------- */
   function bereinigen(e) {
     const r = { texte: {}, bilder: {}, meta: e.meta || {}, kontakt: e.kontakt || {}, leistungen_aus: e.leistungen_aus || [] };
     const std = new Map();
@@ -106,7 +102,6 @@ window.FunkDemo = (() => {
   }
   function zuruecksetzen() { localStorage.removeItem(K_ENTWURF); localStorage.removeItem(K_LIVE); }
 
-  /* ---------- Seiten zusammensetzen (wie cms/lib.php, Vorschau-Modus) ---------- */
   function daten() {
     const d = lesen(K_ENTWURF) ?? lesen(K_LIVE) ?? {};
     return {
@@ -199,7 +194,6 @@ window.FunkDemo = (() => {
     const p = kontaktPaare(STD.kontakt, d.kontakt);
     const keys = Object.keys(p).sort((a, b) => b.length - a.length);
     if (keys.length) html = html.replace(new RegExp(keys.map(esc).join('|'), 'g'), (m) => p[m]);
-    // Vorschau-Hilfen; <base>, weil die Seite als srcdoc geladen wird
     html = html.replace('<head>', `<head>\n  <base href="${location.origin}/">`);
     html = html.replace('</head>', '  <meta name="robots" content="noindex">\n  <link rel="stylesheet" href="/admin/vorschau.css">\n</head>');
     return html.replace('</body>', '<script src="/admin/vorschau.js"></script>\n</body>');
@@ -232,7 +226,6 @@ window.FunkDemo = (() => {
     else out = out.replace(/<figure class="page-hero__media[\s\S]*?<\/figure>/, '').replace('class="page-hero"', 'class="page-hero page-hero--noimg"');
     return out;
   }
-  /** Fertige Vorschau-Seite für einen Pfad */
   async function html(pfad) {
     await laden();
     const d = daten();

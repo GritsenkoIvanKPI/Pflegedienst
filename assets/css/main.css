@@ -1,10 +1,3 @@
-/* =========================================================
-   Ambulanter Pflegedienst Funk – Stylesheet
-   Zielgruppe 70+ und Angehörige: große Schrift, hohe Kontraste,
-   große Klickflächen, ruhige Bewegungen.
-   ========================================================= */
-
-/* ---------- Schriften (lokal gehostet, DSGVO-konform) ---------- */
 @font-face {
   font-family: "Figtree";
   src: url("../fonts/figtree-latin.woff2") format("woff2");
@@ -20,9 +13,7 @@
   font-display: swap;
 }
 
-/* ---------- Design-Tokens ---------- */
 :root {
-  /* Markenfarben (Logo + Fahrzeugbeschriftung): Dunkelblau #0C335A, Orange #FD6615, Hintergrund #FEFEFE */
   --navy-950: #061A2E;
   --navy-900: #08243F;
   --navy-800: #0A2B4C;
@@ -33,9 +24,6 @@
   --navy-100: #DCE6F0;
   --navy-50: #EEF3F8;
 
-  /* Farbregeln – ein Akzent auf der ganzen Seite: das Marken-Orange.
-     Auf orangen Flächen steht immer weiße Schrift (Wunsch des Kunden).
-     Accent-300 nur als Hover-Zustand (etwas heller), Accent-100 als heller Ton für Icon-Kreise. */
   --accent: #FD6615;
   --accent-300: #FF7F38;
   --accent-100: #FFE8DB;
@@ -43,7 +31,6 @@
   --on-dark: rgba(254, 254, 254, 0.86);
   --on-dark-muted: rgba(254, 254, 254, 0.75);
 
-  /* kühle, helle Flächen statt Beige – passt zu Blau und Orange */
   --cream: #F2F6FA;
   --sand: #E4ECF4;
   --white: #FEFEFE;
@@ -58,7 +45,6 @@
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Figtree", "Segoe UI", Roboto, Arial, sans-serif;
 
-  /* Abstände (8er-Raster) */
   --sp-1: 0.5rem;
   --sp-2: 1rem;
   --sp-3: 1.5rem;
@@ -75,9 +61,6 @@
   --radius-l: 32px;
   --radius-pill: 999px;
 
-  /* Ebenen: Basis → erhöht → schwebend (Navy-getönte Schatten) */
-
-  /* sanfte Hover-Übergänge: kein Nachfedern */
   --t-colors: color 0.3s var(--ease-out), background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), text-decoration-color 0.3s var(--ease-out);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -85,7 +68,6 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ---------- Basis ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html {
   font-size: 100%;
@@ -128,7 +110,6 @@ h1, h2, h3 {
   text-wrap: balance;
 }
 h2 { font-size: clamp(1.6rem, 1rem + 3.6vw, 3.4rem); }
-/* Serifenschrift nur für h1/h2 und Kernaussagen; Zwischenüberschriften in der Textschrift */
 h3 {
   font-family: var(--font-body);
   font-weight: 700;
@@ -142,7 +123,6 @@ h2 em, h1 em {
   color: var(--navy-600);
 }
 p, li, dd, small, figcaption, blockquote, summary, label, address, .svc-mini__text, .contact__value { text-wrap: pretty; }
-/* no automatic hyphenation anywhere */
 html { hyphens: manual; }
 strong { font-weight: 700; color: var(--ink); }
 
@@ -166,7 +146,6 @@ strong { font-weight: 700; color: var(--ink); }
   padding-inline: var(--gutter);
 }
 
-/* Fokus – gut sichtbar für alle Bedienelemente */
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -186,7 +165,6 @@ strong { font-weight: 700; color: var(--ink); }
 }
 .skip-link:focus { top: 1rem; }
 
-/* ---------- Gemeinsame Elemente ---------- */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -218,7 +196,6 @@ strong { font-weight: 700; color: var(--ink); }
 }
 .section-head--split h2 { margin-bottom: 0; }
 
-/* Geschwungene Abschnittskanten (wie Referenz) */
 .curve {
   position: absolute;
   left: 0;
@@ -233,7 +210,6 @@ strong { font-weight: 700; color: var(--ink); }
 .curve--white { color: var(--white); }
 .curve--navy { color: var(--navy-900); }
 
-/* Bildbehandlung: Verlauf + Farbschicht */
 .media { position: relative; overflow: hidden; isolation: isolate; }
 .media picture { display: block; height: 100%; }
 .media img { width: 100%; height: 100%; object-fit: cover; }
@@ -257,7 +233,6 @@ strong { font-weight: 700; color: var(--ink); }
 }
 .media--navy::before { opacity: 0.22; }
 
-/* Links mit Pfeil */
 .link-arrow {
   display: inline-flex;
   align-items: center;
@@ -275,7 +250,6 @@ strong { font-weight: 700; color: var(--ink); }
 .link-arrow:hover .icon { transform: translateX(4px); }
 .link-arrow:active .icon { transform: translateX(2px); }
 
-/* ---------- Buttons ---------- */
 .btn {
   position: relative;
   display: inline-flex;
@@ -296,8 +270,6 @@ strong { font-weight: 700; color: var(--ink); }
   isolation: isolate;
   overflow: hidden;
 }
-/* Hover: eine hellere Fläche wächst weich aus der Mitte rundum bis zum Rand;
-   der Pfeil gleitet einmal rechts hinaus und von links wieder herein */
 .btn::before {
   content: "";
   position: absolute;
@@ -323,7 +295,6 @@ strong { font-weight: 700; color: var(--ink); }
 .btn--sm { min-height: 48px; padding: 0.6rem 1.3rem; font-size: 1rem; }
 .btn--block { width: 100%; }
 
-/* Hauptbutton: Gold mit dunkler Schrift; Hover wird heller */
 .btn--accent { --btn-hover: var(--accent-300); background-color: var(--accent); color: var(--white); }
 
 .btn--navy { --btn-hover: var(--navy-600); background-color: var(--navy); color: var(--white); }
@@ -355,7 +326,6 @@ strong { font-weight: 700; color: var(--ink); }
 .btn--call span { display: flex; flex-direction: column; text-align: left; }
 .btn--call small { font-size: 0.875rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
 
-/* ---------- Topbar ---------- */
 .topbar {
   background: var(--navy-900);
   color: var(--on-dark);
@@ -418,7 +388,6 @@ strong { font-weight: 700; color: var(--ink); }
   .topbar__phone { display: inline-flex; }
 }
 
-/* ---------- Header ---------- */
 .header {
   position: sticky;
   top: 0;
@@ -537,7 +506,6 @@ strong { font-weight: 700; color: var(--ink); }
 .icon--chev { width: 1.1em; height: 1.1em; transition: transform 0.35s var(--ease-out); }
 .nav__link[aria-expanded="true"] .icon--chev { transform: rotate(180deg); }
 
-/* Dropdown-Panels */
 .panel {
   position: absolute;
   top: calc(100% - 6px);
@@ -623,7 +591,6 @@ strong { font-weight: 700; color: var(--ink); }
 .panel--list ul { margin-bottom: var(--sp-1); }
 .panel--list a:not(.link-arrow) { flex-direction: column; gap: 0 !important; }
 
-/* ---------- Mobiles Menü ---------- */
 .mobile-menu {
   position: fixed;
   inset: 0;
@@ -686,7 +653,6 @@ strong { font-weight: 700; color: var(--ink); }
 .mobile-menu__hours { text-align: center; font-size: 1rem; color: var(--muted); }
 body.menu-open { overflow: hidden; }
 
-/* ---------- Hero ---------- */
 .hero {
   position: relative;
   padding-block: clamp(3rem, 6vw, 5.5rem) clamp(6rem, 10vw, 9rem);
@@ -714,7 +680,6 @@ body.menu-open { overflow: hidden; }
 }
 .hero__title {
   margin-bottom: var(--sp-3);
-  /* skaliert mit der Breite, damit die Überschrift 2–3 Zeilen bleibt */
   font-size: clamp(1.75rem, 8.7vw - 4px, 3.5rem);
   line-height: 1.08;
   font-weight: 560;
@@ -808,9 +773,7 @@ body.menu-open { overflow: hidden; }
 .hero__card-link:hover { color: var(--white); }
 
 @media (min-width: 1200px) {
-  /* Foto so hoch wie die Textspalte; Karte bleibt innerhalb des Fotos */
   .hero__grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: var(--sp-6); align-items: stretch; }
-  /* Foto füllt den ganzen Block, Karte liegt unten im Foto */
   .hero__media { display: flex; flex-direction: column; }
   .hero__figure { flex: 1 1 0; aspect-ratio: auto; min-height: 560px; }
   .hero__figure img { position: absolute; inset: 0; object-position: 50% 20%; }
@@ -828,7 +791,6 @@ body.menu-open { overflow: hidden; }
   .hero__card .chip { min-height: 44px; padding-inline: 1rem; font-size: 1rem; }
 }
 
-/* ---------- Vertrauensleiste ---------- */
 .trust { position: relative; padding-block: var(--sp-5) var(--sp-4); }
 .trust__list {
   display: grid;
@@ -872,7 +834,6 @@ body.menu-open { overflow: hidden; }
   .trust__item { flex-direction: column; align-items: flex-start; text-align: left; }
 }
 
-/* ---------- Leistungen ---------- */
 .services { padding-top: var(--sp-6); }
 .services__grid { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
 @media (min-width: 640px) { .services__grid { grid-template-columns: 1fr 1fr; } }
@@ -972,7 +933,6 @@ body.menu-open { overflow: hidden; }
 .svc-mini__text strong { display: block; font-size: 1.08rem; color: var(--navy-900); }
 .svc-mini__arrow { margin-left: auto; color: var(--navy); transition: transform 0.45s var(--ease-out); }
 .svc-mini:hover .svc-mini__arrow { transform: translateX(3px); }
-/* below desktop: icon above the text so long service names fit without breaking */
 @media (max-width: 1139px) {
   .svc-mini { position: relative; flex-direction: column; align-items: flex-start; padding: var(--sp-3); }
   .svc-mini__arrow { position: absolute; top: var(--sp-3); right: var(--sp-3); margin: 0; }
@@ -987,7 +947,6 @@ body.menu-open { overflow: hidden; }
 .services__note a { font-weight: 700; color: var(--navy); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .services__note a:hover { color: var(--navy-900); }
 
-/* ---------- Warum Funk ---------- */
 .why {
   background: var(--cream);
   padding-bottom: calc(var(--section-y) + 3rem);
@@ -1044,7 +1003,6 @@ body.menu-open { overflow: hidden; }
 @media (min-width: 1200px) { .benefits { grid-template-columns: 1fr 1fr; gap: var(--sp-4) var(--sp-3); } }
 @media (min-width: 640px) and (max-width: 1199px) { .why__figure { aspect-ratio: 5 / 4; } }
 @media (min-width: 1200px) {
-  /* Foto so hoch wie die Textspalte; Zitat bleibt innerhalb des Fotos */
   .why__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; }
   .why__media { display: flex; }
   .why__figure { flex: 1; aspect-ratio: auto; min-height: 640px; }
@@ -1058,7 +1016,6 @@ body.menu-open { overflow: hidden; }
   }
 }
 
-/* ---------- Schritte ---------- */
 .steps__list {
   position: relative;
   display: grid;
@@ -1109,7 +1066,6 @@ body.menu-open { overflow: hidden; }
   .step { z-index: 1; }
 }
 
-/* ---------- Beratungseinsatz ---------- */
 .consult {
   position: relative;
   margin-top: var(--sp-6);
@@ -1171,7 +1127,6 @@ body.menu-open { overflow: hidden; }
   .consult__facts { grid-template-columns: 1fr; }
 }
 
-/* ---------- Kosten ---------- */
 .costs__grid { display: grid; gap: var(--sp-5); }
 .costs .section-head { margin-bottom: 0; }
 .costs .section-head__lead { margin-bottom: var(--sp-4); }
@@ -1210,7 +1165,6 @@ body.menu-open { overflow: hidden; }
   .costs .section-head { position: sticky; top: calc(var(--header-h) + 2rem); }
 }
 
-/* ---------- Einsatzgebiete ---------- */
 .areas {
   position: relative;
   margin-top: var(--sp-6);
@@ -1256,13 +1210,11 @@ body.menu-open { overflow: hidden; }
   .map__town text { font-size: 30px; }
   .map__town--hq text { font-size: 36px; }
 }
-/* schmale Handys: Karte etwas breiter und Ortsnamen größer (mind. ca. 14px) */
 @media (max-width: 419px) {
   .map { padding: var(--sp-1); }
   .map__town text { font-size: 34px; }
   .map__town--hq text { font-size: 40px; }
 }
-/* Google Maps: wird erst nach Klick geladen (DSGVO) */
 .map__view { position: relative; }
 .map__consent {
   display: flex;
@@ -1356,7 +1308,6 @@ body.menu-open { overflow: hidden; }
   .areas__grid { grid-template-columns: 7fr 5fr; gap: var(--sp-5); }
 }
 
-/* ---------- FAQ ---------- */
 .faq { padding-top: var(--sp-6); }
 .faq__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 .faq__head { margin-bottom: 0; }
@@ -1432,7 +1383,6 @@ body.menu-open { overflow: hidden; }
   .faq__head h2 { font-size: clamp(2rem, 1.2rem + 1.8vw, 2.7rem); }
 }
 
-/* ---------- Ratgeber ---------- */
 .blog { margin-top: var(--sp-6); background: var(--cream); padding-bottom: var(--sp-4); }
 .blog__grid { display: grid; gap: var(--sp-3); }
 @media (min-width: 1024px) { .blog__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1465,7 +1415,6 @@ body.menu-open { overflow: hidden; }
 .post__more .icon { transition: transform 0.45s var(--ease-out); }
 .post:hover .post__more .icon { transform: translateX(3px); }
 
-/* ---------- Karriere ---------- */
 .career { background: var(--cream); padding-top: var(--sp-5); padding-bottom: calc(var(--section-y) + 3rem); }
 .career__card {
   display: grid;
@@ -1490,7 +1439,6 @@ body.menu-open { overflow: hidden; }
   .career__text { padding: var(--sp-5); }
 }
 
-/* ---------- Kontakt ---------- */
 .contact { background: var(--white); }
 .contact__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .contact__list { display: grid; gap: var(--sp-3); }
@@ -1605,7 +1553,6 @@ body.menu-open { overflow: hidden; }
   .form { padding: var(--sp-5); }
 }
 
-/* ---------- Footer ---------- */
 .footer {
   position: relative;
   padding-top: var(--sp-6);
@@ -1653,7 +1600,6 @@ body.menu-open { overflow: hidden; }
 @media (min-width: 640px) { .footer__top { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1140px) { .footer__top { grid-template-columns: 1.5fr 1fr 1fr 0.8fr 1.1fr; gap: var(--sp-4); } }
 
-/* ---------- Mobile Schnellleiste ---------- */
 .quickbar {
   position: fixed;
   left: 0;
@@ -1692,7 +1638,6 @@ body.menu-open { overflow: hidden; }
 @media (max-width: 1139px) { body { padding-bottom: 80px; } }
 @media (min-width: 1140px) { .quickbar { display: none; } }
 
-/* ---------- Hinweis "Seite in Vorbereitung" ---------- */
 .toast {
   position: fixed;
   left: 50%;
@@ -1712,7 +1657,6 @@ body.menu-open { overflow: hidden; }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 1140px) { .toast { bottom: 32px; } }
 
-/* ---------- Einblend-Animationen ---------- */
 .js [data-reveal] {
   opacity: 0;
   transform: translateY(24px);
@@ -1727,7 +1671,6 @@ body.menu-open { overflow: hidden; }
   .js [data-reveal] { opacity: 1; transform: none; }
 }
 
-/* ---------- Small phones: give long German words enough room ---------- */
 @media (max-width: 399px) {
   .btn { padding-inline: 1rem; }
   .btn--lg { padding-inline: 1.25rem; font-size: 1.17rem; }
@@ -1746,13 +1689,11 @@ body.menu-open { overflow: hidden; }
   .faq__answer { font-size: 1.05rem; }
 }
 
-/* ---------- Sehr schmale Handys (unter 360px), v. a. mit großer Schrift ---------- */
 @media (max-width: 359px) {
   .trust__item { padding-inline: 0; }
   .trust__badge { width: 52px; height: 52px; }
   .faq__phone { font-size: 1.5rem; }
   .contact__big { font-size: 1.5rem; }
-  /* Bürozeiten ohne Wort „Bürozeiten:“ – die Uhr sagt es, so bleibt es einzeilig */
   .topbar__label { display: none; }
   .topbar__info li { white-space: nowrap; }
   .career__text { padding-inline: var(--sp-2); }
@@ -1760,28 +1701,20 @@ body.menu-open { overflow: hidden; }
   html.is-large .logo img { width: 108px; }
 }
 
-/* Handys: alle Buttons volle Breite innerhalb des Rasters (Seitenabstand bleibt) */
 @media (max-width: 599px) {
   .btn { display: flex; width: 100%; justify-content: center; }
   .hero__actions .btn, .steps__cta .btn, .career__actions .btn { flex: 1 1 100%; }
   .steps__cta { flex-direction: column; align-items: stretch; }
 }
 
-/* Große Schrift: Kopfzeilen-Buttons bleiben normal groß, damit alles in eine Zeile passt */
 html.is-large .header__mobile .menu-btn { font-size: 16px; padding-inline: 16px; }
 @media (max-width: 389px) { html.is-large .header__mobile .menu-btn { padding-inline: 12px; } }
 
-/* =====================================================================
-   UNTERSEITEN – Bausteine (Leistungen, Orte, Über uns, Ratgeber, …)
-   ===================================================================== */
-
-/* Abschnitts-Varianten */
 .section--cream { background: var(--cream); }
 .section--tight { padding-block: var(--sp-6); }
 .section--flush-top { padding-top: var(--sp-4); }
 .section + .section--cream, .page-hero + .section--cream { margin-top: var(--sp-5); }
 
-/* Brotkrumen */
 .breadcrumb { margin-bottom: var(--sp-3); font-size: 0.95rem; line-height: 1.5; }
 .breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; }
 .breadcrumb li { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--muted); }
@@ -1798,7 +1731,6 @@ html.is-large .header__mobile .menu-btn { font-size: 16px; padding-inline: 16px;
 .breadcrumb a:hover { text-decoration-color: currentColor; }
 .breadcrumb [aria-current] { color: var(--ink); }
 
-/* Seitenkopf */
 .page-hero {
   position: relative;
   padding-block: clamp(2rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8rem);
@@ -1837,7 +1769,6 @@ html.is-large .header__mobile .menu-btn { font-size: 16px; padding-inline: 16px;
 .page-hero--compact { padding-bottom: clamp(4.5rem, 7vw, 6rem); }
 .page-hero--compact .page-hero__title { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem); }
 
-/* Text + Bild */
 .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); align-items: center; }
 .split__media { aspect-ratio: 4 / 3; border-radius: var(--radius-l) 140px var(--radius-l) var(--radius-l); }
 .split__media--tall { aspect-ratio: 4 / 5; }
@@ -1849,7 +1780,6 @@ html.is-large .header__mobile .menu-btn { font-size: 16px; padding-inline: 16px;
   .split--top { align-items: start; }
 }
 
-/* Fließtext */
 .prose { max-width: 46rem; }
 .prose > * + * { margin-top: var(--sp-2); }
 .prose h2 { margin-top: var(--sp-5); margin-bottom: var(--sp-1); font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.5rem); }
@@ -1868,7 +1798,6 @@ html.is-large .header__mobile .menu-btn { font-size: 16px; padding-inline: 16px;
 .prose th { color: var(--navy-900); background: var(--navy-50); }
 .table-wrap { overflow-x: auto; border-radius: var(--radius-s); border: 1px solid var(--line); }
 
-/* Häkchen-Liste */
 .ticks { display: grid; gap: 0.9rem; }
 .ticks li { display: flex; align-items: flex-start; gap: 0.85rem; line-height: 1.55; }
 .ticks .icon {
@@ -1883,7 +1812,6 @@ html.is-large .header__mobile .menu-btn { font-size: 16px; padding-inline: 16px;
 }
 @media (min-width: 768px) { .ticks--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem var(--sp-4); } }
 
-/* Karten mit Symbol */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); } }
 @media (min-width: 1140px) {
@@ -1917,7 +1845,6 @@ a.card { text-decoration: none; transition: transform 0.45s var(--ease-out), var
 a.card:hover { transform: translateY(-2px); border-color: var(--navy-300); }
 a.card:active { transform: scale(0.99); }
 
-/* Hinweis-Kasten */
 .callout {
   position: relative;
   display: flex;
@@ -1933,7 +1860,6 @@ a.card:active { transform: scale(0.99); }
 .callout p { font-size: 1.02rem; line-height: 1.6; }
 .section--cream .callout { background: var(--white); }
 
-/* Kennzahlen / Fakten */
 .facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 @media (min-width: 640px) { .facts { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); } }
 .fact {
@@ -1952,10 +1878,8 @@ a.card:active { transform: scale(0.99); }
 .fact strong { display: block; color: var(--navy-900); font-size: 1.05rem; }
 .fact span { font-size: 1rem; color: var(--muted); }
 
-/* Ablauf (nummeriert) – nutzt die Schritt-Karten der Startseite */
 .steps--page { padding-top: 0; }
 
-/* Dunkles Handlungs-Band */
 .cta-band { padding-block: var(--sp-2) var(--section-y); }
 .cta-band__card {
   position: relative;
@@ -1985,7 +1909,6 @@ a.card:active { transform: scale(0.99); }
 .cta-band__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 @media (min-width: 1140px) { .cta-band__card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 
-/* Orte als Chips */
 .city-band { padding-block: var(--sp-2) var(--section-y); }
 .city-band__inner { padding: var(--sp-4) var(--sp-3); border-radius: var(--radius-l); background: var(--cream); }
 .city-band__lead { display: flex; align-items: center; gap: 0.6rem; margin-bottom: var(--sp-2); font-weight: 700; color: var(--navy-900); }
@@ -2011,16 +1934,13 @@ a.card:active { transform: scale(0.99); }
 .city-chip[aria-current] { background: var(--navy); border-color: var(--navy); }
 .city-chip[aria-current] strong, .city-chip[aria-current] small { color: var(--white); }
 
-/* Verwandte Leistungen */
 .related { padding-top: var(--sp-6); }
 .related .section-head { margin-bottom: var(--sp-4); }
 
-/* Leistungs-Übersicht: große Karten */
 .svc-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 @media (min-width: 640px) { .svc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1140px) { .svc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Team */
 .team { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 @media (min-width: 640px) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1140px) { .team { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -2051,7 +1971,6 @@ a.card:active { transform: scale(0.99); }
 .member strong { display: block; color: var(--navy-900); font-size: 1.05rem; }
 .member small { display: block; margin-top: 0.15rem; font-size: 0.95rem; color: var(--muted); }
 
-/* Zitate der Leitung */
 .quotes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 @media (min-width: 1024px) { .quotes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .quote-card {
@@ -2074,7 +1993,6 @@ a.card:active { transform: scale(0.99); }
 .quote-card footer strong { display: block; color: var(--navy-900); }
 .quote-card footer small { font-size: 0.95rem; color: var(--muted); }
 
-/* Leitbild-Werte */
 .values { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); counter-reset: value; }
 @media (min-width: 768px) { .values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); } }
 @media (min-width: 1140px) { .values { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -2098,7 +2016,6 @@ a.card:active { transform: scale(0.99); }
 .dark-panel h2 { color: var(--white); }
 .dark-panel h2 em { color: var(--accent); }
 
-/* Stellenangebote */
 .jobs { display: grid; gap: var(--sp-2); }
 .job {
   display: grid;
@@ -2127,7 +2044,6 @@ a.card:active { transform: scale(0.99); }
 @media (min-width: 900px) { .job { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); } }
 .jobs__empty { padding: var(--sp-3); border-radius: var(--radius); background: var(--white); border: 1.5px dashed var(--line-strong); }
 
-/* Ratgeber-Artikel */
 .article { padding-block: var(--sp-2) var(--section-y); }
 .article__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 @media (min-width: 1140px) {
@@ -2164,10 +2080,8 @@ a.card:active { transform: scale(0.99); }
 .author-box { display: flex; gap: var(--sp-2); align-items: center; margin-top: var(--sp-5); padding: var(--sp-3); border-radius: var(--radius); background: var(--cream); line-height: 1.5; }
 .author-box p { font-size: 1rem; }
 
-/* Ratgeber-Übersicht */
 .blog--page { margin-top: 0; background: none; }
 
-/* Rechtliches */
 .legal .prose { max-width: 50rem; }
 .legal .prose h2 { font-size: clamp(1.4rem, 1.15rem + 1.1vw, 2rem); }
 .legal .prose h3 { font-size: 1.15rem; }
@@ -2177,10 +2091,8 @@ a.card:active { transform: scale(0.99); }
 .legal-cards > div { padding: var(--sp-3); border-radius: var(--radius); background: var(--cream); line-height: 1.6; }
 .legal-cards h2 { margin: 0 0 0.5rem; font-family: var(--font-body); font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy-600); }
 
-/* Kontaktseite */
 .contact--page { padding-top: var(--sp-5); }
 
-/* aktiver Menüpunkt */
 .nav__link[aria-current="page"]::after, .nav__link[data-current]::after { transform: scaleX(1); }
 .panel a[aria-current="page"] { background: var(--navy-50); }
 .m-group a[aria-current="page"], .m-link[aria-current="page"] { color: var(--navy-600); }
@@ -2188,14 +2100,12 @@ a.card:active { transform: scale(0.99); }
 .section--cream { padding-bottom: calc(var(--section-y) + 2rem); }
 @media (min-width: 1024px) { .blog__grid--single { grid-template-columns: minmax(0, 1fr); max-width: 34rem; } }
 
-/* Unterseiten: etwas kompaktere Abstände als auf der Startseite */
 .page .section { padding-block: clamp(3.5rem, 7vw, 6rem); }
 .page .section--cream { padding-bottom: calc(clamp(3.5rem, 7vw, 6rem) + 2rem); }
 .page .section--tight { padding-block: clamp(2.5rem, 5vw, 4rem); }
 .prose .eyebrow + h2, .prose .eyebrow + h3 { margin-top: 0; }
 .prose > .eyebrow { margin-bottom: 0.75rem; }
 
-/* Ratgeber-Teaser quer */
 .post--wide { display: grid; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 768px) {
   .post--wide { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
@@ -2219,11 +2129,9 @@ a.card:active { transform: scale(0.99); }
 .apply__note { margin-top: var(--sp-3); font-size: 1rem; color: var(--muted); }
 .apply__note a, .step a, .jobs__empty a { color: var(--navy-600); font-weight: 600; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
-/* Fakten in schmalen Spalten untereinander – sonst brechen die Texte unschön um */
 .split .facts { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) and (max-width: 1023px) { .split .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Kontaktseite: Schnellkontakt im Kopf */
 .contact-quick { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-top: var(--sp-2); }
 @media (min-width: 900px) { .contact-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .page-hero--noimg .page-hero__text:has(.contact-quick) { max-width: none; }
@@ -2253,7 +2161,6 @@ a.card:active { transform: scale(0.99); }
 @media (min-width: 1024px) { .page-hero--noimg .page-hero__grid { grid-template-columns: minmax(0, 1fr); } }
 .split__aside { display: grid; gap: var(--sp-2); align-content: start; }
 
-/* Tabellen auf dem Handy als gestapelte Karten */
 @media (max-width: 639px) {
   .table-wrap:has(.table--stack) { overflow: visible; border: 0; }
   .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -2265,15 +2172,12 @@ a.card:active { transform: scale(0.99); }
   .table--stack td:first-child::before { display: none; }
 }
 
-/* Sehr lange Wortzusammensetzungen (z. B. „Kompressionsversorgung“) passen auf schmalen Handys
-   nicht in eine Überschriftenzeile – nur dort und nur bei Überschriften trennen */
 @media (max-width: 419px) {
   h1, h2, .legal-cards h2 { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 }
 .article__layout > * { min-width: 0; }
 .toc a, .aside-cta, .callout div { overflow-wrap: anywhere; }
 
-/* ---------- Einleitung mit Kennzahlen-Band (Leistungs-, Orts- und Unternehmensseiten) ---------- */
 .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3) var(--sp-6); }
 .intro .prose { max-width: none; }
 .intro__head h2 { margin-bottom: var(--sp-3); }
@@ -2305,7 +2209,6 @@ a.card:active { transform: scale(0.99); }
 }
 .intro__band { grid-column: 1 / -1; margin-top: var(--sp-3); }
 
-/* Fakten als dunkles Band */
 .facts--band {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2359,11 +2262,6 @@ a.card:active { transform: scale(0.99); }
   .intro__head .lead, .intro__head > p:not(.eyebrow) { padding-left: var(--sp-2); -webkit-hyphens: auto; hyphens: auto; }
 }
 
-/* =====================================================================
-   UNTERSEITEN – eigene Bausteine (bewusst anders als die Startseite)
-   ===================================================================== */
-
-/* Seitenkopf: Bild mit versetzter Navy-Fläche statt der Startseiten-Rundung */
 .page-hero__media { overflow: visible; border-radius: var(--radius-l); isolation: isolate; }
 .page-hero__media img { position: relative; z-index: 0; border-radius: var(--radius-l); }
 .page-hero__media::before { display: none; }
@@ -2384,7 +2282,6 @@ a.card:active { transform: scale(0.99); }
 }
 .page-hero__media .accent-dot { display: none; }
 
-/* Ablauf als Zeitleiste: Überschrift links, Schritte rechts */
 .process__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4) var(--sp-6); }
 .process .section-head { margin-bottom: 0; }
 @media (min-width: 1024px) {
@@ -2423,7 +2320,6 @@ a.card:active { transform: scale(0.99); }
 .timeline__body p { color: var(--muted); }
 .timeline__body a { color: var(--navy-600); font-weight: 600; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
-/* Verwandte Leistungen als Link-Index */
 .related__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3) var(--sp-6); }
 .related .section-head { margin-bottom: 0; }
 .related .section-head .link-arrow { margin-top: var(--sp-1); }
@@ -2454,7 +2350,6 @@ a.card:active { transform: scale(0.99); }
   .link-index__icon { display: none; }
 }
 
-/* FAQ der Unterseiten: nummerierte Liste */
 .qa__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2) var(--sp-6); margin-bottom: var(--sp-4); }
 .qa__head h2 { margin: 0; }
 .qa__aside p { color: var(--muted); font-size: 1.05rem; }
@@ -2491,7 +2386,6 @@ a.card:active { transform: scale(0.99); }
   .qa__answer { padding: 0 0 var(--sp-3); }
 }
 
-/* Kontaktbereich der Unterseiten: dunkel, mit „So geht es weiter“ */
 .reach { background: var(--navy-900); color: var(--on-dark); }
 .page .reach { padding-block: clamp(4rem, 8vw, 6.5rem); }
 .reach__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
@@ -2512,7 +2406,6 @@ a.card:active { transform: scale(0.99); }
 .reach .form { border: 0; }
 @media (max-width: 359px) { .reach__phone { font-size: 1.35rem; } }
 
-/* Ratgeber-Teaser als Zeilen */
 .post-rows { display: grid; gap: var(--sp-2); }
 .post--row { display: grid; grid-template-columns: minmax(0, 1fr); border: 1.5px solid var(--line); }
 .post--row .post__media { aspect-ratio: 16 / 9; }
@@ -2532,7 +2425,6 @@ a.card:active { transform: scale(0.99); }
 }
 .article-teaser { max-width: 64rem; }
 
-/* Leistungskatalog (Übersichtsseite) */
 .catalog { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 @media (min-width: 1140px) { .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: start; } }
 .catalog__group { padding: var(--sp-3); border-radius: var(--radius-l); background: var(--white); }
@@ -2570,7 +2462,6 @@ a.card:active { transform: scale(0.99); }
 .catalog__note { margin-top: var(--sp-4); text-align: center; font-size: 1.05rem; }
 .catalog__note a { font-weight: 700; color: var(--navy); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
-/* Büro & Anfahrt */
 .office__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 @media (min-width: 1024px) { .office__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; } }
 .office__card { padding: var(--sp-4) var(--sp-3); border-radius: var(--radius-l); background: var(--cream); }
@@ -2592,7 +2483,6 @@ a.card:active { transform: scale(0.99); }
 .office__note { max-width: 24rem; font-size: 0.92rem; line-height: 1.5; color: var(--muted); }
 .office__note a { color: var(--navy-600); text-underline-offset: 3px; }
 
-/* Karriere-Hinweis (Über uns) */
 .career-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-4) var(--sp-3); border-radius: var(--radius-l); background: var(--accent-100); }
 .career-strip__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: var(--white); }
 .career-strip__icon .icon { width: 30px; height: 30px; }
@@ -2604,11 +2494,6 @@ a.card:active { transform: scale(0.99); }
 .reach .form { color: var(--text); }
 @media (max-width: 419px) { .career-strip { padding: var(--sp-3) var(--sp-2); } }
 
-/* =====================================================================
-   UNTERSEITEN – mehr Abwechslung im Seitenrhythmus
-   ===================================================================== */
-
-/* Info-Listen (ohne Link) – keine Kästen, sondern offene Liste mit Linien */
 .features { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--sp-5); }
 @media (min-width: 768px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1140px) { .features--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -2621,13 +2506,11 @@ a.card:active { transform: scale(0.99); }
 .feature p { font-size: 1.02rem; line-height: 1.6; color: var(--muted); }
 .feature a { color: var(--navy-600); font-weight: 600; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
-/* Verlinkte Karten: kräftiger, mit farbigem Kopf beim Darüberfahren */
 a.card { border-top: 4px solid var(--navy); }
 li:nth-child(4n + 2) > a.card { border-top-color: var(--accent); }
 li:nth-child(4n + 3) > a.card { border-top-color: var(--navy-600); }
 li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 
-/* Text + Bild: Bild läuft bis an den Bildschirmrand */
 @media (min-width: 1024px) {
   .page .split:not(.intro) .split__media {
     align-self: stretch;
@@ -2644,7 +2527,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .page .split:not(.intro) .split__media--tall { min-height: 560px; }
 }
 
-/* Kosten: eigene Fläche statt weißem Abschnitt */
 .page .split:has(.callout):not(:has(.facts)):not(:has(.split__media)) {
   padding: clamp(1.75rem, 4vw, 3.5rem);
   border-radius: var(--radius-l);
@@ -2652,16 +2534,11 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 }
 .page .split:has(.callout):not(:has(.facts)):not(:has(.split__media)) .callout { background: var(--white); }
 
-/* Ratgeber-Hinweis auf eigener Fläche */
 .page section#ratgeber { background: var(--navy-50); }
 .page section#ratgeber .post { border: 0; }
 
-/* Ablauf auf hellem Grund: Ziffern auf Weiß */
 .process .timeline__num { background: var(--white); }
 
-/* =====================================================================
-   STARTSEITE – Hero nach Referenz: Vollbild-Foto, Text links, Leistungsleiste
-   ===================================================================== */
 .hero--full { padding: 0; background: var(--white); overflow: hidden; }
 .hero__stage { position: relative; background: var(--navy-900); color: var(--on-dark); isolation: isolate; }
 .hero--full .hero__photo { position: relative; display: block; height: clamp(300px, 62vw, 560px); }
@@ -2694,7 +2571,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .hero--full .hero__actions { margin-bottom: 0; }
 .hero--full .btn--call { border-color: transparent; }
 
-/* Leistungsleiste unter dem Foto */
 .hero__services { position: relative; z-index: 2; margin-top: -1px; padding-bottom: var(--sp-4); background: var(--white); }
 .hero__wave { position: absolute; left: 0; bottom: 100%; width: 100%; height: clamp(28px, 5vw, 70px); }
 .hero__wave-fill { fill: var(--white); }
@@ -2731,7 +2607,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .hero-svc__text strong { font-size: 1.15rem; }
 }
 
-/* Desktop: Text liegt auf dem Foto */
 @media (min-width: 1200px) {
   .hero__stage { display: flex; align-items: center; min-height: clamp(600px, 78vh, 820px); }
   .hero--full .hero__photo { position: absolute; inset: 0; z-index: -1; height: auto; }
@@ -2754,7 +2629,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .hero--full .hero__actions .btn--call { padding-left: 0.5rem; }
 }
 
-/* Hero-Überschrift: genau drei Zeilen, Herz sauber an „stellt.“ */
 .hero__line { display: block; }
 .hero__heart { width: 0.62em; height: 0.62em; margin-left: 0.22em; vertical-align: 0.02em; stroke-width: 2.4; }
 .hero--full .hero__title { letter-spacing: -0.025em; text-wrap: initial; }
@@ -2768,9 +2642,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .hero--full .hero__title { font-size: clamp(2.5rem, 3.4vw, 3.5rem); }
 }
 
-/* =====================================================================
-   ÜBER UNS – Kopfbereich nach Referenz
-   ===================================================================== */
 .about-hero { position: relative; padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3.5rem, 6vw, 5rem); background: var(--white); overflow: hidden; }
 .about-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); align-items: center; }
 .about-hero__kicker {
@@ -2835,7 +2706,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 }
 @media (min-width: 1200px) { .about-hero__title { font-size: clamp(2.4rem, 3.2vw, 3.05rem); } }
 
-/* Anliegen-Auswahl: eine Zeile, wenn das Formular breit genug ist; sonst 2 × 2 gleich breit */
 .form { container-type: inline-size; }
 .form__topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .form__topics legend { grid-column: 1 / -1; }
@@ -2846,11 +2716,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .form__topics .pill span { min-height: 48px; padding-inline: 0.7rem; font-size: 0.97rem; white-space: nowrap; }
 }
 
-/* =====================================================================
-   KOPFBEREICHE JE SEITENGRUPPE
-   ===================================================================== */
-
-/* ---------- Pflege & Medizin: dunkel, klinisch, mit Faktenkarte ---------- */
 .med-hero { position: relative; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(6rem, 10vw, 8.5rem); background: var(--navy-900); color: var(--on-dark); overflow: hidden; isolation: isolate; }
 .med-hero::before {
   content: "";
@@ -2906,7 +2771,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .med-hero__card div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
 }
 
-/* ---------- Entlastung & Beratung: warm, hell, Bogenfoto ---------- */
 .relief-hero { position: relative; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(6rem, 10vw, 8.5rem); background: var(--accent-100); overflow: hidden; isolation: isolate; }
 .relief-hero::before {
   content: "";
@@ -2959,7 +2823,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .relief-hero__note { position: absolute; right: calc(-1 * var(--sp-4)); bottom: var(--sp-4); width: min(20rem, 80%); margin: 0; }
 }
 
-/* ---------- Einsatzgebiete: lokal, Kartenraster, Ortskarte ---------- */
 .city-hero {
   position: relative;
   padding-block: clamp(2rem, 4vw, 3.5rem) clamp(6rem, 10vw, 8.5rem);
@@ -3005,10 +2868,8 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .med-hero__card dt, .city-hero__label { font-size: 0.875rem; }
 .relief-hero__tag { display: flex; width: max-content; max-width: 100%; }
 
-/* Leistungsleiste: Unterzeile für alle Einträge */
 .hero-svc__text small { line-height: 1.4; }
 
-/* Vertrauensbereich als dunkles Panel – bewusst anders als die Symbol-Leiste darüber */
 .trust { padding-block: var(--sp-4) var(--sp-5); }
 .trust__panel {
   display: grid;
@@ -3037,7 +2898,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 }
 .trust__head h2 { -webkit-hyphens: manual; hyphens: manual; }
 @media (max-width: 419px) { .trust__head h2 { font-size: 1.55rem; } .trust__panel { padding: var(--sp-4) var(--sp-3); } }
-/* Über uns: Foto ohne orange Fläche, so hoch wie die Textspalte */
 .about-hero__media { margin: 0; }
 .about-hero__media::after { display: none; }
 @media (min-width: 1024px) and (max-width: 1199px) {
@@ -3053,9 +2913,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 @media (max-width: 359px) { .about-hero__usp { gap: var(--sp-3) var(--sp-1); } .about-hero__usp li { gap: 0.6rem; font-size: 0.95rem; } .about-hero__usp .icon { width: 32px; height: 32px; } }
 @media (min-width: 1280px) { .logo img { width: 196px; } }
 
-/* =====================================================================
-   Obere Leiste: Adresse, E-Mail, Social Media; Telefon als Button im Menü
-   ===================================================================== */
 .topbar__info { gap: var(--sp-3); min-width: 0; }
 .topbar__info a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; color: var(--on-dark); white-space: nowrap; }
 .topbar__info a:hover { color: var(--white); }
@@ -3083,7 +2940,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .social--footer .social__link { width: 44px; height: 44px; }
 .header__phone { gap: 0.5rem; white-space: nowrap; font-size: 1.05rem; }
 .header__phone .icon { width: 1.15em; height: 1.15em; }
-/* Über uns: Name des Inhabers am Foto */
 .about-hero__media { position: relative; }
 .about-hero__caption {
   position: absolute;
@@ -3102,7 +2958,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 }
 .about-hero__caption strong { font-size: 1.1rem; color: var(--navy-900); }
 
-/* Leistungsseiten: Infokarte hängt unten am Foto und überdeckt nur dessen Rand */
 .med-hero__media { padding-bottom: 0; }
 .med-hero__card { position: relative; left: auto; right: auto; bottom: auto; margin: -2.5rem var(--sp-2) 0; }
 .relief-hero__note { margin-top: -2.5rem; }
@@ -3112,7 +2967,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 }
 @media (max-width: 479px) { .med-hero__card { margin: -2rem var(--sp-1) 0; } }
 
-/* Logo ca. 18 % größer – Name „Ambulanter Pflegedienst GmbH“ besser lesbar */
 .logo img { width: 198px; }
 @media (max-width: 389px) { .logo img { width: 164px; } }
 @media (max-width: 340px) { .logo img { width: 138px; } }
@@ -3130,7 +2984,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 @media (max-width: 389px) { html.is-large .logo img { width: 134px; } }
 @media (max-width: 359px) { html.is-large .logo img { width: 112px; } }
 
-/* Social Media: Marken-Icons, gleich groß, dezenter Hover */
 .social { gap: 0.5rem; }
 .social__link--brand {
   width: 32px;
@@ -3149,16 +3002,12 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .social__link--tiktok:hover { background: #010101; }
 .social__link--brand:active { transform: translateY(0) scale(0.95); }
 .social__link--brand:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* klickbare Fläche mind. 44 px, sichtbares Icon 32 px */
 .social__link--brand { position: relative; }
 .social__link--brand::after { content: ""; position: absolute; inset: -6px; }
 .social--footer { gap: 0.75rem; margin-left: 0; }
 .social--footer .social__link--brand { width: 36px; height: 36px; border-radius: 10px; }
 .social--footer .social__glyph { width: 22px; height: 22px; }
 
-/* =====================================================================
-   Hauptmenü: sanfter Hover in Orange, Dropdown gleitet nach unten
-   ===================================================================== */
 .nav__link { transition: color 0.3s var(--ease-out), transform 0.2s var(--ease-out); }
 .nav__link:hover, .nav__link[aria-expanded="true"] { color: var(--accent); }
 .nav__link::after { transition: transform 0.35s var(--ease-out); }
@@ -3173,7 +3022,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   transition: opacity 0.28s var(--ease-out), transform 0.38s var(--ease-out), visibility 0s;
 }
 
-/* Einträge im Dropdown */
 .panel li a { position: relative; }
 .panel li a::before {
   content: "";
@@ -3198,9 +3046,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .panel .link-arrow:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .panel, .panel.is-open { transform: none; } }
 
-/* =====================================================================
-   Karriere: Stellenangebote als moderne Karten
-   ===================================================================== */
 .jobs__count { margin-bottom: var(--sp-3); color: var(--muted); }
 .jobs__count strong { display: inline-flex; align-items: center; margin-right: 0.4rem; padding: 0.2rem 0.75rem; border-radius: var(--radius-pill); background: var(--accent); color: var(--white); font-size: 0.95rem; }
 .vacancies { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
@@ -3235,9 +3080,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .vacancy__call:hover { color: var(--accent); text-decoration-color: currentColor; }
 @media (max-width: 599px) { .vacancy__actions .btn { width: 100%; } }
 
-/* =====================================================================
-   Online-Bewerbung
-   ===================================================================== */
 .apply__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
 @media (min-width: 1024px) {
   .apply__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--sp-6); }
@@ -3256,7 +3098,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .apply__group legend + * { clear: both; }
 .apply__files-hint { margin-bottom: var(--sp-2); font-size: 0.95rem; color: var(--muted); }
 
-/* Auswahlfeld */
 .select { position: relative; }
 .select select {
   width: 100%;
@@ -3277,7 +3118,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .field.has-error select { border-color: var(--error); }
 .field textarea::placeholder { color: #8A97A8; }
 
-/* Datei-Upload */
 .upload { margin-bottom: var(--sp-2); }
 .upload__label { display: block; margin-bottom: 0.4rem; font-weight: 700; font-size: 1.02rem; color: var(--ink); }
 .upload__box {
@@ -3311,7 +3151,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
   .upload__btn { display: none; }
 }
 
-/* Meldungen */
 .apply__error { margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-s); background: #FBECEA; border-left: 4px solid var(--error); }
 .apply__error strong { display: block; margin-bottom: 0.25rem; color: var(--error); }
 .apply__error p { font-size: 1rem; line-height: 1.55; }
@@ -3324,10 +3163,8 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .apply__success h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); }
 .apply__success p { max-width: 28rem; color: var(--muted); }
 .apply__cta { margin-top: var(--sp-4); }
-/* Platzhalter im Impressum – vor dem Start ersetzen */
 .legal-todo { display: inline-block; padding: 0 0.45rem; border-radius: 6px; background: var(--accent-100); color: var(--accent); font-weight: 700; }
 
-/* Feinschliff vor dem Start: sehr schmale Handys und große Schrift */
 @media (max-width: 379px) {
   .hero-svc__list { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .hero-svc__list li + li { border-top: 1px solid var(--line); }
@@ -3341,9 +3178,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 .panel__label { font-size: 0.875rem; }
 .logo { display: flex; align-items: center; min-height: 44px; }
 
-/* =====================================================================
-   WhatsApp
-   ===================================================================== */
 .btn--whatsapp { --btn-hover: #1EBE5A; background-color: #25D366; color: #fff; }
 .btn--whatsapp .icon { fill: currentColor; stroke: none; }
 .contact__icon--wa, .card__icon--wa { background: #25D366 !important; color: #fff !important; }
@@ -3358,7 +3192,6 @@ li:nth-child(4n + 4) > a.card { border-top-color: var(--navy-300); }
 @media (min-width: 640px) and (max-width: 1139px) { .contact-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1140px) { .contact-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* schwebender Button */
 .wa-float {
   position: fixed;
   right: 20px;
@@ -3389,7 +3222,6 @@ body.menu-open .wa-float { display: none; }
 @media print { .wa-float { display: none; } }
 .wa-float { font-size: 1rem; }
 
-/* ---------- Pflege 2027: neutrale Texte, Hauswirtschaft nach Vorlage ---------- */
 .relief-hero__note ul { gap: 0.75rem; }
 .relief-hero__note li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; align-items: start; padding-left: 0; }
 .relief-hero__note li::before { display: none; }
@@ -3451,7 +3283,6 @@ body.menu-open .wa-float { display: none; }
 @media (max-width: 639px) { .pay-panel__foot > .icon { width: 44px; height: 44px; } }
 .med-hero__checks span, .relief-hero__note li span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 359px) { .med-hero__checks span { -webkit-hyphens: auto; hyphens: auto; } }
-/* Große Schrift auf sehr schmalen bzw. knapp breiten Bildschirmen: nichts läuft aus dem Fenster */
 @media (max-width: 359px) { html.is-large main :is(p, h3, strong, li, dd, span) { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; } }
 @media (min-width: 1140px) and (max-width: 1399px) {
   html.is-large .nav__link { padding-inline: 0.45rem; font-size: 16px; }
@@ -3460,7 +3291,6 @@ body.menu-open .wa-float { display: none; }
 }
 @media (max-width: 359px) { html.is-large .contact__label, html.is-large .contact__label + * { font-size: 0.95rem; overflow-wrap: anywhere; } html.is-large .contact :is(a, strong, span, div) { min-width: 0; overflow-wrap: anywhere; } }
 
-/* ---------- Profilkarten: Leitung und Team (Über uns) ---------- */
 .has-profile { position: relative; }
 .quote-card footer.has-profile { display: block; }
 .profile-btn {
@@ -3488,15 +3318,7 @@ body.menu-open .wa-float { display: none; }
 .feature.has-profile .feature__main { min-width: 0; }
 .feature.has-profile h3 { margin: 0 0 0.35rem; }
 .feature.has-profile .profile-btn { gap: 0.75rem; }
-/* ganze Zeile ist antippbar */
 .feature.has-profile .profile-btn::after { content: ""; position: absolute; inset: 0; }
-/* =====================================================================
-   EINHEITLICHER HOVER – überall das Marken-Orange
-   Schaltflächen, Chips:   orange Fläche, weiße Schrift
-   Karten, Zeilen, FAQ:    oranger Rahmen, oranges Icon-Feld, oranger Titel
-   Textlinks, Felder:      orange Schrift bzw. oranger Rahmen
-   Nur bei schon orangen Flächen wird das Orange heller.
-   ===================================================================== */
 .btn { transition: transform 0.2s var(--ease-out), background-color 0.45s var(--ease-out), border-color 0.3s var(--ease-out), color 0.3s var(--ease-out); }
 .btn > .icon, .btn small { transition: var(--t-colors); }
 .btn--navy, .btn--outline, .btn--ghost-light, .btn--call, .btn--whatsapp { --btn-hover: var(--accent); }
@@ -3507,7 +3329,6 @@ body.menu-open .wa-float { display: none; }
 .hero-svc__icon::before { content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--accent); opacity: 0; transform: scale(0.6); transition: transform 0.45s var(--ease-out), opacity 0.35s var(--ease-out); }
 
 @media (hover: hover) {
-  /* Schaltflächen */
   .btn--navy:hover, .btn--outline:hover, .btn--ghost-light:hover, .btn--call:hover, .btn--whatsapp:hover,
   .med-hero .btn--call:hover, .hero--full .btn--call:hover { border-color: var(--accent); background-color: var(--accent); color: var(--white); }
   .btn--call:hover small { color: var(--white); }
@@ -3516,7 +3337,6 @@ body.menu-open .wa-float { display: none; }
   .textsize:hover .icon { color: var(--white); }
   .icon-btn:hover, .quickbar__btn--call:hover { border-color: var(--accent-300); background: var(--accent-300); color: var(--white); }
 
-  /* Chips und farbige Kacheln */
   .city-chip:hover { border-color: var(--accent); background: var(--accent); }
   .city-chip:hover strong, .city-chip:hover small { color: var(--white); }
   .svc .svc__link:hover .svc__body, .svc__link:hover .svc__body { background: var(--accent); color: var(--white); }
@@ -3524,7 +3344,6 @@ body.menu-open .wa-float { display: none; }
   .svc--accent .svc__link:hover .svc__body, .svc--accent.svc__link:hover .svc__body { background: var(--accent-300); }
   .pill:hover input:not(:checked) + span { border-color: var(--accent); color: var(--accent); }
 
-  /* Karten, Zeilen, FAQ */
   .svc-mini:hover, a.card:hover, .section--cream a.card:hover, .contact-quick__item:hover, .vacancy:hover, .post:hover, .faq__item:has(summary:hover) { border-color: var(--accent); }
   .svc-mini:hover strong, a.card:hover h3, .contact-quick__item:hover strong, .vacancy:hover .vacancy__title, .vacancy:hover .vacancy__title a, .post:hover h3, .post:hover .post__more,
   .hero-svc:hover strong, .faq__item summary:hover h3, .qa__item summary:hover h3, .catalog__item:hover strong, .link-index__item:hover .link-index__text strong,
@@ -3536,14 +3355,11 @@ body.menu-open .wa-float { display: none; }
   .hero-svc:hover .hero-svc__icon { color: var(--white); }
   .hero-svc:hover .hero-svc__icon::before { opacity: 1; transform: none; }
 
-  /* Textlinks */
   main a:not([class]):hover, .link-arrow:hover, .prose a:not(.btn):hover, .services__note a:hover, .map__note a:hover, .map__route:hover, .areas__note a:hover, .hero__card-link:hover, .contact__list a:hover, .contact__wa:hover, .contact__big:hover,
   .check a:hover, .toc a:hover, .breadcrumb a:hover, .reach__phone:hover, .faq__phone:hover, .m-group li a:hover, .m-link:hover, .topbar__info a:hover, .topbar__phone:hover, .panel__promo-phone:hover, .footer a:not(.social__link):not(.btn):hover { color: var(--accent); text-decoration-color: currentColor; }
 
-  /* Formularfelder */
   .field input:hover, .field textarea:hover, .select select:hover, .check:hover .check__box { border-color: var(--accent); }
 }
-/* Antippen auf dem Handy: dieselbe Farbe im Moment der Berührung */
 .btn--navy:active, .btn--outline:active, .btn--ghost-light:active, .btn--call:active, .btn--whatsapp:active { border-color: var(--accent); background-color: var(--accent); color: var(--white); }
 .hero-svc__icon::before { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
 .feature__icon { transition: var(--t-colors); }
@@ -3561,7 +3377,6 @@ body.menu-open .wa-float { display: none; }
 .upload__btn { transition: var(--t-colors); }
 @media (hover: hover) { .contact-quick__item:hover .card__icon--wa { background: var(--accent) !important; } }
 
-/* ---------- Über uns: Inhaber & Sohn (Kundenvorlage, Dez. 2026) ---------- */
 .about-hero__kicker { display: flex; align-items: center; gap: var(--sp-2); }
 .about-hero__kicker::after { content: ""; flex: 0 1 7rem; height: 2px; border-radius: 2px; background: var(--accent); }
 .about-hero__points { gap: var(--sp-2); }
@@ -3572,7 +3387,6 @@ body.menu-open .wa-float { display: none; }
 .about-hero__photo img { object-position: 46% 20%; }
 .about-hero__media { padding-bottom: 2.75rem; }
 .about-hero__swoosh { position: absolute; right: 0; bottom: 0.35rem; z-index: 1; width: 78%; height: 2.4rem; fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-/* Karte hängt unter dem Foto und verdeckt keine Person */
 .about-hero__caption { left: var(--sp-3); bottom: 0; flex-direction: row; align-items: center; gap: var(--sp-2); max-width: calc(100% - 2 * var(--sp-3)); padding: 0.85rem 1.25rem 0.85rem 1rem; border: 1.5px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); font-size: 1rem; line-height: 1.35; color: var(--text); }
 .about-hero__caption > span:last-child { padding-left: var(--sp-2); border-left: 1px solid var(--line-strong); }
 .about-hero__caption strong { display: block; font-size: 1.15rem; }
@@ -3594,7 +3408,6 @@ body.menu-open .wa-float { display: none; }
   .about-hero__caption > span:last-child { padding-left: 0; border-left: 0; }
   .about-hero__kicker::after { display: none; }
 }
-/* Handy & Tablet: Karte steht unter dem Foto, damit kein Gesicht verdeckt wird */
 @media (max-width: 1199px) {
   .about-hero__media { padding-bottom: 0; }
   .about-hero__photo { aspect-ratio: 6 / 5; }
@@ -3607,19 +3420,16 @@ body.menu-open .wa-float { display: none; }
   .about-hero__usp li:nth-child(3) { border-left: 0; }
 }
 
-/* Bildfolge im Kopfbereich (z. B. Medikamentengabe): Fotos überblenden sanft */
 .media.is-slides > img { position: absolute; inset: 0; opacity: 0; transform: scale(1.05); transition: opacity 1.2s var(--ease-out), transform 7s linear; }
 .media.is-slides > img.is-active { opacity: 1; transform: scale(1); }
 @media (prefers-reduced-motion: reduce) {
   .media.is-slides > img, .media.is-slides > img.is-active { transform: none; transition: opacity 0.01s; }
 }
 
-/* Kontakt: echte Fotos statt Initialen */
 .member--stack .member__avatar { width: 72px; height: 72px; }
 .member__avatar--photo { overflow: hidden; background: var(--navy-100); }
 .member__avatar--photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* Startseite: großes Foto rechts, Bildfolge mit weicher Überblendung */
 .hero__photo.is-slides > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.6s var(--ease-out), transform 9s linear; }
 .hero__photo.is-slides > img.is-active { opacity: 1; transform: scale(1); }
 .hero--full .hero__photo .hero__slide { object-position: 50% 30%; }
@@ -3638,7 +3448,6 @@ body.menu-open .wa-float { display: none; }
   .hero__photo.is-slides > img, .hero__photo.is-slides > img.is-active { transform: none; transition: opacity 0.01s; }
 }
 
-/* Häufige Fragen: Überschrift in genau zwei Zeilen, rechte Spalte bündig zur Grundlinie */
 .qa__head h2 em { display: block; }
 .qa__aside { display: grid; gap: var(--sp-2); }
 .qa__aside p { margin: 0; max-width: 34rem; line-height: 1.6; }
@@ -3648,14 +3457,10 @@ body.menu-open .wa-float { display: none; }
   .qa__head h2 { font-size: clamp(2.2rem, 3.2vw, 3.1rem); line-height: 1.08; }
   .qa__aside { padding-bottom: 0.35rem; }
 }
-/* Folie 4: Kopf liegt im Original dicht am oberen Rand */
 .hero--full .hero__photo .hero__slide--4 { object-position: 50% 0%; }
-/* Über uns, Leitung: Foto im Kreis, wenn nur ein normales Foto vorhanden ist */
 .member__avatar--cover img { object-position: 50% 28%; }
-/* Über uns, Leitung: Foto im Kreis, wenn nur ein normales Foto vorhanden ist */
 .member__avatar--cover img { object-position: 50% 28%; }
 
-/* Leistungsseiten: Foto + orangefarbene Infoleiste als eine Karte (Leiste überdeckt das Foto nicht) */
 .med-hero__media { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-l); background: var(--accent); }
 .med-hero__media .med-hero__photo { border-radius: 0; aspect-ratio: 4 / 3; }
 .med-hero__card {
@@ -3669,7 +3474,6 @@ body.menu-open .wa-float { display: none; }
 .med-hero__card dt { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--white); }
 .med-hero__card dt .icon { position: absolute; left: 0; top: 0.9rem; width: 1.9rem; height: 1.9rem; color: var(--white); stroke-width: 1.7; }
 .med-hero__card dd { margin: 0.15rem 0 0; font-size: 0.95rem; font-weight: 500; line-height: 1.4; color: var(--white); overflow-wrap: normal; }
-/* Drei Spalten, Icon über dem Titel – nur wo die Karte breit genug ist */
 @media (min-width: 600px) and (max-width: 1023px), (min-width: 1280px) {
   .med-hero__card { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--sp-3) var(--sp-1); }
   .med-hero__card div { padding: 0 var(--sp-1); }
@@ -3683,11 +3487,6 @@ body.menu-open .wa-float { display: none; }
 @media (min-width: 1024px) and (max-width: 1279px) { .med-hero__card { padding: var(--sp-1) var(--sp-3); } }
 @media (max-width: 479px) { .med-hero__card { margin: 0; } }
 
-/* =====================================================================
-   Fotoansicht (Leitung, Team, Ansprechpartner): großes Foto, kleine Bildunterschrift,
-   orangefarbene Pfeile, Wischen auf dem Handy. Aufbau in assets/js/main.js.
-   ===================================================================== */
-/* Datenquelle der Fotoansicht – ohne JavaScript als einfache Fotoreihe sichtbar */
 .profile { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; margin-top: var(--sp-2); }
 .js .profile { display: none; }
 .feature > .profile { grid-column: 1 / -1; }
@@ -3697,14 +3496,12 @@ body.menu-open .wa-float { display: none; }
 .profile__empty { display: grid; justify-items: center; gap: 0.6rem; padding: var(--sp-2); font-size: 1rem; text-align: center; color: var(--navy-600); }
 .profile__empty .icon { width: 40px; height: 40px; stroke-width: 1.4; color: var(--navy-600); }
 
-/* Kontakt → Ihre Ansprechpartner: Karte öffnet die Fotoansicht wie bei „Unsere Leitung“ */
 .member--stack.has-profile { display: block; border: 1.5px solid transparent; transition: border-color 0.3s var(--ease-out); }
 .member--stack.has-profile:hover { border-color: var(--accent); }
 .member__btn { gap: var(--sp-2); }
 .member__btn::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
 .member--stack .member__text { margin-top: var(--sp-2); }
 
-/* Große Fotokarte – öffnet über dem angetippten Eintrag, die Seite bleibt sichtbar */
 .peek {
   position: absolute; left: var(--x, 0); top: var(--y, 0); z-index: 60;
   display: grid; width: min(34rem, calc(100vw - 1rem));
@@ -3756,7 +3553,6 @@ body.menu-open .wa-float { display: none; }
   .peek, .peek__slide { transform: none; }
 }
 
-/* Entlastung & Beratung: „Gut zu wissen“ als orangefarbener Teil der Fotokarte unter dem Bild (überdeckt das Foto nicht) */
 .relief-hero__media { display: flex; flex-direction: column; }
 .relief-hero__media:has(.relief-hero__note) .relief-hero__photo { border-radius: 999px 999px 0 0; }
 .relief-hero__note {

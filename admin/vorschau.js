@@ -1,15 +1,12 @@
-/* Vorschau im Admin-Bereich: Klick auf Text oder Bild öffnet das Feld im Editor,
-   Änderungen aus dem Editor erscheinen sofort, Formulare und Links sind ohne Wirkung. */
 (() => {
   if (window.parent === window) return;
-  const ORIGIN = self.origin; // auch in der Demo (Vorschau als srcdoc) gleich der Admin-Seite
+  const ORIGIN = self.origin;
   const post = (m) => window.parent.postMessage(m, ORIGIN);
   const alle = (k, attr) => document.querySelectorAll(`[${attr}="${k}"]`);
 
   const ziel = (e) => {
     let t = e.target.closest('[data-cms], [data-cms-bild]');
     if (!t) {
-      // Bilder liegen oft unter Verläufen/Overlays
       t = document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.matches?.('img[data-cms-bild]')) || null;
     }
     return t;

@@ -1,6 +1,4 @@
 <?php
-/* Liefert jede Seite aus: Vorlage + veröffentlichte Änderungen (zwischengespeichert).
-   ?vorschau=1 (nur angemeldet im Admin-Bereich): Entwurf mit Markierungen für die Vorschau. */
 require __DIR__ . '/lib.php';
 
 $pfad = cms_normpfad((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
@@ -23,7 +21,6 @@ if ($vorschau) {
   exit;
 }
 
-// Zwischenspeicher: gültig, solange Vorlagen und Inhalte unverändert sind
 $stand = max(@filemtime(CMS_LIVE) ?: 0, @filemtime(CMS_DATEN . '/felder.json') ?: 0, @filemtime(CMS_INHALTE . '/team.json') ?: 0);
 $datei = CMS_CACHE . '/' . md5($pfad) . '.html';
 if (is_file($datei) && filemtime($datei) >= $stand) { header('X-Cache: hit'); readfile($datei); exit; }
@@ -33,7 +30,6 @@ try {
 } catch (Throwable $e) {
   error_log('Seite ' . $pfad . ': ' . $e->getMessage());
   $r = null;
-  // Notfall: statische Seite aus dem Build
   $statisch = __DIR__ . '/..' . $pfad . 'index.html';
   if (is_file($statisch) && !str_contains(realpath($statisch) ?: '', '..')) { readfile($statisch); exit; }
 }

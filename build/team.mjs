@@ -1,12 +1,8 @@
-/* Profilkarten „Leitung“ und „Team“ (Über uns).
-   Dieselbe Ausgabe erzeugt admin/team-lib.php, sobald Inhalte im Admin-Bereich gespeichert wurden –
-   Änderungen am Markup immer in beiden Dateien vornehmen. */
 import fs from 'fs';
 import path from 'path';
 import { ROOT } from './lib.mjs';
 
 export const TEAM = JSON.parse(fs.readFileSync(path.join(ROOT, 'build/data/team.json'), 'utf8'));
-// Ausgangsdaten für den Admin-Bereich
 fs.writeFileSync(path.join(ROOT, 'admin/team-standard.json'), JSON.stringify(TEAM, null, 2) + '\n');
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -15,9 +11,6 @@ const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => [...w
 
 const MAX_FOTOS = 6;
 const EMPTY = `<span class="profile__empty">${icon('camera')}Foto folgt in Kürze</span>`;
-/* Fotos einer Karte – werden beim Antippen groß in der Fotoansicht gezeigt (assets/js/main.js).
-   Jede Folie trägt die kleine Bildunterschrift: Name (data-caption) und Funktion/Bereich (data-sub).
-   personen: so viele Plätze hat die Folge; fehlende Fotos zeigen „Foto folgt in Kürze“. */
 const slide = (src, alt, cap, sub) => `<figure class="profile__slide${src ? '' : ' profile__slide--empty'}" data-caption="${esc(cap)}" data-sub="${esc(sub)}">${src ? `<img src="${esc(src)}" alt="${esc(alt)}" width="1000" height="1250" loading="lazy">` : EMPTY}</figure>`;
 const card = (id, slides) => `<div class="profile" id="profil-${esc(id)}" data-profile-card>${slides}</div>`;
 const leitungSlides = (l) => (l.fotos.length
@@ -31,7 +24,6 @@ const teamSlides = (t) => {
 };
 const plus = `<span class="profile-btn__plus">${icon('plus')}</span>`;
 
-// Kreis: eigenes Porträt, sonst erstes Foto, sonst Initialen
 const avatar = (l) => {
   const src = l.avatar || l.fotos[0]?.src;
   return src

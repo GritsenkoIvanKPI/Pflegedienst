@@ -1,7 +1,4 @@
 <?php
-/* Admin-Bereich – Ambulanter Pflegedienst Funk GmbH
-   Anmeldung, Passwort und der Seiten-Editor (admin/editor.js, Daten über admin/api.php).
-   Leitung und Team: admin/team.php */
 require __DIR__ . '/auth.php';
 
 header('Content-Type: text/html; charset=utf-8');

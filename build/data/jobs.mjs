@@ -1,7 +1,3 @@
-/* Aktuelle Stellenangebote.
-   Bis zum Admin-Bereich hier pflegen: Eintrag hinzufügen, ändern oder löschen, dann `npm run build`.
-   Leere Liste → die Seite zeigt automatisch den Hinweis auf die Initiativbewerbung.
-   Felder: title, slug (für den Bewerbungslink), category, icon (Symbolname), text, requirement, time, place */
 export default [
   {
     title: 'Pflegefachfrau / Pflegefachmann (m/w/d)',

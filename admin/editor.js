@@ -1,13 +1,10 @@
-/* Seiten-Editor: links Seiten und Bereiche, Mitte Felder, rechts Vorschau des Entwurfs.
-   Jede Änderung wird nach kurzer Pause als Entwurf gespeichert (admin/api.php) und erst mit „Veröffentlichen“ online gestellt. */
 'use strict';
 
 const API = '/admin/api.php';
 const CSRF = document.body.dataset.csrf;
-const DEMO = window.FunkDemo || null; // Vercel-Demo ohne PHP (build/demo/demo.js)
+const DEMO = window.FunkDemo || null;
 const GRUPPEN = ['Startseite', 'Leistungen', 'Einsatzgebiete', 'Über uns', 'Ratgeber', 'Karriere', 'Kontakt', 'Rechtliches'];
 const SYMBOLE = { stetho: 'Стетоскоп', hands: 'Руки', clipboard: 'Планшет', heart: 'Серце', home: 'Будинок', users: 'Люди', bandage: 'Пластир', pill: 'Таблетка', award: 'Нагорода', shield: 'Щит', cap: 'Академічна шапка', handshake: 'Рукостискання', swap: 'Заміна', leg: 'Нога', route: 'Маршрут', clock: 'Годинник', calendar: 'Календар' };
-/* Інтерфейс українською; тексти сайту лишаються німецькими */
 const GRUPPE_UK = { Startseite: 'Головна', Leistungen: 'Послуги', Einsatzgebiete: 'Міста', 'Über uns': 'Про нас', Ratgeber: 'Блог (Ratgeber)', Karriere: 'Кар’єра', Kontakt: 'Контакти', Rechtliches: 'Юридичні сторінки' };
 const LABEL_UK = { Hauptüberschrift: 'Головний заголовок', Überschrift: 'Заголовок', Zwischenüberschrift: 'Підзаголовок', Text: 'Текст', Listenpunkt: 'Пункт списку', Bezeichnung: 'Назва', Angabe: 'Значення', Bildunterschrift: 'Підпис до фото', Zitat: 'Цитата', Tabellenzelle: 'Клітинка таблиці', Tabellenkopf: 'Заголовок таблиці', Feldbeschriftung: 'Підпис поля форми', Gruppenüberschrift: 'Заголовок групи', Frage: 'Питання', 'Link / Button': 'Посилання / кнопка', Button: 'Кнопка', 'Hervorgehobener Text': 'Виділений текст', 'Kleiner Text': 'Дрібний текст', Kurztext: 'Короткий текст', Datum: 'Дата', Tabellentitel: 'Назва таблиці', Bild: 'Зображення' };
 const label = (l) => (l.endsWith(' (Teil)') ? `${LABEL_UK[l.slice(0, -7)] || l.slice(0, -7)} (частина)` : LABEL_UK[l] || l);
@@ -29,12 +26,11 @@ const KONTAKT_PRUEF = {
   strasse: /^.{3,60}$/, plz: /^\d{5}$/, ort: /^.{2,40}$/, von: /^([01]\d|2[0-3]):[0-5]\d$/, bis: /^([01]\d|2[0-3]):[0-5]\d$/,
 };
 
-let F, STD, E, LIVE, SERVER;           // Feldliste, Ausgangsdaten, Entwurf (lokal), veröffentlicht, Entwurf laut Server
-const FELD = new Map();                 // Schlüssel → { feld, ort: {seite|global, abschnitt} }
+let F, STD, E, LIVE, SERVER;
+const FELD = new Map();
 let ansicht = { art: 'seite', pfad: '/' };
 let vorschauPfad = '/';
 
-/* ---------- Hilfen ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 function el(tag, attrs = {}, ...kinder) {
@@ -55,7 +51,6 @@ const klon = (x) => JSON.parse(JSON.stringify(x));
 const dekodieren = (html) => { const t = document.createElement('textarea'); t.innerHTML = html; return t.value; };
 const klartext = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
 const heute = () => new Date().toISOString().slice(0, 10);
-// українські форми множини: [1 зміна, 2 зміни, 5 змін]
 const zahl = (n, [eins, wenige, viele]) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? eins : a >= 2 && a <= 4 && (b < 12 || b > 14) ? wenige : viele}`; };
 
 function toast(text, fehler = false) {
@@ -86,13 +81,12 @@ async function api(aktion, body, istDatei = false) {
     credentials: 'same-origin',
   });
   let d = {};
-  try { d = await r.json(); } catch { /* leer */ }
+  try { d = await r.json(); } catch { }
   if (d.abgemeldet) { location.href = '/admin/'; throw new Error('abgemeldet'); }
   if (!r.ok) throw new Error(d.fehler || 'Сталася помилка.');
   return d;
 }
 
-/* ---------- Speichern ---------- */
 let version = 0, gespeichert = 0, laeuft = false, neuLaden = false;
 function geaendert(vorschauNeu = false) {
   version++;
@@ -111,7 +105,6 @@ async function speichern() {
     SERVER = r.entwurf;
     gespeichert = v;
     if (v === version) {
-      // vom Server vergebene Adressen (Beiträge, Stellen) übernehmen
       if (r.entwurf.beitraege) E.beitraege = mischen(E.beitraege, r.entwurf.beitraege);
       if (r.entwurf.stellen) E.stellen = r.entwurf.stellen.map((s, i) => ({ ...(E.stellen?.[i] || {}), ...s }));
       if (ansicht.art === 'beitrag') {
@@ -128,7 +121,6 @@ async function speichern() {
   }
 }
 function mischen(lokal, server) {
-  // eigene Beiträge bekommen die vom Server vergebene Adresse (folgt dem Titel, solange der Beitrag nie online war)
   lokal.forEach((b, i) => { if (b.eigen && server[i]?.eigen) b.slug = server[i].slug; });
   return lokal;
 }
@@ -155,7 +147,6 @@ function status() {
   $('#verwerfen').disabled = offen || !n;
 }
 
-/* ---------- Vorschau ---------- */
 const frame = $('#frame');
 let geraet = 'desktop';
 function vorschau(pfad) {
@@ -171,7 +162,7 @@ function laden() {
 }
 function vorschauNeuLaden() {
   let y = 0;
-  try { y = frame.contentWindow.scrollY; } catch { /* leer */ }
+  try { y = frame.contentWindow.scrollY; } catch { }
   frame.dataset.y = y;
   laden();
 }
@@ -180,7 +171,7 @@ frame.addEventListener('load', () => {
   frame.dataset.y = 0;
   senden({ typ: 'alle', texte: E?.texte || {}, bilder: E?.bilder || {}, y });
 });
-function senden(m) { try { frame.contentWindow.postMessage(m, location.origin); } catch { /* leer */ } }
+function senden(m) { try { frame.contentWindow.postMessage(m, location.origin); } catch { } }
 function groesse() {
   const r = $('#rahmen');
   const breite = geraet === 'handy' ? 390 : 1280;
@@ -209,7 +200,6 @@ window.addEventListener('message', (e) => {
   }
 });
 
-/* ---------- Navigation ---------- */
 function navBauen() {
   const liste = $('#nav-liste');
   liste.replaceChildren();
@@ -251,7 +241,6 @@ function navMarkieren() {
   });
 }
 
-/* ---------- Ansichten ---------- */
 function zeigen(z, ohneVerlauf = false) {
   ansicht = z;
   const main = $('#bearbeiten');
@@ -271,7 +260,6 @@ function seiteAnsicht(main, z) {
   const aus = (E.leistungen_aus || []).some((x) => s.pfad === `/leistungen/${x}/`);
   main.append(kopf(s.name === s.gruppe && GRUPPE_UK[s.name] ? GRUPPE_UK[s.name] : s.name, `Адреса: pflegedienst-funk.de${s.pfad} — розгорніть розділ, клацніть по тексту й змініть його. Структура й дизайн не змінюються.`,
     aus ? el('p', { class: 'ed-warnung', text: 'Цю послугу приховано, відвідувачі її не бачать.' }) : null));
-  // Kurzlink oben: списки статей/вакансій редагуються не тут, а в окремих розділах
   const blog = s.pfad === '/' || s.pfad.startsWith('/ratgeber/');
   const jobs = s.pfad.startsWith('/karriere/');
   if (blog) main.append(sprung('Статті блогу', s.pfad === '/' ? 'Картки блогу на головній автоматично показують найновіші статті.' : 'Нову статтю, зміну чи видалення статті робите в розділі «Блог: статті». Тут — лише тексти цієї сторінки.', 'Відкрити статті блогу', { art: 'beitraege' }));
@@ -288,7 +276,6 @@ function sprung(titel, text, knopfText, ziel, href) {
   return el('div', { class: 'ed-sprung' }, el('div', {}, el('strong', { text: titel }), el('p', { text })), k);
 }
 
-/* Стартовий екран: великі кнопки для найчастіших дій */
 function startAnsicht(main) {
   main.append(kopf('Що бажаєте зробити?', 'Оберіть дію. Усі зміни спершу зберігаються як чернетка — у перегляді видно, як це виглядатиме. Відвідувачі побачать зміни після кнопки «Опублікувати» вгорі.'));
   const plitka = (titel, text, ziel, href) => el(href ? 'a' : 'button', {
@@ -352,7 +339,6 @@ function abschnitt(a, offen) {
   const d = el('details', { class: 'ed-abschnitt', open: offen, 'data-abschnitt': a.id, 'data-felder': a.felder.map((f) => f.k).join(',') },
     el('summary', {}, el('span', { text: abschnittName(a.name) }), el('small', { text: zahl(a.felder.length, ['поле', 'поля', 'полів']) + (anzahl ? ` · змінено: ${anzahl}` : '') })));
   const inhalt = el('div', { class: 'ed-abschnitt__inhalt' });
-  // Felder erst beim Aufklappen erzeugen (lange Seiten bleiben schnell)
   const fuellen = () => { if (!inhalt.childElementCount) a.felder.forEach((f) => inhalt.append(f.typ === 'bild' ? bildFeld(f) : textFeld(f))); };
   if (offen) fuellen();
   d.fuellen = fuellen;
@@ -396,7 +382,6 @@ function textFeld(f) {
   return wrap;
 }
 
-/* kleine Werkzeugleiste über dem aktiven Textfeld */
 const leiste = el('div', { class: 'ed-werkzeug', role: 'toolbar', 'aria-label': 'Форматування тексту', hidden: true },
   el('button', { type: 'button', 'data-befehl': 'fett', title: 'Жирний', html: '<b>Ж</b>' }),
   el('button', { type: 'button', 'data-befehl': 'hervor', title: 'Виділити (кольором/курсивом)', html: '<em>Виділити</em>' }),
@@ -521,7 +506,6 @@ function bildFeld(f) {
   return wrap;
 }
 
-/* Feld zu einem Klick in der Vorschau finden und öffnen */
 function zuFeld(k) {
   const info = FELD.get(k);
   if (!info) return;
@@ -544,7 +528,6 @@ function zuFeld(k) {
   if (box) setTimeout(() => box.focus({ preventScroll: true }), 300);
 }
 
-/* ---------- Kontaktdaten ---------- */
 function kontaktAnsicht(main) {
   main.append(kopf('Контактні дані', 'Ці дані автоматично змінюються на всіх сторінках: у шапці, блоці контактів, підвалі, на сторінці «Kontakt» і в даних для Google.'));
   E.kontakt ||= {};
@@ -566,7 +549,6 @@ function kontaktAnsicht(main) {
   vorschau('/kontakt/');
 }
 
-/* ---------- Leistungen anzeigen/ausblenden ---------- */
 function leistungenAnsicht(main) {
   main.append(kopf('Послуги', 'Приховайте послуги, яких зараз немає. Вони зникнуть з меню, оглядів і посилань, а сторінка стане недоступною для відвідувачів. Увімкнення все повертає. Тексти послуги редагуються на її сторінці.'));
   E.leistungen_aus ||= [];
@@ -589,7 +571,6 @@ function leistungenAnsicht(main) {
   vorschau('/leistungen/');
 }
 
-/* ---------- Stellenangebote ---------- */
 function stellenAnsicht(main) {
   E.stellen ||= klon(STD.stellen);
   main.append(kopf('Вакансії', 'Вакансії показуються на сторінці «Karriere», у формі резюме та в Google Jobs. Тексти вакансій пишіть німецькою.',
@@ -630,7 +611,6 @@ function stellenAnsicht(main) {
   vorschau('/karriere/');
 }
 
-/* ---------- Ratgeber-Beiträge ---------- */
 function beitraegeAnsicht(main) {
   E.beitraege ||= klon(STD.beitraege);
   main.append(kopf('Статті блогу', 'Нові статті автоматично з’являються на сторінці «Ratgeber» і як найновіші на головній. Статті пишіть німецькою.',
@@ -693,7 +673,6 @@ function beitragAnsicht(main, z) {
   const kat = feld('tag', 'Категорія', 60);
   kat.querySelector('input').setAttribute('list', 'ed-kategorien');
 
-  // Titelbild
   const bildVorschau = el('img', { class: 'ed-bild__vorschau', alt: '', src: b.bild?.src || '/assets/img/og-image.jpg' });
   const bild = el('div', { class: 'ed-feld ed-bild' }, bildVorschau,
     el('div', { class: 'ed-bild__text' },
@@ -701,7 +680,6 @@ function beitragAnsicht(main, z) {
       el('button', { type: 'button', class: 'ed-knopf ed-knopf--leise ed-knopf--klein', text: b.bild?.src ? 'Замінити зображення' : 'Завантажити зображення', onclick: () => bildWaehlen((r) => { b.bild = { src: r.src, w: r.w, h: r.h }; bildVorschau.src = r.src; geaendert(true); }) }),
       feld('alt', 'Опис зображення (німецькою)', 200, 0, 'Що зображено? Важливо для Google і для людей з поганим зором.')));
 
-  // Text mit einfachen Formaten
   const text = el('div', { class: 'ed-text ed-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Текст статті', lang: 'de', html: b.text || '<p></p>' });
   const knopf = (label, titel2, fn) => el('button', { type: 'button', title: titel2, html: label, onmousedown: (e) => e.preventDefault(), onclick: fn });
   const rich = el('div', { class: 'ed-rich__leiste', role: 'toolbar', 'aria-label': 'Форматування тексту' },
@@ -736,7 +714,6 @@ function beitragAnsicht(main, z) {
   vorschau(b.slug ? `/ratgeber/${b.slug}/` : '/ratgeber/');
 }
 
-/* ---------- Suche ---------- */
 function sucheAnsicht(main, z) {
   const q = z.q.toLowerCase();
   main.append(kopf(`Пошук: «${z.q}»`, ''));
@@ -763,7 +740,6 @@ $('#suche').addEventListener('input', (e) => {
   e.target.t = setTimeout(() => { if (q.length >= 3) zeigen({ art: 'suche', q }, true); }, 250);
 });
 
-/* ---------- Veröffentlichen / Verwerfen ---------- */
 $('#veroeffentlichen').addEventListener('click', async () => {
   const n = aenderungen();
   if (!(await frage(`Опублікувати на сайті зараз (${zahl(n, ['зміна', 'зміни', 'змін'])})?`, 'Опублікувати'))) return;
@@ -784,7 +760,6 @@ $('#verwerfen').addEventListener('click', async () => {
   } catch (e) { toast(e.message, true); }
 });
 
-/* ---------- Sonstiges ---------- */
 $('#passwort-oeffnen')?.addEventListener('click', () => { $('.ed-menue').open = false; $('#passwort-dialog').showModal(); });
 $('#demo-zuruecksetzen')?.addEventListener('click', async () => {
   $('.ed-menue').open = false;
@@ -815,7 +790,7 @@ function normal(d) {
     for (const a of F.global) for (const f of a.felder) FELD.set(f.k, { feld: f, pfad: null, seite: 'На всіх сторінках', abschnitt: a.id, name: a.name, global: true });
     navBauen();
     let z0 = { art: 'start' };
-    try { if (location.hash.length > 1) z0 = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch { /* Standard */ }
+    try { if (location.hash.length > 1) z0 = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch { }
     if (z0.art === 'suche') z0 = { art: 'start' };
     document.body.dataset.zeige = 'bearbeiten';
     if (innerWidth < 860) { geraet = 'handy'; $$('[data-geraet]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.geraet === 'handy'))); }

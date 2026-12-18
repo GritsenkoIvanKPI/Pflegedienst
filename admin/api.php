@@ -1,6 +1,4 @@
 <?php
-/* Schnittstelle für den Seiten-Editor (admin/editor.js).
-   Änderungen landen zuerst im Entwurf (inhalte/entwurf.json) und gehen erst mit „Veröffentlichen“ online. */
 require __DIR__ . '/auth.php';
 require __DIR__ . '/../cms/lib.php';
 require_once __DIR__ . '/team-lib.php';
@@ -33,10 +31,8 @@ function slug(string $s): string {
   $s = trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-');
   return substr($s, 0, 60) ?: 'eintrag';
 }
-/** Klartext → HTML wie in den mitgelieferten Texten (geschütztes Leerzeichen als &nbsp;) */
 function html_aus_text(string $s): string { return str_replace("\u{00A0}", '&nbsp;', h($s)); }
 
-/* ---------- Entwurf prüfen und bereinigen ---------- */
 function entwurf_bereinigen(array $e): array {
   $f = cms_felder();
   $std = cms_standard();
@@ -73,7 +69,6 @@ function entwurf_bereinigen(array $e): array {
     if (isset($seiten[$p]) && $b === html_entity_decode($seiten[$p]['beschreibung'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) $b = '';
     if ($t !== '' || $b !== '') $r['meta'][$p] = array_filter(['titel' => $t, 'beschreibung' => $b]);
   }
-  // Kontaktdaten: ungültige Angaben werden nicht übernommen
   $k = (array) ($e['kontakt'] ?? []);
   $pruef = [
     'telefon' => fn($v) => preg_match('#^\+?[0-9][0-9 /()-]{5,24}$#', $v),
@@ -90,11 +85,9 @@ function entwurf_bereinigen(array $e): array {
     $v = cms_text((string) ($k[$n] ?? ''), 80);
     if ($v !== '' && $v !== ($std['kontakt'][$n] ?? null) && $ok($v)) $r['kontakt'][$n] = $v;
   }
-  // Leistungen ausblenden
   $slugs = array_column($std['leistungen'] ?? [], 'slug');
   foreach ((array) ($e['leistungen_aus'] ?? []) as $s) if (in_array($s, $slugs, true) && !in_array($s, $r['leistungen_aus'], true)) $r['leistungen_aus'][] = $s;
 
-  // Stellenangebote (null = unverändert wie im Build)
   if (is_array($e['stellen'] ?? null)) {
     $r['stellen'] = [];
     $vergeben = [];
@@ -117,7 +110,6 @@ function entwurf_bereinigen(array $e): array {
       $r['stellen'][] = ['slug' => $sl] + $j;
     }
   }
-  // Ratgeber-Beiträge (null = unverändert)
   if (is_array($e['beitraege'] ?? null)) {
     $mit = array_column($std['beitraege'] ?? [], null, 'slug');
     $belegt = array_merge(array_keys($mit), ['index', 'admin']);
@@ -129,7 +121,7 @@ function entwurf_bereinigen(array $e): array {
       if (!is_array($b)) continue;
       $slug = (string) ($b['slug'] ?? '');
       if (empty($b['eigen'])) {
-        if (!isset($mit[$slug]) || isset($gesehen[$slug])) continue; // gelöschte mitgelieferte Beiträge fehlen einfach
+        if (!isset($mit[$slug]) || isset($gesehen[$slug])) continue;
         $m = $mit[$slug];
         foreach (['tag' => 60, 'title' => 160, 'short' => 300] as $n => $max) {
           $v = cms_text(html_entity_decode((string) ($b[$n] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $max);
@@ -141,7 +133,6 @@ function entwurf_bereinigen(array $e): array {
         continue;
       }
       $titel = cms_text((string) ($b['title'] ?? ''), 160);
-      // Adresse folgt dem Titel, solange der Beitrag ausgeblendet ist und noch nie veröffentlicht wurde
       $neu = !preg_match('/^[a-z0-9-]{2,60}$/', $slug) || (!empty($b['aus']) && !in_array($slug, $online, true));
       if ($titel === '') $titel = 'Neuer Beitrag';
       if ($neu) $slug = slug($titel);
@@ -173,7 +164,6 @@ function entwurf_bereinigen(array $e): array {
   return $r;
 }
 
-/* ---------- Anfragen ---------- */
 $config = config();
 if (!$config || empty($_SESSION['ok'])) antwort(['fehler' => 'Увійдіть, будь ласка, знову.', 'abgemeldet' => true], 401);
 $aktion = (string) ($_GET['aktion'] ?? '');
@@ -217,7 +207,7 @@ try {
       @copy(CMS_LIVE, CMS_VERSIONEN . '/' . date('Y-m-d-His') . '.json');
       $alt = glob(CMS_VERSIONEN . '/*.json') ?: [];
       sort($alt);
-      foreach (array_slice($alt, 0, max(0, count($alt) - 30)) as $f) @unlink($f); // die letzten 30 Stände behalten
+      foreach (array_slice($alt, 0, max(0, count($alt) - 30)) as $f) @unlink($f);
     }
     json_schreiben(CMS_LIVE, $e);
     cache_leeren();
@@ -237,7 +227,6 @@ try {
   antwort(['fehler' => 'Сталася помилка. Спробуйте ще раз.'], 500);
 }
 
-/** Hochgeladene Bilder löschen, die weder im Entwurf, live noch in den letzten Ständen vorkommen (frühestens nach 1 Tag) */
 function bilder_aufraeumen(): void {
   if (!is_dir(CMS_BILDER)) return;
   $text = (string) @file_get_contents(CMS_ENTWURF) . (string) @file_get_contents(CMS_LIVE);

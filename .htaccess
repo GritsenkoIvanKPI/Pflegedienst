@@ -1,8 +1,5 @@
-# Pflegedienst Funk – Weiterleitungen alte WordPress-Seite → neue Struktur
 RewriteEngine On
 
-# HTTPS + ohne www
-# (nur für die echte Domain – die Test-Adresse *.hostingkunde.de bleibt unberührt)
 RewriteCond %{HTTP_HOST} ^www\.pflegedienst-funk\.de$ [NC]
 RewriteRule ^ https://pflegedienst-funk.de%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^pflegedienst-funk\.de$ [NC]
@@ -10,7 +7,6 @@ RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 RewriteRule ^ https://pflegedienst-funk.de%{REQUEST_URI} [L,R=301]
 
-# Test-Adresse des Hosters nicht in Google aufnehmen
 <IfModule mod_setenvif.c>
   SetEnvIfNoCase Host "hostingkunde\.de$" TESTADRESSE
 </IfModule>
@@ -18,20 +14,16 @@ RewriteRule ^ https://pflegedienst-funk.de%{REQUEST_URI} [L,R=301]
   Header always set X-Robots-Tag "noindex, nofollow" env=TESTADRESSE
 </IfModule>
 
-# Alte Seiten
 RewriteRule ^pflegedienst-funk/?$ /ueber-uns/ [L,R=301]
 RewriteRule ^under-construction/?$ / [L,R=301]
 RewriteRule ^author/.*$ /ueber-uns/ [L,R=301]
 RewriteRule ^(category|tag)/.*$ /ratgeber/ [L,R=301]
 
-# Alte Sitemaps (Yoast)
 RewriteRule ^(sitemap_index|page-sitemap|wp-sitemap)\.xml$ /sitemap.xml [L,R=301]
 
-# Demo-Inhalte des alten Themes: dauerhaft entfernt
 RewriteRule ^(recipe|recipe-category|fusion_tb_category|element_category)(/.*)?$ - [G,L]
 RewriteRule ^(recipe|recipe-category|fusion_tb_category|element_category)-sitemap\.xml$ - [G,L]
 
-# WordPress-Kurzlinks (?page_id=… / ?p=…) → neue Adressen (IDs aus der alten Seite)
 RewriteCond %{QUERY_STRING} (^|&)(page_id|p)=(10|21)(&|$)
 RewriteRule ^$ /? [L,R=301]
 RewriteCond %{QUERY_STRING} (^|&)(page_id|p)=2228(&|$)
@@ -43,26 +35,19 @@ RewriteRule ^$ /impressum/? [L,R=301]
 RewriteCond %{QUERY_STRING} (^|&)(page_id|p)=3(&|$)
 RewriteRule ^$ /datenschutz/? [L,R=301]
 
-# RSS-Feeds von WordPress → zugehörige Seite
 RewriteRule ^(comments/)?feed/?$ / [L,R=301]
 RewriteRule ^(.+/)feed/?$ /$1 [L,R=301]
 
-# WordPress-Systempfade gibt es nicht mehr (410 = dauerhaft entfernt)
 RewriteRule ^(wp-admin|wp-includes|wp-content|wp-json)(/.*)?$ - [G,L]
 RewriteRule ^(wp-login|xmlrpc|wp-cron|wp-signup|wp-trackback|wp-comments-post)\.php$ - [G,L]
 
-# Saubere URLs: /leistungen/grundpflege/ → leistungen/grundpflege/index.php
 DirectoryIndex index.php index.html
 
-# Inhalte aus dem Admin-Bereich: jede Seite wird von cms/seite.php ausgeliefert
-# (Vorlage + veröffentlichte Änderungen). Die index.html-Dateien bleiben als Notfall-Kopie liegen.
 RewriteRule ^sitemap\.xml$ cms/sitemap.php [L]
 
-# /seite/index.html → /seite/
 RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?]
 RewriteRule ^(.*/)?index\.html$ /$1 [L,R=301]
 
-# fehlenden Schrägstrich ergänzen (z. B. /ratgeber/neuer-beitrag → /ratgeber/neuer-beitrag/)
 RewriteCond %{REQUEST_URI} !^/(admin|cms|inhalte|assets)(/|$)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^([^.]*[^/])$ /$1/ [L,R=301]

@@ -1,7 +1,6 @@
 import { pageHero, icon, TEL, PHONE } from '../lib.mjs';
 import JOBS from '../data/jobs.mjs';
 
-/* Online-Bewerbung: Formular mit getrennten Uploads, Versand per PHP (karriere/bewerbung/senden.php) */
 const SOURCES = ['Google / Internetsuche', 'Social Media', 'Empfehlung von Bekannten', 'Jobportal', 'Zeitung / Anzeige', 'Unser Dienstwagen / vor Ort', 'Sonstiges'];
 const ACCEPT = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
 

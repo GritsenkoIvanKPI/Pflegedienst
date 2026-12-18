@@ -1,6 +1,5 @@
 import { ogFile, pageHero, section, cards, ticks, faq, related, ctaBand, postCard, icon, callBtn, ctaBtn, ARTICLES, ORG_REF, SITE, text } from '../lib.mjs';
 
-/* ---------- Gemeinsame Bausteine für die Ratgeber-Artikel ---------- */
 const DATE = '2026-11-09';
 const DATE_LABEL = '9. November 2026';
 
@@ -8,7 +7,6 @@ const summary = (items) => `<div class="callout" data-reveal>${icon('clipboard')
 
 const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-/* Ein Artikel: Kopf, Fließtext mit Inhaltsverzeichnis, FAQ, weitere Artikel, passende Leistungen */
 const article = (a) => {
   const meta = ARTICLES.find((x) => x.slug === a.slug);
   const url = `/ratgeber/${a.slug}/`;
@@ -103,7 +101,6 @@ ${related(a.related)}
   };
 };
 
-/* ---------- Artikel 1: Pflegegrad & Pflegeleistungen ---------- */
 const pflegegrad = article({
   slug: 'pflegegrad-pflegeleistungen',
   crumb: 'Pflegegrad &amp; Pflegeleistungen',
@@ -233,7 +230,6 @@ ${ticks([
   related: ['grundpflege', 'hauswirtschaft', 'pflegeberatung-37-3'],
 });
 
-/* ---------- Artikel 2: Beratungseinsatz § 37.3 SGB XI ---------- */
 const beratung = article({
   slug: 'beratungseinsatz-37-3-sgb-xi',
   crumb: 'Beratungseinsatz §&nbsp;37.3',
@@ -351,7 +347,6 @@ ${ticks([
   related: ['pflegeberatung-37-3', 'verhinderungspflege', 'grundpflege'],
 });
 
-/* ---------- Artikel 3: Wundversorgung zu Hause ---------- */
 const wunde = article({
   slug: 'professionelle-wundversorgung-zu-hause',
   crumb: 'Wundversorgung zu Hause',
@@ -475,14 +470,10 @@ ${ticks([
   related: ['wundversorgung', 'kompressionsversorgung', 'behandlungspflege'],
 });
 
-/* Hinweis-Kasten ohne <p>-Verschachtelungsproblem (Text ist reiner Inline-Inhalt) */
 function callout_(title, body, ic) {
   return `<div class="callout" data-reveal>${icon(ic)}<div><strong>${title}</strong><p>${body}</p></div></div>`;
 }
 
-/* ---------- Vorlage für neue Beiträge aus dem Admin-Bereich ----------
-   Wird nicht als Seite gebaut, sondern als Vorlage gespeichert (cms/daten/). Der Server füllt die
-   Platzhalter {{…}} mit den Angaben des Beitrags (cms/lib.php). Aufbau wie die Artikel oben. */
 export const beitragsVorlage = () => {
   const url = '/ratgeber/{{slug}}/';
   const crumbs = [['Ratgeber', '/ratgeber/'], ['{{kurztitel}}']];
@@ -558,7 +549,6 @@ ${section({
   };
 };
 
-/* ---------- Übersicht /ratgeber/ ---------- */
 const index = {
   path: '/ratgeber/',
   title: 'Ratgeber Pflege zu Hause | Pflegedienst Funk GmbH',

@@ -1,5 +1,4 @@
 <?php
-/* Admin-Bereich – Leitung und Team (Seite „Über uns“). Anmeldung und Passwort: admin/index.php */
 require __DIR__ . '/team-lib.php';
 require __DIR__ . '/foto.php';
 require __DIR__ . '/auth.php';
@@ -26,7 +25,6 @@ $weiter = function (string $ziel = '', string $meldung = '') {
 };
 
 if ($post && !csrf_ok()) {
-  // auch der Fall: Dateien größer als das Server-Limit → PHP verwirft das ganze Formular
   $fehler = (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0)
     ? 'Фото разом завеликі. Завантажуйте менше фото за раз.'
     : 'Сесія завершилася. Спробуйте ще раз.';
@@ -61,7 +59,7 @@ if ($post && !csrf_ok()) {
       if (is_array($up['name'] ?? null)) {
         foreach (array_keys($up['name']) as $n) {
           if ($up['error'][$n] === UPLOAD_ERR_NO_FILE) continue;
-          if ($gruppe === 'leitung') $fotos = []; // neues Foto ersetzt das alte
+          if ($gruppe === 'leitung') $fotos = [];
           if (count($fotos) >= $max) throw new RuntimeException("Можна щонайбільше $max фото. Спочатку видаліть одне фото.");
           $fotos[] = ['src' => foto_speichern(['tmp_name' => $up['tmp_name'][$n], 'error' => $up['error'][$n], 'size' => $up['size'][$n]]), 'name' => $name($_POST['neuname'] ?? '')];
         }

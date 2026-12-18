@@ -1,4 +1,3 @@
-# Nur index.php ist direkt erreichbar
 Options -Indexes
 <FilesMatch "\.(json|tmp)$">
   Require all denied

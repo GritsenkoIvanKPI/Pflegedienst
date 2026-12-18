@@ -1,9 +1,5 @@
-/* Lokale Landingpages: Pflegedienst in Hörstel, Mettingen, Recke, Ibbenbüren und Rheine.
-   Gemeinsam sind nur die Bausteine – jeder Text ist pro Ort einzeln geschrieben. */
 import { intro, pageHero, section, split, cards, facts, callout, steps, ticks, faq, cityBand, ctaBand, office, ORG_REF, SITE, SERVICES, city } from '../lib.mjs';
 
-/* Alle Leistungen als verlinkte Karten mit Ortsbezug ("Grundpflege in Rheine") */
-/* "Kompressionsversorgung in Ibbenbüren" passt bei 4 Spalten (1140–1250 px) nicht in die Karte – daher kürzer */
 const CARD_NAME = { kompressionsversorgung: 'Kompression' };
 const svcCards = (c, texts) => cards(SERVICES.map((s) => [s.icon, `${CARD_NAME[s.slug] ?? s.name} in ${c.name}`, texts[s.slug], `/leistungen/${s.slug}/`]), 4);
 
@@ -19,9 +15,6 @@ const serviceSchema = (c) => ({
   url: `${SITE}/${c.slug}/`,
 });
 
-/* ======================================================================
-   HÖRSTEL – Heimatbasis, kurze Wege, Büro vor Ort
-   ====================================================================== */
 const HOE = city('pflegedienst-hoerstel');
 const HOE_FAQ = [
   ['Versorgt der Pflegedienst Funk GmbH auch Dreierwalde, Bevergern und Riesenbeck?', 'Ja. Alle Ortsteile von Hörstel gehören zu unserem Einsatzgebiet. Sie erhalten dort dieselben Leistungen wie in der Kernstadt, und Ihre Ansprechpartner sitzen in unserem Büro an der Bahnhofstraße&nbsp;33.'],
@@ -135,9 +128,6 @@ ${cityBand('Weitere Einsatzgebiete')}
 `,
 };
 
-/* ======================================================================
-   METTINGEN – kleine Gemeinde, persönliche Nähe, Hauswirtschaft + Beratungseinsatz
-   ====================================================================== */
 const MET = city('pflegedienst-mettingen');
 const MET_FAQ = [
   ['Fahren Sie auch nach Schlickelde und Espel?', 'Ja. Neben dem Ortskern von Mettingen versorgen wir auch Schlickelde und Espel. Sprechen Sie uns einfach an&nbsp;– wir klären, wie wir Ihre Besuche in unsere Touren einplanen.'],
@@ -267,9 +257,6 @@ ${cityBand('Weitere Einsatzgebiete')}
 `,
 };
 
-/* ======================================================================
-   RECKE – ländliche Wege, Verlässlichkeit, Angehörige oft nicht vor Ort
-   ====================================================================== */
 const REC = city('pflegedienst-recke');
 const REC_FAQ = [
   ['Versorgen Sie auch Steinbeck, Obersteinbeck und Uffeln?', 'Ja. Diese Orte gehören zu unserem Einsatzgebiet rund um Recke. Rufen Sie uns an, dann besprechen wir, wie wir Ihre Besuche einplanen.'],
@@ -373,9 +360,6 @@ ${cityBand('Weitere Einsatzgebiete')}
 `,
 };
 
-/* ======================================================================
-   IBBENBÜREN – Familien zwischen Beruf und Pflege, Verhinderungspflege
-   ====================================================================== */
 const IBB = city('pflegedienst-ibbenbueren');
 const IBB_FAQ = [
   ['Gehören Bockraden, Dickenberg und Püsselbüren zu Ihrem Einsatzgebiet?', 'Ja. Wir versorgen Ibbenbüren einschließlich dieser Ortsteile. Ihr Angebot und Ihre Ansprechpartner sind dort dieselben wie in der Innenstadt.'],
@@ -491,9 +475,6 @@ ${cityBand('Weitere Einsatzgebiete')}
 `,
 };
 
-/* ======================================================================
-   RHEINE – größere Stadt an der Ems, Alleinlebende, Pflege nach dem Krankenhaus
-   ====================================================================== */
 const RHE = city('pflegedienst-rheine');
 const RHE_FAQ = [
   ['Versorgt der Pflegedienst Funk GmbH auch Rodde und Altenrheine?', 'Ja. Rodde und Altenrheine gehören ebenso zu unserem Einsatzgebiet wie die Innenstadt von Rheine. Rufen Sie uns an, dann klären wir die Einzelheiten.'],

@@ -1,5 +1,4 @@
 <?php
-/* Anmeldung: Passwort-Hash in config.php (nicht im Repository), Sperre nach Fehlversuchen, CSRF-Schutz */
 const CONFIG_DATEI = __DIR__ . '/config.php';
 const SPERRE_DATEI = __DIR__ . '/sperre.php';
 
@@ -8,7 +7,6 @@ function sitzung_starten(): void {
   session_name('funk_admin');
   session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $https]);
   ini_set('session.use_strict_mode', '1');
-  // früheres Cookie nur für /admin/ entfernen (sonst zwei Sitzungen nebeneinander)
   if (str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/admin/')) setcookie('funk_admin', '', ['expires' => 1, 'path' => '/admin/']);
   session_start();
   if (!empty($_SESSION['ok']) && time() - ($_SESSION['zeit'] ?? 0) > 7200) { $_SESSION = []; session_regenerate_id(true); }
@@ -34,7 +32,6 @@ function sperren(): array {
   return array_filter(is_array($s) ? $s : [], fn($e) => ($e['zeit'] ?? 0) > time() - 900);
 }
 
-/** Gibt bei Erfolg true zurück, sonst eine Fehlermeldung */
 function anmelden(string $passwort): bool|string {
   $ip = substr(hash('sha256', 'funk' . ($_SERVER['REMOTE_ADDR'] ?? '')), 0, 20);
   $s = sperren();

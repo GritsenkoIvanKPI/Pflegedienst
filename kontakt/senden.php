@@ -1,9 +1,4 @@
 <?php
-/*
- * Kontaktformular – Ambulanter Pflegedienst Funk GmbH
- * Nimmt das Formular „Rückruf oder Beratung anfragen“ (auf allen Seiten) entgegen
- * und sendet die Anfrage per E-Mail an info@pflegedienst-funk.de. Antwort als JSON.
- */
 
 const EMPFAENGER = 'info@pflegedienst-funk.de';
 const ABSENDER   = 'info@pflegedienst-funk.de';
@@ -19,7 +14,6 @@ function antwort(bool $ok, string $fehler = '', int $status = 200): void {
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') antwort(false, 'Methode nicht erlaubt', 405);
 
-// Spamschutz: Honeypot leer und nicht schneller als 3 Sekunden ausgefüllt
 if (!empty($_POST['website'])) antwort(true);
 $ts = (int) ($_POST['ts'] ?? 0);
 if ($ts > 0 && (time() * 1000 - $ts) < 3000) antwort(false, 'Bitte versuchen Sie es erneut.', 429);

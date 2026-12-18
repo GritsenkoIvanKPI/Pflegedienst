@@ -1,17 +1,9 @@
 <?php
-/*
- * Online-Bewerbung – Ambulanter Pflegedienst Funk GmbH
- * Nimmt das Formular von /karriere/bewerbung/ entgegen, prüft alle Angaben und Dateien
- * und sendet die Bewerbung mit allen Anhängen per E-Mail. Antwort als JSON für das Formular.
- *
- * Vor dem Start prüfen: EMPFAENGER und ABSENDER (Absender-Adresse muss zur Domain gehören,
- * sonst landen die Mails im Spam). Der Server muss PHP-mail() unterstützen.
- */
 
 const EMPFAENGER = 'info@pflegedienst-funk.de';
 const ABSENDER   = 'info@pflegedienst-funk.de';
-const MAX_DATEI  = 5 * 1024 * 1024;    // 5 MB je Datei
-const MAX_GESAMT = 20 * 1024 * 1024;   // 20 MB insgesamt
+const MAX_DATEI  = 5 * 1024 * 1024;
+const MAX_GESAMT = 20 * 1024 * 1024;
 const ERLAUBT    = [
   'pdf'  => ['application/pdf'],
   'doc'  => ['application/msword', 'application/octet-stream'],
@@ -32,7 +24,6 @@ function antwort(bool $ok, string $fehler = '', int $status = 200): void {
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') antwort(false, 'Methode nicht erlaubt', 405);
 
-// Spamschutz: Honeypot leer und Formular nicht schneller als 4 Sekunden ausgefüllt
 if (!empty($_POST['website'])) antwort(true);
 $ts = (int) ($_POST['ts'] ?? 0);
 if ($ts > 0 && (time() * 1000 - $ts) < 4000) antwort(false, 'Bitte versuchen Sie es erneut.', 429);
@@ -52,7 +43,6 @@ if (strlen(preg_replace('/\D/', '', $telefon)) < 6) antwort(false, 'Bitte geben 
 if ($stelle === '') antwort(false, 'Bitte wählen Sie eine Stelle aus.', 422);
 if (($_POST['datenschutz'] ?? '') !== 'ja') antwort(false, 'Bitte stimmen Sie der Datenschutzerklärung zu.', 422);
 
-// Dateien einsammeln und prüfen
 $anhaenge = [];
 $gesamt = 0;
 $finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -95,7 +85,6 @@ foreach ($gruppen as $feldname => [$titel, $pflicht]) {
   }
 }
 
-// E-Mail zusammenstellen (Text + Anhänge)
 $text = "Neue Online-Bewerbung über pflegedienst-funk.de\n\n"
   . "Stelle:    $stelle\n"
   . "Name:      $vorname $nachname\n"

@@ -1,6 +1,4 @@
 <?php
-/* Hochgeladenes Foto prüfen, drehen, verkleinern und neu speichern.
-   Durch das Neuspeichern werden GPS-Daten und alle anderen Zusatzinfos entfernt. */
 function foto_speichern(array $datei, string $ordner = '', string $url = '/inhalte/team', int $max = 1200): string {
   $fehler = $datei['error'] ?? UPLOAD_ERR_NO_FILE;
   if ($fehler === UPLOAD_ERR_INI_SIZE || $fehler === UPLOAD_ERR_FORM_SIZE) throw new RuntimeException('Фото завелике.');
@@ -26,7 +24,6 @@ function foto_verarbeiten(string $pfad, int $groesse, string $ordner = '', strin
   $ziel = imagecreatetruecolor($nb, $nh);
   imagefill($ziel, 0, 0, imagecolorallocate($ziel, 254, 254, 254));
   imagecopyresampled($ziel, $quelle, 0, 0, 0, 0, $nb, $nh, $b, $h);
-  // Handyfotos richtig herum drehen
   if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
     $lage = (int) ((@exif_read_data($pfad) ?: [])['Orientation'] ?? 1);
     $winkel = [3 => 180, 6 => -90, 8 => 90][$lage] ?? 0;
@@ -40,7 +37,6 @@ function foto_verarbeiten(string $pfad, int $groesse, string $ordner = '', strin
   return "$url/$name";
 }
 
-/** Nicht mehr verwendete hochgeladene Fotos löschen */
 function fotos_aufraeumen(array $d): void {
   if (!is_dir(TEAM_BILDER)) return;
   $benutzt = [];

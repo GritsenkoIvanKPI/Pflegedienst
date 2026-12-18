@@ -1,10 +1,4 @@
 <?php
-/* Inhalte bearbeiten – Seiten aus Vorlage + Änderungen aus dem Admin-Bereich zusammensetzen.
-
-   cms/vorlagen/*.html   vom Build markierte Seiten (data-cms, data-cms-bild, weg-/cms-Kommentare)
-   cms/daten/*.json      Feldliste, Ausgangsdaten, HTML-Bausteine mit {{Platzhaltern}}
-   inhalte/inhalte.json  veröffentlichte Änderungen   inhalte/entwurf.json  noch nicht veröffentlicht
-   Ohne gespeicherte Änderungen entspricht die Ausgabe genau den statischen Seiten aus dem Build. */
 
 const CMS_SITE     = 'https://pflegedienst-funk.de';
 const CMS_DATEN    = __DIR__ . '/daten';
@@ -26,7 +20,6 @@ function cms_standard(): array { static $s; return $s ??= cms_lesen(CMS_DATEN . 
 function cms_bausteine(): array { static $b; return $b ??= cms_lesen(CMS_DATEN . '/bausteine.json', []); }
 function h($s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
-/** Gespeicherte Änderungen (live oder Entwurf) mit den Ausgangsdaten ergänzt */
 function cms_daten(bool $entwurf = false): array {
   $s = cms_standard();
   $d = cms_lesen($entwurf && is_file(CMS_ENTWURF) ? CMS_ENTWURF : CMS_LIVE, []);
@@ -41,7 +34,6 @@ function cms_daten(bool $entwurf = false): array {
   ];
 }
 
-/* ---------- Seiten finden ---------- */
 function cms_normpfad(string $p): string {
   $p = '/' . trim(rawurldecode($p), '/') . '/';
   return $p === '//' ? '/' : $p;
@@ -50,7 +42,6 @@ function cms_seite(string $pfad): ?array {
   foreach (cms_felder()['seiten'] as $s) if ($s['pfad'] === $pfad) return $s;
   return null;
 }
-/** Ausgeblendete Adressen: Leistungen und Ratgeber-Beiträge */
 function cms_ausgeblendet(array $d): array {
   $weg = [];
   foreach ($d['leistungen_aus'] as $slug) if (is_string($slug)) $weg[] = "/leistungen/$slug/";
@@ -59,7 +50,6 @@ function cms_ausgeblendet(array $d): array {
   foreach (cms_standard()['beitraege'] ?? [] as $b) if (!isset($sichtbar[$b['slug']])) $weg[] = "/ratgeber/{$b['slug']}/";
   return $weg;
 }
-/** Sichtbare Beiträge: eigene (neueste zuerst), danach die mitgelieferten in fester Reihenfolge */
 function cms_beitraege(array $d): array {
   $eigene = array_values(array_filter($d['beitraege'], fn($b) => !empty($b['eigen']) && empty($b['aus'])));
   usort($eigene, fn($a, $b) => strcmp($b['datum'] ?? '', $a['datum'] ?? ''));
@@ -71,7 +61,6 @@ function cms_beitrag(array $d, string $slug): ?array {
   return null;
 }
 
-/* ---------- Bausteine füllen ---------- */
 function cms_fuellen(string $tpl, array $werte): string {
   return preg_replace_callback('/\{\{([a-z_]+)\}\}/', fn($m) => $werte[$m[1]] ?? '', $tpl);
 }
@@ -84,7 +73,7 @@ function cms_karte(array $b, string $art): string {
   $bild = !empty($b['eigen']) || !empty($b['bildNeu'])
     ? cms_bild_tag(!empty(($b['bildNeu'] ?? $b['bild'] ?? [])['src']) ? ($b['bildNeu'] ?? $b['bild']) : ['src' => '/assets/img/og-image.jpg'], $b['alt'] ?? '')
     : ($b['bild'] ?? '');
-  $html = fn($v) => !empty($b['eigen']) ? h($v) : (string) $v; // mitgelieferte Texte enthalten &nbsp; usw.
+  $html = fn($v) => !empty($b['eigen']) ? h($v) : (string) $v;
   return cms_fuellen($bs[$art], [
     'slug' => h($b['slug']), 'tag' => $html($b['tag'] ?? ''), 'title' => $html($b['title'] ?? ''), 'short' => $html($b['short'] ?? ''), 'bild' => $bild,
   ]);
@@ -111,7 +100,6 @@ function cms_stellen_html(array $stellen): array {
   return [$liste, $optionen];
 }
 
-/* ---------- Kontaktdaten überall ersetzen ---------- */
 function cms_kontakt_paare(array $alt, array $neu): array {
   $p = [];
   $tel = function (string $nr): array {
@@ -124,10 +112,8 @@ function cms_kontakt_paare(array $alt, array $neu): array {
   foreach (['telefon', 'fax'] as $k) {
     if (($alt[$k] ?? '') === '' || ($neu[$k] ?? '') === '' || $alt[$k] === $neu[$k]) continue;
     $a = $tel($alt[$k]); $n = $tel($neu[$k]);
-    // längere Varianten zuerst
     foreach ([3, 1, 0, 2] as $i) $p[$a[$i]] = $n[$i];
   }
-  // WhatsApp hat eine eigene Nummer (anfangs dieselbe wie das Telefon): längerer Schlüssel geht bei strtr vor
   $waAlt = $alt['whatsapp'] ?? $alt['telefon'] ?? '';
   $waNeu = ($neu['whatsapp'] ?? '') !== '' ? $neu['whatsapp'] : $waAlt;
   if ($waAlt !== '' && ($p || $waNeu !== $waAlt)) $p['wa.me/' . $tel($waAlt)[2]] = 'wa.me/' . $tel($waNeu)[2];
@@ -149,8 +135,6 @@ function cms_kontakt_paare(array $alt, array $neu): array {
   return $p;
 }
 
-/* ---------- Seite zusammensetzen ---------- */
-/** @return array{0:int,1:string}|null  [Status, HTML] oder null, wenn die Seite nicht existiert */
 function cms_rendern(string $pfad, array $d, bool $vorschau = false): ?array {
   $pfad = cms_normpfad($pfad);
   $weg = cms_ausgeblendet($d);
@@ -160,7 +144,6 @@ function cms_rendern(string $pfad, array $d, bool $vorschau = false): ?array {
     $beitrag = cms_beitrag($d, $m[1]);
     if (!$beitrag || empty($beitrag['eigen']) || (!empty($beitrag['aus']) && !$vorschau)) $beitrag = null;
   }
-  // ausgeblendete Seiten: für Besucher nicht erreichbar, in der Vorschau weiter sichtbar
   if (($seite === null && $beitrag === null) || (in_array($pfad, $weg, true) && !$vorschau)) return null;
 
   $html = $beitrag ? cms_beitrag_html($beitrag) : (string) @file_get_contents(CMS_VORLAGEN . '/' . $seite['datei'] . '.html');
@@ -171,14 +154,12 @@ function cms_rendern(string $pfad, array $d, bool $vorschau = false): ?array {
 function cms_anwenden(string $html, string $pfad, array $d, bool $vorschau): string {
   $weg = cms_ausgeblendet($d);
 
-  // Stellenangebote
   if (str_contains($html, '<!--cms:stellen')) {
     [$liste, $optionen] = cms_stellen_html($d['stellen']);
     $html = cms_bereich($html, 'stellen', $liste);
     $html = cms_bereich($html, 'stellen-optionen', $optionen);
     if ($pfad === '/karriere/') $html = cms_stellen_schema($html, $d['stellen']);
   }
-  // Ratgeber-Karten
   if (str_contains($html, '<!--cms:beitraege')) {
     $alle = cms_beitraege($d);
     $li = fn($b, $art, $einzug = '          ') => "\n$einzug<li data-reveal>" . cms_karte($b, $art) . '</li>';
@@ -194,14 +175,12 @@ function cms_anwenden(string $html, string $pfad, array $d, bool $vorschau): str
     $andere = array_slice(array_values(array_filter(cms_beitraege($d), fn($b) => $b['slug'] !== $aktuell)), 0, 3);
     $html = cms_bereich($html, 'beitraege-weitere', implode('', array_map(fn($b) => $li($b, 'beitragZeile'), $andere)) . "\n        ");
   }
-  // Ausgeblendete Leistungen/Beiträge: Karten und Menüeinträge entfernen, Links im Fließtext lösen
   foreach ($weg as $url) {
     $q = preg_quote($url, '#');
     $html = preg_replace('#<!--weg:' . $q . '-->.*?<!--/weg:' . $q . '-->#s', '', $html);
     $html = preg_replace('#<a\b[^>]*\bhref="' . $q . '(?:\#[^"]*)?"[^>]*>(.*?)</a>#s', '$1', $html);
   }
   if ($weg) $html = cms_schema_ohne($html, $weg);
-  // Leitung und Team (Über uns), gepflegt unter „Leitung & Team“
   if (str_contains($html, '<!--team:')) {
     try {
       require_once __DIR__ . '/../admin/team-lib.php';
@@ -212,11 +191,9 @@ function cms_anwenden(string $html, string $pfad, array $d, bool $vorschau): str
       }
     } catch (Throwable $e) { error_log('Team: ' . $e->getMessage()); }
   }
-  // Texte
   if ($d['texte']) {
     $html = preg_replace_callback('/(data-cms="(k[0-9a-f]{8})"[^>]*>)(.*?)(<!--\/\2-->)/s', fn($m) => isset($d['texte'][$m[2]]) ? $m[1] . $d['texte'][$m[2]] . $m[4] : $m[0], $html);
   }
-  // Bilder
   if ($d['bilder']) {
     $html = preg_replace_callback('/<img\b[^>]*\bdata-cms-bild="(b[0-9a-f]{8})"[^>]*>/', function ($m) use ($d) {
       $b = $d['bilder'][$m[1]] ?? null;
@@ -232,7 +209,6 @@ function cms_anwenden(string $html, string $pfad, array $d, bool $vorschau): str
       return $tag;
     }, $html);
   }
-  // Seitentitel und Beschreibung (Google)
   $meta = $d['meta'][$pfad] ?? null;
   if (is_array($meta)) {
     if (($meta['titel'] ?? '') !== '') {
@@ -243,7 +219,6 @@ function cms_anwenden(string $html, string $pfad, array $d, bool $vorschau): str
       foreach (['name="description"', 'property="og:description"'] as $a) $html = preg_replace('#(<meta ' . $a . ' content=")[^"]*(")#', '${1}' . h($meta['beschreibung']) . '$2', $html, 1);
     }
   }
-  // Kontaktdaten
   $paare = cms_kontakt_paare(cms_standard()['kontakt'] ?? [], $d['kontakt']);
   if ($paare) $html = strtr($html, $paare);
 
@@ -251,13 +226,11 @@ function cms_anwenden(string $html, string $pfad, array $d, bool $vorschau): str
     $html = str_replace('</head>', "  <meta name=\"robots\" content=\"noindex\">\n  <link rel=\"stylesheet\" href=\"/admin/vorschau.css\">\n</head>", $html);
     return str_replace('</body>', "<script src=\"/admin/vorschau.js\"></script>\n</body>", $html);
   }
-  // Markierungen entfernen → gleiche Ausgabe wie die statischen Seiten
   $html = preg_replace('/<span data-cms-w data-cms="(k[0-9a-f]{8})">(.*?)<!--\/\1--><\/span>/s', '$2', $html);
-  $html = preg_replace('/ data-cms(?:-bild)?="[kb][0-9a-f]{8}"|<!--\/[kb][0-9a-f]{8}-->|<!--\/?(?:weg|cms):[^>]*-->/', '', $html);
+  $html = preg_replace('/ data-cms(?:-bild)?="[kb][0-9a-f]{8}"|<!--\/[kb][0-9a-f]{8}-->|<!--\/?(?:weg|cms|team):[^>]*-->/', '', $html);
   return $html;
 }
 
-/** Angaben für Google (JSON-LD): Einträge, die auf ausgeblendete Seiten zeigen, entfernen */
 function cms_schema_ohne(string $html, array $weg): string {
   $urls = array_map(fn($u) => json_encode(CMS_SITE . $u, JSON_UNESCAPED_SLASHES), $weg);
   return preg_replace_callback('#(<script type="application/ld\+json">)(.*?)(</script>)#s', function ($m) use ($urls) {
@@ -280,7 +253,6 @@ function cms_stellen_schema(string $html, array $stellen): string {
     $j = json_decode($m[2], true);
     if (!is_array($j['@graph'] ?? null)) return $m[0];
     $tpl = cms_bausteine()['stelleSchema'];
-    // Stellen an der bisherigen Position einsetzen (sonst am Ende)
     $pos = null;
     foreach ($j['@graph'] as $i => $x) if (($x['@type'] ?? '') === 'JobPosting') { $pos ??= $i; }
     $graph = array_values(array_filter($j['@graph'], fn($x) => ($x['@type'] ?? '') !== 'JobPosting'));
@@ -298,7 +270,6 @@ function cms_stellen_schema(string $html, array $stellen): string {
   }, $html);
 }
 
-/* ---------- Eigene Ratgeber-Beiträge ---------- */
 function cms_datum(string $iso): string {
   $mon = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   $t = strtotime($iso) ?: time();
@@ -309,7 +280,6 @@ function cms_klartext(string $html): string {
 }
 function cms_beitrag_html(array $b): string {
   $tpl = (string) @file_get_contents(CMS_VORLAGEN . '/_beitrag.html');
-  // Zwischenüberschriften erhalten Sprungmarken für das Inhaltsverzeichnis
   $toc = [];
   $text = preg_replace_callback('#<h2>(.*?)</h2>#s', function ($m) use (&$toc) {
     $id = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(strtr(cms_klartext($m[1]), ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'Ä' => 'ae', 'Ö' => 'oe', 'Ü' => 'ue']))), '-') ?: 'abschnitt';
@@ -328,7 +298,6 @@ function cms_beitrag_html(array $b): string {
     'text' => $text, 'toc' => implode("\n              ", array_map(fn($id, $t) => '<li><a href="#' . $id . '">' . h($t) . '</a></li>', array_keys($toc), $toc)),
   ];
   $json = fn($v) => substr(json_encode(cms_klartext((string) $v), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG), 1, -1);
-  // in JSON-LD andere Maskierung als im HTML
   $teile = preg_split('#(<script type="application/ld\+json">.*?</script>)#s', $tpl, -1, PREG_SPLIT_DELIM_CAPTURE);
   foreach ($teile as $i => $t) {
     $teile[$i] = str_starts_with($t, '<script type="application/ld+json">')
@@ -337,7 +306,6 @@ function cms_beitrag_html(array $b): string {
   }
   $out = implode('', $teile);
   if (!$toc) $out = preg_replace('#<!--cms:toc-->.*?<!--/cms:toc-->#s', '', $out);
-  // Titelbild statt des Platzhalters
   if (!empty($bild['src'])) {
     $out = preg_replace('#(<figure class="page-hero__media[^"]*"[^>]*>)<img\b[^>]*>#', '$1' . cms_bild_tag($bild, $b['alt'] ?? '', ' fetchpriority="high"'), $out, 1);
     $out = str_replace(CMS_SITE . '/assets/img/og-image.jpg', h(CMS_SITE . $bild['src']), $out);
@@ -348,7 +316,6 @@ function cms_beitrag_html(array $b): string {
   return $out;
 }
 
-/* ---------- Sitemap ---------- */
 function cms_sitemap(array $d): string {
   $weg = cms_ausgeblendet($d);
   $heute = date('Y-m-d');
@@ -361,11 +328,9 @@ function cms_sitemap(array $d): string {
   return $x . "</urlset>\n";
 }
 
-/* ---------- Eingaben bereinigen (Admin) ---------- */
 const CMS_INLINE = ['em' => [], 'strong' => [], 'b' => [], 'i' => [], 'br' => [], 'a' => ['href', 'target', 'rel'], 'small' => [], 'span' => ['class'], 'sup' => [], 'sub' => [], 'time' => ['datetime']];
 const CMS_BLOCK  = ['p' => [], 'h2' => [], 'h3' => [], 'ul' => [], 'ol' => [], 'li' => [], 'blockquote' => []];
 
-/** Erlaubtes HTML behalten, alles andere entfernen (Text bleibt erhalten) */
 function cms_html_bereinigen(string $html, bool $bloecke = false): string {
   $erlaubt = $bloecke ? CMS_INLINE + CMS_BLOCK : CMS_INLINE;
   $html = str_replace(["\r", "\0"], '', $html);
@@ -381,7 +346,7 @@ function cms_html_bereinigen(string $html, bool $bloecke = false): string {
       if ($c instanceof DOMElement) {
         $tag = strtolower($c->tagName);
         $saeubern($c);
-        if ($tag === 'div' && isset($erlaubt['p'])) { // Absätze aus dem Editor
+        if ($tag === 'div' && isset($erlaubt['p'])) {
           $p = $doc->createElement('p');
           while ($c->firstChild) $p->appendChild($c->firstChild);
           $n->replaceChild($p, $c);

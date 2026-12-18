@@ -1,6 +1,5 @@
 import { pageHero, section, cards } from '../lib.mjs';
 
-/* Seite nicht gefunden (auch für ausgeblendete Leistungen und gelöschte Beiträge) */
 export default {
   path: '/404/',
   title: 'Seite nicht gefunden | Pflegedienst Funk GmbH',

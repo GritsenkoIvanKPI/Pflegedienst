@@ -1,5 +1,3 @@
-/* Gemeinsame Bausteine für alle Unterseiten.
-   Kopf, Menüs, Kontaktformular und Fuß kommen aus index.html – dort einmal ändern, `npm run build` überträgt es auf alle Seiten. */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -8,10 +6,8 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const SITE = 'https://pflegedienst-funk.de';
 export const PHONE = '05459&nbsp;5869825';
 export const TEL = 'tel:+4954595869825';
-/* WhatsApp-Nummer (internationales Format ohne +). Bei anderer Nummer nur hier und in index.html ändern. */
 export const WHATSAPP = 'https://wa.me/4954595869825?text=Hallo%20Pflegedienst%20Funk%2C%20ich%20habe%20eine%20Frage%3A';
 
-/* ---------- Teile aus der Startseite ---------- */
 const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const between = (a, b, from = 0) => {
   const i = home.indexOf(a, from);
@@ -30,7 +26,6 @@ const CHROME_BOTTOM = between('</main>', '</body>').slice('</main>'.length);
 export const CONTACT = sectionById('<section class="section contact" id="kontakt"');
 export const AREAS = sectionById('<section class="areas" id="einsatzgebiete"');
 
-/* ---------- Daten ---------- */
 export const SERVICES = [
   { slug: 'grundpflege', name: 'Grundpflege', icon: 'hands', short: 'Körperpflege, Mobilisation und Hilfe beim Essen', img: 'grundpflege' },
   { slug: 'behandlungspflege', name: 'Behandlungspflege', icon: 'stetho', short: 'Medizinische Pflege nach ärztlicher Verordnung', img: 'behandlungspflege' },
@@ -52,7 +47,6 @@ export const service = (slug) => SERVICES.find((s) => s.slug === slug);
 export const city = (slug) => CITIES.find((c) => c.slug === slug);
 export const listJoin = (arr, last = 'und') => (arr.length < 2 ? arr.join('') : `${arr.slice(0, -1).join(', ')} ${last} ${arr[arr.length - 1]}`);
 
-/* ---------- Bilder (vorhandene WebP-Größen) ---------- */
 const IMAGES = {
   grundpflege: { sizes: [640, 1200], w: 1200, h: 896 },
   behandlungspflege: { sizes: [640, 1200], w: 1200, h: 896 },
@@ -77,7 +71,6 @@ const IMAGES = {
   'ort-ibbenbueren': { sizes: [640, 1200], w: 1200, h: 863 },
   'ort-rheine': { sizes: [640, 1200], w: 1200, h: 983 },
 };
-// Vorschaubild für Google/soziale Netze: vorhandene Größe, die 1200 px am nächsten kommt
 export const ogFile = (name) => {
   const m = IMAGES[name];
   if (!m) throw new Error(`Unbekanntes Bild: ${name}`);
@@ -97,7 +90,6 @@ export const preload = (name, sizes = '(min-width: 1024px) 45vw, 100vw') => {
   return `<link rel="preload" as="image" href="/assets/img/${name}-${m.sizes[Math.min(1, m.sizes.length - 1)]}.webp" imagesrcset="${srcset}" imagesizes="${sizes}">`;
 };
 
-/* ---------- Kleine HTML-Helfer ---------- */
 export const icon = (name, cls = '') => `<svg class="icon${cls ? ` ${cls}` : ''}"><use href="#i-${name}"/></svg>`;
 export const ticks = (items, cls = '') => `<ul class="ticks${cls ? ` ${cls}` : ''}" role="list">${items.map((t) => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>`;
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -106,9 +98,6 @@ export const text = strip;
 export const callBtn = (small = 'Direkt anrufen') => `<a class="btn btn--call btn--lg" href="${TEL}">${icon('phone')}<span><small>${small}</small>${PHONE}</span></a>`;
 export const ctaBtn = (label = 'Jetzt Kontakt aufnehmen', href = '#kontakt') => `<a class="btn btn--accent btn--lg" href="${href}">${label} ${icon('arrow')}</a>`;
 
-/* Seitenkopf mit Brotkrumen, H1 und Bild */
-/* Drei Gruppen bekommen eigene Kopfbereiche:
-   Pflege & Medizin (klinisch, dunkel), Entlastung & Beratung (warm, hell), Einsatzgebiete (lokal, Karte) */
 const MEDICAL = {
   Grundpflege: ['Pflegekasse (SGB&nbsp;XI)', 'je&nbsp;nach individuellem Leistungsanspruch', 'möglichst feste Bezugspflegekräfte'],
   Behandlungspflege: ['Krankenkasse (SGB&nbsp;V)', 'ärztliche Verordnung', 'examinierte Pflegefachkräfte'],
@@ -133,13 +122,11 @@ const heroText = ({ crumbs, eyebrow, title, lead, actions }, eyebrowCls = 'eyebr
           <h1 class="page-hero__title" id="page-title" data-reveal>${title}</h1>
           ${lead ? `<p class="page-hero__lead" data-reveal>${lead}</p>` : ''}
           ${actions === false ? '' : `<div class="hero__actions" data-reveal>${actions ?? `${ctaBtn()}${callBtn()}`}</div>`}`;
-// o.slides: mehrere Fotos, die sanft ineinander überblenden ([Bildname, Alt-Text] …)
 const heroImg = (o, sizes = '(min-width: 1024px) 44vw, 100vw') => (o.slides
   ? o.slides.map(([name, alt], i) => img(name, alt, { lazy: i > 0, priority: i === 0, sizes, cls: i === 0 ? 'is-active' : '' })).join('')
   : img(o.image, o.imageAlt, { lazy: false, priority: true, sizes }));
 const slidesAttr = (o) => (o.slides ? ' is-slides" data-slideshow="' : '');
 
-/* Pflege & Medizin */
 const medicalHero = (o, [payer, need, who]) => `
     <section class="med-hero" aria-labelledby="page-title">
       <div class="container med-hero__grid">
@@ -158,7 +145,6 @@ const medicalHero = (o, [payer, need, who]) => `
       <svg class="curve curve--bottom" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V62C380 18 900 0 1440 22V90Z"/></svg>
     </section>`;
 
-/* Entlastung & Beratung */
 const reliefHero = (o) => `
     <section class="relief-hero" aria-labelledby="page-title">
       <div class="container relief-hero__grid">
@@ -174,7 +160,6 @@ const reliefHero = (o) => `
       <svg class="curve curve--bottom" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C460 80 1000 86 1440 50V90Z"/></svg>
     </section>`;
 
-/* Einsatzgebiete */
 const cityHero = (o, c) => `
     <section class="city-hero" aria-labelledby="page-title">
       <div class="container city-hero__grid">
@@ -221,7 +206,6 @@ export const breadcrumbNav = (crumbs) => `<nav class="breadcrumb" aria-label="Br
     : `<li><span aria-current="page">${label}</span></li>`)).join('')}
           </ol></nav>`;
 
-/* Verwandte Leistungen als Link-Index (bewusst anders als die Kacheln der Startseite) */
 export const related = (slugs, title = 'Passende <em>Leistungen.</em>', eyebrow = 'Das könnte Sie auch interessieren') => `
     <section class="section related" aria-labelledby="related-title">
       <div class="container related__grid">
@@ -242,7 +226,6 @@ export const related = (slugs, title = 'Passende <em>Leistungen.</em>', eyebrow 
       </div>
     </section>`;
 
-/* Orte als Chips – interne Verlinkung zu den Stadtseiten */
 export const cityBand = (lead = 'Wir sind für Sie da in') => `
     <section class="city-band" aria-label="Einsatzgebiete">
       <div class="container city-band__inner" data-reveal>
@@ -253,7 +236,6 @@ export const cityBand = (lead = 'Wir sind für Sie da in') => `
       </div>
     </section>`;
 
-/* FAQ für Unterseiten: Überschrift oben, nummerierte Fragen als Liste (ohne Karten) */
 export const faq = (items, { title = 'Häufige <em>Fragen.</em>', lead = 'Kurze Antworten auf das, was Familien uns am häufigsten fragen.', eyebrow = 'Häufige Fragen' } = {}) => `
     <section class="section qa" aria-labelledby="faq-title">
       <div class="container">
@@ -280,7 +262,6 @@ export const faqSchema = (items) => ({
   mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: strip(q), acceptedAnswer: { '@type': 'Answer', text: strip(a) } })),
 });
 
-/* Dunkles Band mit Handlungsaufforderung */
 export const ctaBand = ({ title = 'Wir beraten Sie <em>kostenlos.</em>', text: t = 'Rufen Sie uns an oder schreiben Sie uns&nbsp;– wir melden uns schnellstmöglich und besprechen Ihre Situation in Ruhe.', button = 'Rückruf anfordern' } = {}) => `
     <section class="cta-band" aria-label="Kontakt aufnehmen">
       <div class="container">
@@ -297,7 +278,6 @@ export const ctaBand = ({ title = 'Wir beraten Sie <em>kostenlos.</em>', text: t
       </div>
     </section>`;
 
-/* Büro & Anfahrt mit Google Maps per Klick (anders als die Einsatzgebiets-Karte der Startseite) */
 export const office = ({ eyebrow = 'Anfahrt', title = 'Unser Büro <em>in Hörstel.</em>', text: t = 'Für ein persönliches Gespräch besuchen Sie uns gern&nbsp;– am besten nach kurzer telefonischer Absprache.' } = {}) => `
     <section class="section office" aria-labelledby="office-title">
       <div class="container office__grid">
@@ -324,7 +304,6 @@ export const office = ({ eyebrow = 'Anfahrt', title = 'Unser Büro <em>in Hörst
       </div>
     </section>`;
 
-/* ---------- Strukturierte Daten ---------- */
 const ORG = {
   '@type': 'MedicalBusiness',
   '@id': `${SITE}/#organisation`,
@@ -352,7 +331,6 @@ const breadcrumbSchema = (crumbs, url) => ({
   })),
 });
 
-/* Kontaktformular – optional mit vorausgewähltem Anliegen (z. B. Karriere) */
 const FORM = CONTACT.slice(CONTACT.indexOf('<form'), CONTACT.indexOf('</form>') + 7);
 export const contactFor = (p) => {
   let form = FORM.replace('<h3 class="form__title">Rückruf oder Beratung anfragen</h3>', `<h3 class="form__title">${p.formTitle ?? 'Ihre Anfrage'}</h3>`);
@@ -380,7 +358,6 @@ export const contactFor = (p) => {
     </section>`;
 };
 
-/* ---------- Ganze Seite ---------- */
 export const renderPage = (p) => {
   const url = p.path;
   const crumbs = p.crumbs;
@@ -388,7 +365,6 @@ export const renderPage = (p) => {
     { ...breadcrumbSchema(crumbs, url), '@id': `${SITE}${url}#breadcrumb` }, ...(p.schema ?? [])];
   if (p.faq) graph.push(faqSchema(p.faq));
 
-  // Kopf/Fuß der Startseite anpassen: Anker zur Startseite, aktiver Menüpunkt
   let top = CHROME_TOP.replace(/href="#einsatzgebiete"/g, 'href="/#einsatzgebiete"');
   let bottom = CHROME_BOTTOM;
   if (p.noContact) {
@@ -448,14 +424,12 @@ ${bottom}</body>
 export const write = (url, html) => {
   const dir = path.join(ROOT, url);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), html);
+  fs.writeFileSync(path.join(dir, 'index.html'), html.replace(/<!--\/?(?:cms|team|weg):[^>]*-->/g, ''));
 };
 
-/* ---------- Abschnitts-Bausteine für Seiteninhalte ---------- */
 const CURVE_TOP = '<svg class="curve curve--top" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V58C420 14 980 0 1440 12V90Z"/></svg>';
 const CURVE_BOTTOM = '<svg class="curve curve--bottom curve--white" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C460 80 1000 86 1440 50V90Z"/></svg>';
 
-/* Abschnitt mit optionalem Kopf (eyebrow, h2, lead). cream=true: heller Hintergrund mit geschwungenen Kanten */
 export const section = ({ id, eyebrow, title, lead, center = false, cream = false, cls = '', body }) => {
   const hid = id ? `${id}-title` : undefined;
   if (/\bsteps\b/.test(cls)) { cls = cls.replace(/\bsteps\b/, 'process'); center = false; cream = true; }
@@ -475,9 +449,6 @@ export const section = ({ id, eyebrow, title, lead, center = false, cream = fals
     </section>`;
 };
 
-/* Text links, Bild rechts (reverse: Bild links) */
-/* Einleitung mit Kennzahlen: links Überschrift + Einstieg, rechts der weitere Text,
-   darunter die Fakten als dunkles Band über die volle Breite */
 export const intro = ({ text: t, facts: factsHtml, extra = '' }) => {
   const head = t.match(/^\s*(?:<p class="eyebrow">[\s\S]*?<\/p>\s*)?<h2>[\s\S]*?<\/h2>\s*(?:<p[^>]*>[\s\S]*?<\/p>)?/);
   const headHtml = head ? head[0] : '';
@@ -492,7 +463,6 @@ export const intro = ({ text: t, facts: factsHtml, extra = '' }) => {
 };
 
 export const split = ({ text: t, image, alt, reverse = false, tall = false, top = false, mediaCls = '', aside }) => {
-  // Text + Faktenkasten → neues Einleitungs-Layout (kein leerer Raum rechts)
   if (aside && aside.includes('<ul class="facts"')) {
     const f = aside.match(/<ul class="facts"[\s\S]*?<\/ul>/)[0];
     const extra = aside.replace(f, '').replace(/<\/?aside[^>]*>/g, '').trim();
@@ -529,14 +499,12 @@ export const steps = (items) => `
           </li>`).join('\n          ')}
         </ol>`;
 
-/* Ratgeber-Artikel als Teaser-Karte */
 export const ARTICLES = [
   { slug: 'pflegegrad-pflegeleistungen', tag: 'Pflegegrad &amp; Leistungen', title: 'Pflegegrad und Pflegeleistungen&nbsp;– welche Unterstützung gibt es zu Hause?', short: 'Was Ihnen mit Pflegegrad zusteht und welche Leistungen ein ambulanter Pflegedienst übernehmen kann.', img: 'ratgeber-pflegegrad', alt: 'Älteres Ehepaar liest gemeinsam einen Brief der Pflegekasse' },
   { slug: 'beratungseinsatz-37-3-sgb-xi', tag: 'Beratung', title: 'Beratungseinsatz nach §&nbsp;37.3&nbsp;SGB&nbsp;XI&nbsp;– was Pflegebedürftige wissen sollten', short: 'Wer den Beratungsbesuch braucht, wie oft er stattfindet und warum er sich für Sie lohnt.', img: 'ratgeber-beratung', alt: 'Pflegekraft notiert im Gespräch mit einem Senior dessen Anliegen' },
   { slug: 'professionelle-wundversorgung-zu-hause', tag: 'Wundversorgung', title: 'Professionelle Wundversorgung zu Hause&nbsp;– wann ist ein Wundexperte sinnvoll?', short: 'Warum chronische Wunden fachkundige Hilfe brauchen und wie Wundmanagement zu Hause funktioniert.', img: 'ratgeber-wunde', alt: 'Wundexperte bereitet sterile Verbandsmaterialien vor' },
 ];
 export const postCard = (slug, wide = false, row = false) => postCardFor(ARTICLES.find((x) => x.slug === slug), wide, row);
-/* imgHtml: fertiges <img> (z. B. Platzhalter der Admin-Vorlagen), sonst aus a.img */
 export const postCardFor = (a, wide = false, row = false, imgHtml = '') => `<article class="post${wide ? ' post--wide' : ''}${row ? ' post--row' : ''}">
               <figure class="post__media media">${imgHtml || img(a.img, a.alt, { sizes: '(min-width: 1024px) 30vw, 100vw' })}</figure>
               <div class="post__body">

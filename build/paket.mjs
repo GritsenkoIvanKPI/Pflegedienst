@@ -1,11 +1,3 @@
-/* Upload-Paket für DomainFactory: kopiert NUR die Dateien, die auf den Server gehören, nach ./upload/
- *
- *   node build/paket.mjs               → Update (ohne admin/config.php, ohne inhalte/)
- *   node build/paket.mjs --erstinstall → zusätzlich admin/config.php (Startpasswort) für den allerersten Upload
- *
- * Bewusst eine Positivliste: .env, node_modules, Kundenfotos, Verträge usw. landen nie im Paket.
- * Auf dem Server NIE überschreiben/löschen: inhalte/ (Änderungen des Kunden) und admin/config.php (Passwort).
- */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -1,13 +1,10 @@
 <?php
-/* Gemeinsame Funktionen: Teamdaten laden, speichern, ausgeben.
-   Gleiches Markup wie build/team.mjs – Änderungen immer in beiden Dateien vornehmen. */
 
 const TEAM_DATEI    = __DIR__ . '/../inhalte/team.json';
 const TEAM_STANDARD = __DIR__ . '/team-standard.json';
 const TEAM_BILDER   = __DIR__ . '/../inhalte/team';
 const MAX_FOTOS     = 6;
 
-/** Ausgangsdaten plus gespeicherte Änderungen; Einträge und Reihenfolge sind fest vorgegeben. */
 function team_laden(): array {
   $basis = json_decode((string) file_get_contents(TEAM_STANDARD), true, 32, JSON_THROW_ON_ERROR);
   if (!is_file(TEAM_DATEI)) return $basis;
@@ -41,8 +38,6 @@ function initialen(string $name): string {
   return implode('', array_map(fn($w) => mb_substr($w, 0, 1), $teile));
 }
 
-/* Fotos einer Karte – werden beim Antippen groß in der Fotoansicht gezeigt (assets/js/main.js).
-   Gleiche Ausgabe wie build/team.mjs. */
 function folie_html(string $src, string $alt, string $cap, string $sub): string {
   $leer = '<span class="profile__empty">' . icon_svg('camera') . 'Foto folgt in Kürze</span>';
   return '<figure class="profile__slide' . ($src === '' ? ' profile__slide--empty' : '') . '" data-caption="' . esc($cap) . '" data-sub="' . esc($sub) . '">'
@@ -75,7 +70,6 @@ function profil_html(string $id, string $folien): string {
   return '<div class="profile" id="profil-' . esc($id) . '" data-profile-card>' . $folien . '</div>';
 }
 
-/** Kreis: eigenes Porträt, sonst erstes Foto, sonst Initialen */
 function avatar_html(array $l): string {
   $src = ($l['avatar'] ?? '') ?: ($l['fotos'][0]['src'] ?? '');
   if ($src === '') return '<span class="member__avatar" aria-hidden="true">' . esc(initialen($l['name'])) . '</span>';

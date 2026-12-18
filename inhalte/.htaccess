@@ -1,4 +1,3 @@
-# Hochgeladene Inhalte: nur Bilder ausliefern, nichts ausführen
 Options -Indexes -ExecCGI
 <FilesMatch "^">
   Require all denied
