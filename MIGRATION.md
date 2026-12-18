@@ -8,7 +8,7 @@ Stand der Prüfung: 18.12.2026. Reihenfolge einhalten – erst wenn ein Schritt 
 |---|---|---|
 | Nameserver | `ns.namespace4you.de`, `ns2.namespace4you.de` | **DomainFactory** (DNS wird dort verwaltet) |
 | Website `@` und `www` (A) | `160.153.0.182` | **GoDaddy** Managed WordPress (über Cloudflare-Cache) |
-| E-Mail (MX) | `0 smtp.secureserver.net`, `10 mailstore1.secureserver.net` | **GoDaddy** (Workspace Email / secureserver) |
+| E-Mail (MX) | `0 smtp.secureserver.net`, `10 mailstore1.secureserver.net` | **DomainFactory „Professional Email“** (technisch auf GoDaddy-Servern) – Postfächer `info@` (Pro Light, im Paket) und `o.janke@` (Pro Light) |
 | `mail.pflegedienst-funk.de` | → `pop.secureserver.net` | GoDaddy |
 | SPF (TXT) | `v=spf1 include:ispgateway.de include:secureserver.net ~all` | erlaubt DomainFactory **und** GoDaddy |
 | DMARC (`_dmarc`, TXT) | `v=DMARC1; p=none; fo=1; rua=mailto:info@pflegedienst-funk.de` | – |
@@ -16,14 +16,15 @@ Stand der Prüfung: 18.12.2026. Reihenfolge einhalten – erst wenn ein Schritt 
 | Sonstiges TXT | `DC6057741` | unbekannt – **nicht löschen** |
 | Webspace neu | `7193233113878.hostingkunde.de` → `80.67.16.8` | DomainFactory |
 
-**Wichtigste Erkenntnis:** Die E-Mails für info@pflegedienst-funk.de liegen bei **GoDaddy**, nicht bei DomainFactory.
+**Wichtigste Erkenntnis:** Die E-Mail ist ein eigenes DomainFactory-Produkt („Professional Email“, läuft auf GoDaddy-Servern – daher `secureserver.net`). Sie ist vom Webspace unabhängig.
 Für den Website-Umzug werden **nur die zwei A-Einträge** (`@` und `www`) geändert. Alles, was mit E-Mail zu tun hat, bleibt unangetastet.
 
 ## 1. Vor dem Umzug – mit dem Kunden klären
 
-- [ ] Welches E-Mail-Produkt bei GoDaddy? (Workspace Email oder Microsoft 365 von GoDaddy; Login unter sso.godaddy.com → „E-Mail & Office“). Wer hat den Zugang?
+- [x] E-Mail-Produkt geklärt: DF-Kundenmenü → „E-Mail & Office“ → Professional Email, Postfächer info@ und o.janke@ (geprüft 18.12.2026).
+- [ ] Wo liegt die alte WordPress-Seite (IP 160.153.0.182 = GoDaddy)? Im DF-Menü unter „Produkte“ nach „Managed WordPress“ suchen – sonst separates GoDaddy-Konto des Kunden.
 - [ ] Wie werden die Mails gelesen (Outlook, Handy, Webmail)? Liegen sie per IMAP auf dem Server oder per POP3 nur auf einem PC?
-- [ ] **Das GoDaddy-Konto bzw. den E-Mail-Tarif NICHT kündigen**, nur ggf. später den WordPress-Hosting-Tarif – und zwar erst, wenn die neue Seite mind. 4 Wochen stabil läuft. Vor jeder Kündigung prüfen, dass die E-Mail ein eigener Tarif ist.
+- [ ] **Den E-Mail-Tarif („Professional Email“) NICHT kündigen**, nur ggf. später den alten WordPress-Hosting-Tarif – und zwar erst, wenn die neue Seite mind. 4 Wochen stabil läuft. Vor jeder Kündigung prüfen, dass die E-Mail ein eigener Tarif ist.
 - [ ] Wer hat Zugang zu Google Search Console (Domain-Property `pflegedienst-funk.de`)? Bitte den Entwickler als Nutzer hinzufügen.
 - [ ] Wofür steht der TXT-Eintrag `DC6057741`? (vermutlich eine alte Bestätigung – trotzdem stehen lassen)
 
@@ -83,7 +84,7 @@ Am besten an einem Werktag vormittags.
   | `/recipe/…`, `/fusion_tb_category/…`, `/element_category/…` (Demo-Inhalte) | 410 Gone |
   | `/wp-admin/`, `/wp-login.php`, `/xmlrpc.php`, `/wp-content/…`, `/wp-json/…` | 410 Gone |
 
-- [ ] **E-Mail:** Testmail von extern (z. B. Gmail) an info@ senden und von info@ nach extern antworten – beides muss wie vorher funktionieren
+- [ ] **E-Mail:** Testmail von extern (z. B. Gmail) an info@ **und o.janke@** senden und von info@ nach extern antworten – beides muss wie vorher funktionieren
 - [ ] Kontaktformular und Bewerbungsformular (mit Anhang) auf der Live-Seite absenden → Ankunft in info@ prüfen
 - [ ] Telefon-Links (`tel:`) auf dem Handy antippen, WhatsApp-Button öffnet Chat mit 05459 5869825
 - [ ] Google Maps: „Karte anzeigen“ lädt die Karte erst nach dem Klick, „Route planen“ öffnet Google Maps
@@ -106,7 +107,7 @@ Geprüft am 18.12.2026: `robots.txt` (sperrt nur `/admin/` und die Formular-Skri
 - Hosting-Anbieter: **DomainFactory** (Abschnitt 2 der Datenschutzerklärung) – stimmt nach dem Umzug. **AV-Vertrag mit DomainFactory im Kundenmenü abschließen**, da die Erklärung darauf verweist.
 - Formulare: Versand per E-Mail über den DF-Server an info@ – ergänzt.
 - Google Maps: Zwei-Klick-Lösung, Text vorhanden. WhatsApp: reiner Link, Text vorhanden. Schriften lokal, keine Cookies, keine Analyse-Tools.
-- Offen: Sobald geklärt ist, bei welchem Anbieter das Postfach info@ liegt (GoDaddy), kann es in der Datenschutzerklärung als Empfänger genannt werden (nicht zwingend, aber sauber).
+- E-Mail-Postfächer: ebenfalls DomainFactory (Professional Email) – durch den Abschnitt „Hosting“ und den AV-Vertrag mit DF abgedeckt.
 - Impressum: GmbH, HRB 16206 AG Steinfurt, Geschäftsführer Sergej Petrenko, IK 462556040 – vom Kunden bestätigt.
 
 ## Notfall: zurück zur alten Seite
