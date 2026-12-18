@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node serve.mjs",
     "screenshot": "node screenshot.mjs http://localhost:3040",
-    "build": "node build/build.mjs"
+    "build": "node build/build.mjs",
+    "paket": "node build/paket.mjs"
   },
   "devDependencies": {
     "htmlparser2": "^12.0.0",

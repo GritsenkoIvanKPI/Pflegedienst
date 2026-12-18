@@ -31,3 +31,9 @@ inhalte/*
 # Fotoshooting (Originale, privat – nur bearbeitete Web-Versionen kommen auf die Seite)
 Pflegedients/
 Pflegedients-*.zip
+
+# Upload-Paket für den Server (node build/paket.mjs)
+upload/
+
+# Sicherung der alten WordPress-Seite (lokal, nicht veröffentlichen)
+backup-alte-wordpress-*/
