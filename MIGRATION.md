@@ -7,7 +7,7 @@ Stand der Prüfung: 18.12.2026. Reihenfolge einhalten – erst wenn ein Schritt 
 | Was | Wert heute | Wo es liegt |
 |---|---|---|
 | Nameserver | `ns.namespace4you.de`, `ns2.namespace4you.de` | **DomainFactory** (DNS wird dort verwaltet) |
-| Website `@` und `www` (A) | `160.153.0.182` | **GoDaddy** Managed WordPress (über Cloudflare-Cache) |
+| Website `@` und `www` (A) | `160.153.0.182` | **DomainFactory „Managed Hosting für WordPress“ (Deluxe)** – technisch auf GoDaddy-Servern (Verwaltung unter host.secureserver.net) |
 | E-Mail (MX) | `0 smtp.secureserver.net`, `10 mailstore1.secureserver.net` | **DomainFactory „Professional Email“** (technisch auf GoDaddy-Servern) – Postfächer `info@` (Pro Light, im Paket) und `o.janke@` (Pro Light) |
 | `mail.pflegedienst-funk.de` | → `pop.secureserver.net` | GoDaddy |
 | SPF (TXT) | `v=spf1 include:ispgateway.de include:secureserver.net ~all` | erlaubt DomainFactory **und** GoDaddy |
@@ -22,7 +22,8 @@ Für den Website-Umzug werden **nur die zwei A-Einträge** (`@` und `www`) geän
 ## 1. Vor dem Umzug – mit dem Kunden klären
 
 - [x] E-Mail-Produkt geklärt: DF-Kundenmenü → „E-Mail & Office“ → Professional Email, Postfächer info@ und o.janke@ (geprüft 18.12.2026).
-- [ ] Wo liegt die alte WordPress-Seite (IP 160.153.0.182 = GoDaddy)? Im DF-Menü unter „Produkte“ nach „Managed WordPress“ suchen – sonst separates GoDaddy-Konto des Kunden.
+- [x] Alte WordPress-Seite geklärt: DF „Managed Hosting für WordPress“, Paket Deluxe (geprüft 18.12.2026). Kein separates GoDaddy-Konto nötig.
+- [ ] Klären, ob zum Auftrag ein klassischer Webspace mit SFTP/PHP gehört (die Adresse 7193233113878.hostingkunde.de deutet darauf hin) – dorthin kommt die neue Seite.
 - [ ] Wie werden die Mails gelesen (Outlook, Handy, Webmail)? Liegen sie per IMAP auf dem Server oder per POP3 nur auf einem PC?
 - [ ] **Den E-Mail-Tarif („Professional Email“) NICHT kündigen**, nur ggf. später den alten WordPress-Hosting-Tarif – und zwar erst, wenn die neue Seite mind. 4 Wochen stabil läuft. Vor jeder Kündigung prüfen, dass die E-Mail ein eigener Tarif ist.
 - [ ] Wer hat Zugang zu Google Search Console (Domain-Property `pflegedienst-funk.de`)? Bitte den Entwickler als Nutzer hinzufügen.
@@ -32,7 +33,8 @@ Die Mail-Einstellungen werden erst angefasst, wenn diese Fragen beantwortet sind
 
 ## 2. Sicherung der alten Website
 
-- [ ] **Vollsicherung bei GoDaddy:** Managed WordPress → Website → „Backups“ → „Jetzt sichern“, danach das Backup herunterladen (Dateien + Datenbank). Alternativ Plugin „All-in-One WP Migration“ → Export → Datei.
+- [ ] **Sicherung im WordPress-Hosting:** „Mein Hosting“ → pflegedienst-funk.de → „Backups“ → „Jetzt sichern“. Diese Backups liegen nur im Tarif und verschwinden bei dessen Kündigung.
+- [ ] **Kopie auf den eigenen Rechner:** In WordPress („Website bearbeiten“) das Plugin „UpdraftPlus“ installieren → „Jetzt sichern“ → alle Teile (Datenbank, Plugins, Themes, Uploads, Sonstige) herunterladen. Alternativ unter „Einstellungen“ SFTP + phpMyAdmin (Datenbank exportieren).
 - [ ] Datei sicher ablegen (nicht im Git-Repository).
 - [x] Zusätzlich statische Kopie (HTML + Bilder) erstellt: `backup-alte-wordpress-2026-12-18/` (lokal, 591 Dateien, nicht im Repository).
 - [ ] Screenshot der DNS-Zone bei DomainFactory machen (alle Einträge), damit jeder Wert wiederhergestellt werden kann.
@@ -112,4 +114,4 @@ Geprüft am 18.12.2026: `robots.txt` (sperrt nur `/admin/` und die Formular-Skri
 
 ## Notfall: zurück zur alten Seite
 
-A-Einträge `@` und `www` wieder auf `160.153.0.182` setzen. Solange der GoDaddy-WordPress-Tarif läuft, ist die alte Seite damit sofort wieder erreichbar. E-Mail ist davon in keinem Fall betroffen.
+A-Einträge `@` und `www` wieder auf `160.153.0.182` setzen. Solange der WordPress-Hosting-Tarif läuft, ist die alte Seite damit sofort wieder erreichbar. E-Mail ist davon in keinem Fall betroffen.
