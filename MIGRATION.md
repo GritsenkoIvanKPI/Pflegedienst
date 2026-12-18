@@ -1,4 +1,4 @@
-# Umzug WordPress (GoDaddy) → neue Website (DomainFactory)
+# Umzug: WordPress-Hosting → klassischer Webspace (beides DomainFactory)
 
 Stand der Prüfung: 18.12.2026. Reihenfolge einhalten – erst wenn ein Schritt abgehakt ist, den nächsten beginnen.
 
