@@ -2,6 +2,15 @@
 
 Stand der Prüfung: 18.12.2026. Reihenfolge einhalten – erst wenn ein Schritt abgehakt ist, den nächsten beginnen.
 
+## Stand 22.12.2026: Website umgezogen (Etappe 1 erledigt)
+
+- Neuer Webspace: DF „Webhosting Standard“, Auftrag **A747057** (cPanel, LiteSpeed, PHP 8.3, Rechenzentrum DE), IP **92.205.2.52**, cPanel-Benutzer `ubyu0i4netw5`, Dokumentenstamm `public_html`. Zugang per SFTP mit SSH-Schlüssel (keine Shell).
+- cPanel: Domain `pflegedienst-funk.de` angelegt (teilt `public_html`), E-Mail-Routing = **Remote-Mail-Exchanger**.
+- DNS (Auftrag A719323 → Nameserver-Einstellungen): Verknüpfung mit Managed WordPress aufgehoben, neu: `A @ → 92.205.2.52`, `CNAME www → pflegedienst-funk.de`; der von DF automatisch angelegte `A @ → DomainFactory` wurde gelöscht. SPF jetzt `v=spf1 ip4:92.205.2.52 include:ispgateway.de include:secureserver.net ~all`. MX, DKIM, DMARC, TXT unverändert.
+- SSL: AutoSSL ist im Tarif nicht verfügbar. Zertifikat **Let's Encrypt** (pflegedienst-funk.de + www), manuell in cPanel → SSL/TLS → SSL-Websites verwalten installiert, **gültig bis 22.03.2027 – vor Ablauf erneuern** (HTTP-01 über SFTP, danach in cPanel neu einfügen).
+- Geprüft nach Umstellung: SSL gültig, alle 24 Seiten 200, Weiterleitungen 301/410, Schutz 403, canonical, robots.txt, kein noindex auf der echten Domain, Kontaktformular sendet.
+- Offen (Etappe 2, E-Mail): Domain in Auftrag A747057 verschieben lassen, info@ auf neuen Tarif (Slot 640941) umziehen, IMAP auf beiden PCs + Handy; danach MWP-Tarif und o.janke@ kündigen.
+
 ## 0. Ist-Zustand (geprüft per DNS-Abfrage)
 
 | Was | Wert heute | Wo es liegt |
