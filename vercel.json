@@ -3,13 +3,7 @@
   "installCommand": "echo 'keine Abhängigkeiten nötig'",
   "buildCommand": "node build/export.mjs",
   "outputDirectory": "public",
-  "trailingSlash": true,
   "redirects": [
-    { "source": "/pflegedienst-funk", "destination": "/ueber-uns/", "permanent": true },
-    { "source": "/under-construction", "destination": "/", "permanent": true },
-    { "source": "/author/:path*", "destination": "/ueber-uns/", "permanent": true },
-    { "source": "/category/:path*", "destination": "/ratgeber/", "permanent": true },
-    { "source": "/tag/:path*", "destination": "/ratgeber/", "permanent": true },
-    { "source": "/(sitemap_index|page-sitemap|wp-sitemap).xml", "destination": "/sitemap.xml", "permanent": true }
+    { "source": "/:path*", "destination": "https://pflegedienst-funk.de/:path*", "permanent": true }
   ]
 }
