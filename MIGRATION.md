@@ -9,7 +9,9 @@ Stand der Prüfung: 18.12.2026. Reihenfolge einhalten – erst wenn ein Schritt 
 - DNS (Auftrag A719323 → Nameserver-Einstellungen): Verknüpfung mit Managed WordPress aufgehoben, neu: `A @ → 92.205.2.52`, `CNAME www → pflegedienst-funk.de`; der von DF automatisch angelegte `A @ → DomainFactory` wurde gelöscht. SPF jetzt `v=spf1 ip4:92.205.2.52 include:ispgateway.de include:secureserver.net ~all`. MX, DKIM, DMARC, TXT unverändert.
 - SSL: AutoSSL ist im Tarif nicht verfügbar. Zertifikat **Let's Encrypt** (pflegedienst-funk.de + www), manuell in cPanel → SSL/TLS → SSL-Websites verwalten installiert, **gültig bis 22.03.2027 – vor Ablauf erneuern** (HTTP-01 über SFTP, danach in cPanel neu einfügen).
 - Geprüft nach Umstellung: SSL gültig, alle 24 Seiten 200, Weiterleitungen 301/410, Schutz 403, canonical, robots.txt, kein noindex auf der echten Domain, Kontaktformular sendet.
-- Offen (Etappe 2, E-Mail): Domain in Auftrag A747057 verschieben lassen, info@ auf neuen Tarif (Slot 640941) umziehen, IMAP auf beiden PCs + Handy; danach MWP-Tarif und o.janke@ kündigen.
+- 23.12.2026: DF hat die Domain in Auftrag A747057 umgezogen; DNS danach identisch (Abgleich mit Snapshot).
+- 24.12.2026: Postfach info@ umgezogen: im alten Auftrag „Konto löschen“, dann im neuen Platz 640941 (Ablaufdatum 22.12.2028 = A747057) neu angelegt und dabei „Konto wiederherstellen“ gewählt → alle E-Mails übernommen. Neues Passwort. Geprüft: IMAP/POP3/SMTP-Login, Kontaktformular kommt im Posteingang an, DNS unverändert.
+- Offen: Outlook auf beiden PCs (neues Passwort, später IMAP) + Handy; danach Auftrag A719323 kündigen (inkl. technischer Domain und o.janke@).
 
 ## 0. Ist-Zustand (geprüft per DNS-Abfrage)
 
