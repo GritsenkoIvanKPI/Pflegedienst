@@ -235,7 +235,7 @@ export const writeCms = (ROOT, pages, extra) => {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   fs.mkdirSync(DATA, { recursive: true });
-  const DENY = '# Vorlagen und Daten nur für den Server – nicht direkt abrufbar\nRequire all denied\n';
+  const DENY = 'Require all denied\n';
   fs.writeFileSync(path.join(OUT, '.htaccess'), DENY);
   fs.writeFileSync(path.join(DATA, '.htaccess'), DENY);
 
